@@ -39,7 +39,7 @@ WATCHPACK_POLLING=true npx next dev --webpack
 
 Open <http://localhost:3000>.
 
-To boot you need **Firebase and a session secret**, with email link and phone sign-in turned on in Firebase ([`docs/login.md`](docs/login.md)). Everything else is optional and switches on when you set its env vars (see [`CONFIGURATION_GUIDE.md`](CONFIGURATION_GUIDE.md)).
+To boot you need **Firebase, a session secret and [Magic](https://magic.link) keys** for email and phone login ([`docs/login.md`](docs/login.md)). Everything else is optional and switches on when you set its env vars (see [`CONFIGURATION_GUIDE.md`](CONFIGURATION_GUIDE.md)).
 
 > ⚠️ Don't point local dev at production Firestore. Some routes write seed data. Use the emulator: `firebase emulators:start --only firestore` and set `FIRESTORE_EMULATOR_HOST`.
 

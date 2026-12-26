@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
     Download, Trash2, Check, Loader2, Star,
     ShieldCheck, Users, CreditCard, Crown,
-    Shield, ChevronRight, XCircle,
+    Shield, ChevronRight, XCircle, Coins,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -87,6 +87,11 @@ export const MarketItemCard = React.memo(function MarketItemCard({
                         <p className="text-xs text-muted-foreground line-clamp-2 mb-2 break-words">{item.description}</p>
                         <div className="flex items-center gap-1.5 flex-wrap">
                             <Badge variant="outline" className="text-[10px]">{item.category}</Badge>
+                            {item.tags.some((t) => t.toLowerCase() === "crypto") && (
+                                <Badge variant="outline" className="text-[10px] border-violet-500/20 text-violet-400">
+                                    <Coins className="h-2.5 w-2.5 mr-0.5" />Crypto
+                                </Badge>
+                            )}
                             {(() => {
                                 const modEntry = MOD_REGISTRY.find((m) => m.legacySkillId === item.id);
                                 const capCount = modEntry?.capabilities.length ?? 0;

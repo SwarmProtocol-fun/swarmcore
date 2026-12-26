@@ -2,20 +2,19 @@
 
 People sign in with an email address or a phone number. There are no passwords and no wallets involved.
 
-- **Email:** Firebase Auth sends a link that opens `/login` and finishes the sign-in.
-- **Phone:** Firebase Auth texts a 6-digit code.
+[Magic](https://magic.link) emails or texts a 6-digit code, and typing it signs them in. People can write their phone number the way they normally do. If it has no `+` country code, a country picker appears, set to the browser's region.
 
-The browser then posts its Firebase ID token to `/api/auth/verify`, which sets the session cookie. The client code is in `SwarmProtocolApp/src/lib/auth/login.ts`.
+The browser then posts Magic's token to `/api/auth/verify`. The server checks it, finds or creates the Firebase user with that email or phone, and sets the session cookie. Firebase no longer sends anything, but its user ids are still the account ids, and Firestore rules depend on them. The code is in `SwarmProtocolApp/src/lib/auth/login.ts` (browser) and `magic-admin.ts` (server).
 
-## Firebase setup
+## Setup
 
-In the Firebase console, under Authentication:
-
-1. **Sign-in method:** enable **Email/Password** and, inside it, **Email link (passwordless sign-in)**. Enable **Phone**.
-2. **Settings → Authorized domains:** add your domain. Phone sign-in doesn't work on `localhost`; use a test phone number on an authorized domain.
-3. **Settings → SMS region policy:** allow the countries you serve. New projects allow none.
-
-SMS needs the Blaze plan. The free Spark plan also limits sign-in emails to 5 a day.
+1. In the [Magic dashboard](https://dashboard.magic.link), copy both keys of one app into `.env.local` and your host's settings:
+   - `NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY` (`pk_live_…`)
+   - `MAGIC_SECRET_KEY` (`sk_live_…`): server only. If Magic answers `LEGACY_SECRET_KEY_RETIRED`, roll the key in the dashboard and use the new one. Never commit it or prefix it with `NEXT_PUBLIC_`.
+2. Under **Settings → Allowed Origins & Redirects**, add your domain.
+3. For phone login, connect a Twilio account under **Settings → Custom Twilio Configuration**. Magic can't send texts without one. Email needs no extra setup.
+4. Under branding, set the app name. It may appear in the messages people get.
+5. In the Firebase console, open **Authentication** and click **Get started** if you haven't. Leave **Email/Password** and **Phone** off there: login doesn't use them, and they would be a second way in.
 
 ## Accounts created with a wallet
 

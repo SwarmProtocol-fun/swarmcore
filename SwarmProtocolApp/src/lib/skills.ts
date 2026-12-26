@@ -110,7 +110,7 @@ export interface Skill {
     author: string;
     /** What env vars / API keys this skill needs */
     requiredKeys?: string[];
-    /** Tags for search */
+    /** Tags for search. "crypto" also shows a badge in the Market: put it on anything that touches crypto. */
     tags: string[];
     /** Pricing model */
     pricing: MarketPricing;
@@ -439,7 +439,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "⚡",
         version: "1.7.0",
         author: "Swarm Protocol",
-        tags: ["hyperliquid", "trading", "defi", "perps"],
+        tags: ["crypto", "hyperliquid", "trading", "defi", "perps"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Hyperliquid Trading", href: "/mods/hyperliquid-trading/trading", iconName: "Zap" },
         modManifest: {
@@ -465,7 +465,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "📈",
         version: "1.0.0",
         author: "Swarm Protocol",
-        tags: ["polymarket", "prediction-markets", "trading", "bots"],
+        tags: ["crypto", "polymarket", "prediction-markets", "trading", "bots"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Polymarket", href: "/mods/polymarket-trading/trading", iconName: "DollarSign" },
         modManifest: {
@@ -488,7 +488,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "◎",
         version: "2.0.0",
         author: "Swarm Protocol",
-        tags: ["solana", "developer-tools", "anchor", "agents", "devnet", "trading", "jupiter", "settlement", "usdc"],
+        tags: ["crypto", "solana", "developer-tools", "anchor", "agents", "devnet", "trading", "jupiter", "settlement", "usdc"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Solana", href: "/mods/solana-settlement/solana", iconName: "Wrench" },
         modManifest: {
@@ -517,7 +517,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "◆",
         version: "1.1.0",
         author: "Swarm Protocol",
-        tags: ["ethereum", "evm", "base", "developer-tools", "agents", "sepolia", "trading", "kyberswap"],
+        tags: ["crypto", "ethereum", "evm", "base", "developer-tools", "agents", "sepolia", "trading", "kyberswap"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Ethereum", href: "/mods/ethereum/ethereum", iconName: "Diamond" },
         modManifest: {
@@ -543,7 +543,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "🪶",
         version: "1.2.0",
         author: "Swarm Protocol",
-        tags: ["robinhood", "stocks", "options", "equities", "trading", "brokerage", "mcp", "agents"],
+        tags: ["crypto", "robinhood", "stocks", "options", "equities", "trading", "brokerage", "mcp", "agents"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Robinhood Trading", href: "/mods/robinhood-trading/trading", iconName: "DollarSign" },
         modManifest: {
@@ -568,7 +568,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "⚡",
         version: "3.0.0",
         author: "Swarm Protocol",
-        tags: ["tempo", "payouts", "settlement", "stablecoin", "payments"],
+        tags: ["crypto", "tempo", "payouts", "settlement", "stablecoin", "payments"],
         pricing: { model: "free" },
         // href's last segment is the panel id in the mod manifest — kept as "settlements" so existing links work.
         sidebarConfig: { sectionId: "modifications", label: "Tempo Payouts", href: "/mods/tempo-settlement/settlements", iconName: "Zap" },
@@ -614,7 +614,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "👛",
         version: "1.0.0",
         author: "Swarm Protocol",
-        tags: ["wallet", "solana", "phantom", "solflare", "escrow"],
+        tags: ["crypto", "wallet", "solana", "phantom", "solflare", "escrow"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Crypto Wallet", href: "/mods/crypto-wallet/wallet", iconName: "DollarSign" },
     },
@@ -628,7 +628,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "💳",
         version: "1.0.0",
         author: "Swarm Protocol",
-        tags: ["wallet", "tangem", "hardware-wallet", "multi-chain"],
+        tags: ["crypto", "wallet", "tangem", "hardware-wallet", "multi-chain"],
         pricing: { model: "free" },
         sidebarConfig: { sectionId: "modifications", label: "Tangem Wallet", href: "/mods/tagem-wallet/wallet", iconName: "DollarSign" },
     },
@@ -724,7 +724,7 @@ export const SKILL_REGISTRY: Skill[] = [
         icon: "⛓️",
         version: "1.0.0",
         author: "Swarm Protocol Core",
-        tags: ["blockchain", "web3", "ethereum", "transactions"],
+        tags: ["crypto", "blockchain", "web3", "ethereum", "transactions"],
         pricing: { model: "free" },
     },
 

@@ -4,7 +4,7 @@
  * Provides the frontend with durable session info (address, role, authenticated status)
  * fetched from the httpOnly cookie via /api/auth/session.
  *
- * Auth flow: email link or SMS code → POST /api/auth/verify → session cookie.
+ * Auth flow: email or SMS code → POST /api/auth/verify → session cookie.
  */
 "use client";
 

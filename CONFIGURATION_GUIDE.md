@@ -500,7 +500,7 @@ Before deploying to production:
 ### Next.js App
 - [ ] `SESSION_SECRET` is 64 hex characters
 - [ ] All Firebase env vars set (6 total)
-- [ ] Firebase sign-in methods enabled: Email link and Phone (see `docs/login.md`)
+- [ ] Magic keys set and your domain on its allowlist (see `docs/login.md`)
 - [ ] `PLATFORM_ADMIN_WALLETS` set (if using admin features)
 - [ ] `.env.local` file in `.gitignore`
 - [ ] Run `requireValidEnv()` passes

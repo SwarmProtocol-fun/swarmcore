@@ -1,8 +1,8 @@
 /**
  * Session — Server-side session management.
  *
- * Auth flow (email link or SMS code, see lib/auth/login.ts):
- *   1. The browser signs in with Firebase Auth and gets an ID token
+ * Auth flow (email or SMS code, see lib/auth/login.ts):
+ *   1. The browser signs in with Magic and gets a DID token
  *   2. POST /api/auth/verify checks it, creates the Firestore session, issues the JWT cookie
  *
  * "walletAddress" below is the account id. It is a Firebase uid for accounts

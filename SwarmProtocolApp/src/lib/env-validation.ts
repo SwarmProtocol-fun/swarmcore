@@ -33,6 +33,20 @@ const ENV_REQUIREMENTS: EnvRequirement[] = [
     example: "openssl rand -hex 32",
   },
 
+  // Critical - Magic (login)
+  {
+    key: "NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY",
+    required: true,
+    validate: (val) => val.startsWith("pk_"),
+    description: "Magic publishable key, from dashboard.magic.link",
+  },
+  {
+    key: "MAGIC_SECRET_KEY",
+    required: true,
+    validate: (val) => val.startsWith("sk_"),
+    description: "Magic secret key (server only), from the same Magic app",
+  },
+
   // Critical - Firebase Admin SDK (server-side signed writes/reads — register,
   // verify.ts, and everything behind it). Missing these doesn't crash the
   // process (see instrumentation.ts — process.exit() would 502 every route

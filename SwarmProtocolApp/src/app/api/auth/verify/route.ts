@@ -1,7 +1,7 @@
 /**
  * POST /api/auth/verify
- * Trades a Firebase ID token from an email-link or phone sign-in for our session.
- * Body: { idToken: string }
+ * Trades a Magic DID token from an email or phone sign-in for our session.
+ * Body: { didToken: string }
  * Returns: { success: true, session: { address, role }, firebaseToken }
  * Sets: httpOnly cookie `agent_guild_session`
  *
@@ -17,14 +17,12 @@ import {
 } from "@/lib/session";
 import { getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
 import { adminAuth } from "@/lib/firebase-admin";
+import { accountIdFromMagicToken, LoginRefused } from "@/lib/auth/magic-admin";
 import { getCachedOrgs, cacheOrgs } from "@/lib/org-cache";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit-firestore";
 import { recordLogin } from "@/lib/platform-analytics";
 import { emitEvent } from "@/lib/mods/runtime";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
-
-/** The sign-in itself must be fresh; ID tokens refresh for as long as Firebase stays signed in. */
-const MAX_SIGN_IN_AGE_SECONDS = 10 * 60;
 
 export async function POST(req: Request) {
   try {
@@ -54,34 +52,20 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { idToken } = body;
-    if (!idToken || typeof idToken !== "string") {
-      return Response.json({ error: "idToken is required" }, { status: 400 });
+    const { didToken } = body;
+    if (!didToken || typeof didToken !== "string") {
+      return Response.json({ error: "didToken is required" }, { status: 400 });
     }
 
-    let decoded;
+    let address: string;
     try {
-      decoded = await adminAuth().verifyIdToken(idToken, true);
+      address = await accountIdFromMagicToken(didToken);
     } catch (err) {
-      console.error("[auth/verify] ID token rejected:", err instanceof Error ? err.message : err);
-      return Response.json({ error: "Sign-in expired. Please try again." }, { status: 401 });
+      console.error("[auth/verify] Magic sign-in failed:", err instanceof Error ? err.message : err);
+      return err instanceof LoginRefused
+        ? Response.json({ error: "We couldn't sign you in. Please try again." }, { status: 401 })
+        : Response.json({ error: "Sign-in isn't working right now. Please try again soon." }, { status: 503 });
     }
-
-    // Only a proven email or phone counts. In particular "custom" is refused:
-    // those tokens are minted from our own sessions, so accepting them would
-    // let a session renew itself forever.
-    const provider = decoded.firebase?.sign_in_provider;
-    const proven =
-      (provider === "password" && decoded.email_verified === true) ||
-      (provider === "phone" && !!decoded.phone_number);
-    if (!proven) {
-      return Response.json({ error: "Sign in with your email or phone number." }, { status: 401 });
-    }
-    if (Date.now() / 1000 - decoded.auth_time > MAX_SIGN_IN_AGE_SECONDS) {
-      return Response.json({ error: "Sign-in expired. Please try again." }, { status: 401 });
-    }
-
-    const address = decoded.uid;
 
     // 1. Determine role based on org ownership
     let orgs;

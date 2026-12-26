@@ -77,7 +77,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "img-src 'self' data: blob: https: http:",
     // blob: — DimSim's GLTFLoader decodes embedded model textures through blob: URLs (public/dimsim)
     "connect-src 'self' blob: https: wss:",
-    "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://accounts.google.com https://www.google.com https://recaptcha.google.com",
+    "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://accounts.google.com https://auth.magic.link",
     "media-src 'self' data: blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",
