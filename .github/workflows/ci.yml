@@ -55,6 +55,9 @@ jobs:
       # only check that catches them. typegen writes the route types tsc needs.
       - run: npx next typegen
       - run: npx tsc --noEmit
+        env:
+          # The default heap is too small for this project.
+          NODE_OPTIONS: --max-old-space-size=6144
 
   test:
     name: Test (SwarmProtocolApp)
