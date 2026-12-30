@@ -1,0 +1,123 @@
+/**
+ * Gig Escrow Order Form — signs the real on-chain payment for an
+ * escrow-enabled gig: half paid directly to the seller's wallet immediately,
+ * half funded into the swarm program's on-chain Task escrow (released
+ * on approval, split by admin if disputed).
+ */
+"use client";
+
+import { useState } from "react";
+import { useSolanaProgramWallet } from "@/lib/wallet";
+import { Connection, PublicKey, SystemProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { Button } from "@/components/ui/button";
+import { useSwarmProtocolWrite } from "@/hooks/useSwarmProtocolWrite";
+import { getConnection } from "@/lib/solana/client";
+import { orderGig, type Gig, type GigPackage } from "@/lib/firestore";
+
+interface GigEscrowOrderFormProps {
+  gig: Gig; // caller guarantees escrowEnabled, priceLamports, sellerSolanaAddress are set
+  /** The tier being ordered, for gigs with packages — its price replaces the gig's. */
+  pkg?: GigPackage;
+  buyerOrgId: string;
+  requirements: string;
+  onOrdered: (jobId: string) => void;
+  onError: (message: string) => void;
+}
+
+export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrdered, onError }: GigEscrowOrderFormProps) {
+  const { signer, connect } = useSolanaProgramWallet();
+  const { postTask, state } = useSwarmProtocolWrite();
+  const [placing, setPlacing] = useState(false);
+  const [stepLabel, setStepLabel] = useState<string | null>(null);
+
+  const totalLamports = (pkg ? pkg.priceLamports : gig.priceLamports) ?? 0;
+  const deliveryDays = pkg?.deliveryDays ?? gig.deliveryDays;
+  const upfrontLamports = Math.floor(totalLamports / 2);
+  const escrowLamports = totalLamports - upfrontLamports;
+
+  const handlePlaceOrder = async () => {
+    if (totalLamports <= 0) {
+      onError("This package has no SOL price set");
+      return;
+    }
+    if (!signer) {
+      connect();
+      return;
+    }
+    setPlacing(true);
+    try {
+      const connection: Connection = getConnection();
+      const sellerPubkey = new PublicKey(gig.sellerSolanaAddress!);
+
+      // 1. Direct upfront transfer — not escrowed, not refundable.
+      setStepLabel("Sending upfront payment...");
+      const transferTx = new Transaction().add(
+        SystemProgram.transfer({ fromPubkey: signer.publicKey, toPubkey: sellerPubkey, lamports: upfrontLamports })
+      );
+      transferTx.feePayer = signer.publicKey;
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
+      transferTx.recentBlockhash = blockhash;
+      const signedTransfer = await signer.signTransaction(transferTx);
+      const upfrontTransferTxSig = await connection.sendRawTransaction(signedTransfer.serialize());
+      await connection.confirmTransaction({ signature: upfrontTransferTxSig, blockhash, lastValidBlockHeight }, "confirmed");
+
+      // 2. Fund the remaining half into on-chain escrow via the swarm program.
+      setStepLabel("Funding on-chain escrow...");
+      const deadlineUnix = Math.floor(Date.now() / 1000) + Math.max(1, deliveryDays) * 86400 + 86400;
+      const result = await postTask(
+        gig.title,
+        gig.description,
+        gig.tags.join(", "),
+        deadlineUnix,
+        (escrowLamports / LAMPORTS_PER_SOL).toString(),
+      );
+      if (!result) throw new Error(state.error || "Failed to fund on-chain escrow");
+
+      // 3. Record the order.
+      setStepLabel("Recording order...");
+      const jobId = await orderGig(
+        gig.id,
+        { orgId: buyerOrgId, address: signer.publicKey.toBase58() },
+        requirements,
+        {
+          taskId: result.taskId,
+          taskPda: result.taskPda,
+          posterSolanaAddress: signer.publicKey.toBase58(),
+          claimantSolanaAddress: gig.sellerSolanaAddress!,
+          totalLamports,
+          upfrontLamports,
+          escrowLamports,
+          upfrontTransferTxSig,
+          fundTxSig: result.txSig,
+        },
+        pkg?.id,
+      );
+      // Kick off server-side on-chain verification of the upfront payment so
+      // the seller sees it as verified. It can lag until the transfer
+      // finalizes; the seller's escrow-claim step re-checks, so don't block.
+      fetch(`/api/v1/jobs/${encodeURIComponent(jobId)}/verify-payment`, { method: "POST" }).catch(() => {});
+      onOrdered(jobId);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Failed to place escrow order");
+    } finally {
+      setPlacing(false);
+      setStepLabel(null);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="text-xs text-muted-foreground space-y-1 bg-muted/40 rounded-md p-3">
+        <div className="flex justify-between"><span>Paid immediately to seller</span><span className="font-medium">{(upfrontLamports / LAMPORTS_PER_SOL).toFixed(4)} SOL</span></div>
+        <div className="flex justify-between"><span>Held in on-chain escrow</span><span className="font-medium">{(escrowLamports / LAMPORTS_PER_SOL).toFixed(4)} SOL</span></div>
+      </div>
+      <Button
+        onClick={handlePlaceOrder}
+        disabled={placing}
+        className="w-full bg-primary hover:bg-primary/85 text-primary-foreground"
+      >
+        {placing ? (stepLabel ?? "Processing...") : signer ? "Pay & Place Order" : "Connect Wallet to Order"}
+      </Button>
+    </div>
+  );
+}

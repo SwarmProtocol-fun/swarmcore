@@ -135,7 +135,7 @@ export async function execute(task, logCallback) {
   const work = await mkdtemp(join(tmpdir(), "solana-anchor-"));
   const project = join(work, "project");
   const secrets = join(work, "secrets");
-  const container = `agent-guild-anchor-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const container = `swarm-anchor-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   activeContainer = container;
   const startTime = Date.now();
 

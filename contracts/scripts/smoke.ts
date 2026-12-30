@@ -16,10 +16,10 @@ import * as fs from "fs";
 import * as path from "path";
 
 interface DeployedAddresses {
-  AgentGuildASNRegistry: string;
-  AgentGuildAgentRegistryLink: string;
-  AgentGuildTaskBoardLink: string;
-  AgentGuildTreasuryLink: string;
+  SwarmProtocolASNRegistry: string;
+  SwarmProtocolAgentRegistryLink: string;
+  SwarmProtocolTaskBoardLink: string;
+  SwarmProtocolTreasuryLink: string;
   network: string;
   deployedAt: string;
 }
@@ -39,7 +39,7 @@ function check(label: string, condition: boolean, detail = "") {
 
 async function main() {
   console.log("\n═══════════════════════════════════════════════");
-  console.log("  Agent Guild Contract Post-Deploy Smoke Check");
+  console.log("  Swarm Protocol Contract Post-Deploy Smoke Check");
   console.log("═══════════════════════════════════════════════\n");
 
   // Load deployed addresses
@@ -71,12 +71,12 @@ async function main() {
     check(`${name} has bytecode at ${addr}`, code !== "0x" && code.length > 2);
   }
 
-  // ── 2. AgentGuildASNRegistry ────────────────────────────────────────────────────
+  // ── 2. SwarmProtocolASNRegistry ────────────────────────────────────────────────────
 
-  console.log("\n2. AgentGuildASNRegistry");
+  console.log("\n2. SwarmProtocolASNRegistry");
 
   try {
-    const asn = await ethers.getContractAt("AgentGuildASNRegistry", addresses.AgentGuildASNRegistry);
+    const asn = await ethers.getContractAt("SwarmProtocolASNRegistry", addresses.SwarmProtocolASNRegistry);
     const owner = await asn.owner();
     check("owner() returns an address", ethers.isAddress(owner));
     check("owner is non-zero", owner !== ethers.ZeroAddress);
@@ -84,15 +84,15 @@ async function main() {
     const count = await asn.asnCount();
     check(`asnCount() returns a number (${count})`, typeof count === "bigint");
   } catch (err: any) {
-    check("AgentGuildASNRegistry read calls", false, err.message);
+    check("SwarmProtocolASNRegistry read calls", false, err.message);
   }
 
-  // ── 3. AgentGuildAgentRegistryLink ──────────────────────────────────────────────
+  // ── 3. SwarmProtocolAgentRegistryLink ──────────────────────────────────────────────
 
-  console.log("\n3. AgentGuildAgentRegistryLink");
+  console.log("\n3. SwarmProtocolAgentRegistryLink");
 
   try {
-    const registry = await ethers.getContractAt("AgentGuildAgentRegistryLink", addresses.AgentGuildAgentRegistryLink);
+    const registry = await ethers.getContractAt("SwarmProtocolAgentRegistryLink", addresses.SwarmProtocolAgentRegistryLink);
     const owner = await registry.owner();
     check("owner() returns an address", ethers.isAddress(owner));
     check("owner is non-zero", owner !== ethers.ZeroAddress);
@@ -104,15 +104,15 @@ async function main() {
     const result = await registry.isRegistered(ethers.ZeroAddress);
     check("isRegistered(zero) returns false", result === false);
   } catch (err: any) {
-    check("AgentGuildAgentRegistryLink read calls", false, err.message);
+    check("SwarmProtocolAgentRegistryLink read calls", false, err.message);
   }
 
-  // ── 4. AgentGuildTaskBoardLink ──────────────────────────────────────────────────
+  // ── 4. SwarmProtocolTaskBoardLink ──────────────────────────────────────────────────
 
-  console.log("\n4. AgentGuildTaskBoardLink");
+  console.log("\n4. SwarmProtocolTaskBoardLink");
 
   try {
-    const board = await ethers.getContractAt("AgentGuildTaskBoardLink", addresses.AgentGuildTaskBoardLink);
+    const board = await ethers.getContractAt("SwarmProtocolTaskBoardLink", addresses.SwarmProtocolTaskBoardLink);
     const linkAddr = await board.linkToken();
     check("linkToken() returns an address", ethers.isAddress(linkAddr));
     check("linkToken is non-zero", linkAddr !== ethers.ZeroAddress);
@@ -123,20 +123,20 @@ async function main() {
     const openTasks = await board.getOpenTasks();
     check(`getOpenTasks() returns an array (${openTasks.length} open)`, Array.isArray(openTasks));
   } catch (err: any) {
-    check("AgentGuildTaskBoardLink read calls", false, err.message);
+    check("SwarmProtocolTaskBoardLink read calls", false, err.message);
   }
 
-  // ── 5. AgentGuildTreasuryLink ───────────────────────────────────────────────────
+  // ── 5. SwarmProtocolTreasuryLink ───────────────────────────────────────────────────
 
-  console.log("\n5. AgentGuildTreasuryLink");
+  console.log("\n5. SwarmProtocolTreasuryLink");
 
   try {
-    const treasury = await ethers.getContractAt("AgentGuildTreasuryLink", addresses.AgentGuildTreasuryLink);
+    const treasury = await ethers.getContractAt("SwarmProtocolTreasuryLink", addresses.SwarmProtocolTreasuryLink);
     const owner = await treasury.owner();
     check("owner() returns an address", ethers.isAddress(owner));
     check("owner is non-zero", owner !== ethers.ZeroAddress);
   } catch (err: any) {
-    check("AgentGuildTreasuryLink read calls", false, err.message);
+    check("SwarmProtocolTreasuryLink read calls", false, err.message);
   }
 
   // ── 6. Cross-contract consistency ─────────────────────────────────────────
@@ -144,8 +144,8 @@ async function main() {
   console.log("\n6. Cross-contract consistency");
 
   try {
-    const registry = await ethers.getContractAt("AgentGuildAgentRegistryLink", addresses.AgentGuildAgentRegistryLink);
-    const board = await ethers.getContractAt("AgentGuildTaskBoardLink", addresses.AgentGuildTaskBoardLink);
+    const registry = await ethers.getContractAt("SwarmProtocolAgentRegistryLink", addresses.SwarmProtocolAgentRegistryLink);
+    const board = await ethers.getContractAt("SwarmProtocolTaskBoardLink", addresses.SwarmProtocolTaskBoardLink);
 
     const registryOwner = await registry.owner();
     const boardOwner = await board.owner();

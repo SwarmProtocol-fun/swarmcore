@@ -1,4 +1,4 @@
-# Agent Guild Troubleshooting Guide
+# Swarm Protocol Troubleshooting Guide
 
 ## Common Errors
 
@@ -19,13 +19,12 @@ Add these to your ad blocker whitelist:
 - `*.firebaseio.com`
 - `firestore.googleapis.com`
 
-#### Option B: Disable ad blocker for Agent Guild domain
+#### Option B: Disable ad blocker for Swarm Protocol domain
 Add exception for:
-- `agent-guild.com`
-- `agent-guild-protocol.xyz`
+- `swarmprotocol.fun`
 
 #### Option C: Use different browser profile
-Open Agent Guild in:
+Open Swarm Protocol in:
 - Chrome Incognito (with extensions disabled)
 - Firefox Private Window
 - Brave (disable shields for this site)
@@ -46,17 +45,17 @@ Cannot start computer in "starting" state
 
 #### Step 1: Check instance status
 ```bash
-curl https://agent-guild.com/api/compute/computers/{id}/status
+curl https://swarmprotocol.fun/api/compute/computers/{id}/status
 ```
 
 #### Step 2: If stuck > 10 minutes, force reset
 ```bash
-curl -X POST https://agent-guild.com/api/compute/computers/{id}/force-reset
+curl -X POST https://swarmprotocol.fun/api/compute/computers/{id}/force-reset
 ```
 
 #### Step 3: Retry start
 ```bash
-curl -X POST https://agent-guild.com/api/compute/computers/{id}/start
+curl -X POST https://swarmprotocol.fun/api/compute/computers/{id}/start
 ```
 
 **Prevention:**
@@ -70,7 +69,7 @@ curl -X POST https://agent-guild.com/api/compute/computers/{id}/start
 
 **Error:**
 ```
-GET https://agent-guild.com/logs 404 (Not Found)
+GET https://swarmprotocol.fun/logs 404 (Not Found)
 ```
 
 **Cause:** Missing logs endpoint or incorrect route
@@ -79,7 +78,7 @@ GET https://agent-guild.com/logs 404 (Not Found)
 
 #### Create logs API route:
 ```bash
-# See AgentGuildApp/src/app/api/logs/route.ts
+# See SwarmProtocolApp/src/app/api/logs/route.ts
 ```
 
 #### Or use /api/logs:
@@ -135,7 +134,7 @@ export AZURE_CLIENT_SECRET="your-client-secret"
 
 ---
 
-### Agent Guild Node: No Nodes Available
+### Swarm Protocol Node: No Nodes Available
 
 **Error:**
 ```
@@ -146,7 +145,7 @@ No nodes currently available
 
 1. **Start a node daemon:**
 ```bash
-cd packages/agent-guild-node
+cd packages/swarm-node
 npm run dev
 ```
 
@@ -263,7 +262,7 @@ POST /api/compute/computers/{id}/start
 
 ### 1. Status Endpoint
 ```bash
-curl https://agent-guild.com/api/compute/computers/{id}/status
+curl https://swarmprotocol.fun/api/compute/computers/{id}/status
 ```
 
 Returns:
@@ -297,22 +296,22 @@ Returns:
 npm run dev
 
 # Production (PM2)
-pm2 logs agent-guild-app
+pm2 logs swarm-app
 
 # Production (Docker)
-docker logs agent-guild-app -f --tail 100
+docker logs swarm-app -f --tail 100
 ```
 
-**Agent Guild Node logs:**
+**Swarm Protocol Node logs:**
 ```bash
 # Development
-cd packages/agent-guild-node && npm run dev
+cd packages/swarm-node && npm run dev
 
 # Production (systemd)
-sudo journalctl -u agent-guild-node -f
+sudo journalctl -u swarm-node -f
 
 # Production (Docker)
-docker logs agent-guild-node -f
+docker logs swarm-node -f
 ```
 
 ---
@@ -403,10 +402,10 @@ console.log(computer.name); // Safe
 
 ### Support Channels
 
-- **GitHub Issues:** https://github.com/agent-guild-protocol/agent-guild/issues
-- **Discord:** https://discord.gg/agent-guild
-- **Email:** support@agent-guild.com
-- **Docs:** https://docs.agent-guild.com
+- **GitHub Issues:** https://github.com/SwarmProtocol-fun/swarmcore/issues
+- **Discord:** https://discord.gg/swarm
+- **Email:** support@swarmprotocol.fun
+- **Docs:** https://docs.swarmprotocol.fun
 
 ---
 

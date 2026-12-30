@@ -1,4 +1,4 @@
-# Agent Guild Configuration Guide
+# Swarm Protocol Configuration Guide
 
 Complete guide to configuring environment variables for production deployment.
 
@@ -16,7 +16,7 @@ Complete guide to configuring environment variables for production deployment.
 
 ### `.env.local` File
 
-Create `/home/god/Desktop/Agent Guild/Agent Guild/AgentGuildApp/.env.local`:
+Create `/home/god/Desktop/Swarm Protocol/Swarm Protocol/SwarmProtocolApp/.env.local`:
 
 ```bash
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -41,10 +41,11 @@ FIREBASE_STORAGE_BUCKET=your-project.appspot.com
 FIREBASE_MESSAGING_SENDER_ID=123456789
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# CRITICAL - WalletConnect / Reown (Wallet Connection)
+# OPTIONAL - Crypto Wallet mod (only for the walletconnect adapter)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-NEXT_PUBLIC_REOWN_PROJECT_ID=your-reown-project-id  # https://cloud.reown.com
+# NEXT_PUBLIC_WALLET_PROVIDER=walletconnect  # default: solana (Phantom/Solflare, no keys)
+# NEXT_PUBLIC_REOWN_PROJECT_ID=your-reown-project-id  # https://cloud.reown.com
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # OPTIONAL - Platform Administration
@@ -98,7 +99,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 
 ### `.env` File
 
-Create `/home/god/Desktop/Agent Guild/Agent Guild/hub/.env`:
+Create `/home/god/Desktop/Swarm Protocol/Swarm Protocol/hub/.env`:
 
 ```bash
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -136,7 +137,7 @@ FIREBASE_MESSAGING_SENDER_ID=123456789
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # Comma-separated list of allowed origins (NO WILDCARDS)
-ALLOWED_ORIGINS=https://agent-guild.com,https://app.agent-guild.com,http://localhost:3000
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://app.swarmprotocol.fun,http://localhost:3000
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # OPTIONAL - Cloud Pub/Sub (Multi-Instance Only)
@@ -215,7 +216,7 @@ PUBSUB_SUBSCRIPTION=agent-guild-broadcast-hub-us-west-1a
 
 1. Go to [Firebase Console](https://console.firebase.google.com/)
 2. Click "Add project"
-3. Enter project name (e.g., "agent-guild-production")
+3. Enter project name (e.g., "swarm-production")
 4. Disable Google Analytics (optional)
 5. Click "Create project"
 
@@ -224,7 +225,7 @@ PUBSUB_SUBSCRIPTION=agent-guild-broadcast-hub-us-west-1a
 1. In Firebase Console, click gear icon → "Project settings"
 2. Scroll to "Your apps" section
 3. Click "Web" icon (</>) to add web app
-4. Register app with nickname (e.g., "Agent Guild App")
+4. Register app with nickname (e.g., "Swarm Protocol App")
 5. Copy the configuration values:
 
 ```javascript
@@ -321,22 +322,22 @@ gcloud firestore fields ttls update expiresAt \
 
 ```bash
 # Create service account
-gcloud iam service-accounts create agent-guild-hub \
-  --display-name="Agent Guild Hub Service Account" \
+gcloud iam service-accounts create swarm-hub \
+  --display-name="Swarm Protocol Hub Service Account" \
   --project=your-project-id
 
 # Grant Pub/Sub permissions
 gcloud projects add-iam-policy-binding your-project-id \
-  --member="serviceAccount:agent-guild-hub@your-project-id.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@your-project-id.iam.gserviceaccount.com" \
   --role="roles/pubsub.publisher"
 
 gcloud projects add-iam-policy-binding your-project-id \
-  --member="serviceAccount:agent-guild-hub@your-project-id.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@your-project-id.iam.gserviceaccount.com" \
   --role="roles/pubsub.subscriber"
 
 # Download service account key
-gcloud iam service-accounts keys create agent-guild-hub-key.json \
-  --iam-account=agent-guild-hub@your-project-id.iam.gserviceaccount.com
+gcloud iam service-accounts keys create swarm-hub-key.json \
+  --iam-account=swarm-hub@your-project-id.iam.gserviceaccount.com
 ```
 
 ### 2. Create Pub/Sub Topic
@@ -366,11 +367,11 @@ gcloud pubsub subscriptions create agent-guild-broadcast-hub-us-east-1b \
 
 ### 4. Deploy Service Account Key
 
-Store `agent-guild-hub-key.json` securely:
+Store `swarm-hub-key.json` securely:
 
 ```bash
 # Copy to server (use secrets manager in production)
-scp agent-guild-hub-key.json server:/app/service-account.json
+scp swarm-hub-key.json server:/app/service-account.json
 chmod 600 /app/service-account.json
 ```
 
@@ -414,7 +415,7 @@ my-secret-key
 
 ✅ **Good** (specific domains):
 ```
-ALLOWED_ORIGINS=https://agent-guild.com,https://app.agent-guild.com
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://app.swarmprotocol.fun
 ```
 
 ❌ **Bad** (wildcard):
@@ -428,13 +429,13 @@ Don't use production keys in development:
 
 **Development**:
 ```bash
-FIREBASE_PROJECT_ID=agent-guild-dev
+FIREBASE_PROJECT_ID=swarm-dev
 SESSION_SECRET=dev-secret-not-secure
 ```
 
 **Production**:
 ```bash
-FIREBASE_PROJECT_ID=agent-guild-production
+FIREBASE_PROJECT_ID=swarm-production
 SESSION_SECRET=$(openssl rand -hex 32)
 ```
 
@@ -481,7 +482,7 @@ printHubEnvSummary();
 📋 Hub Configuration:
   NODE_ENV: production
   PORT: 8400
-  FIREBASE_PROJECT_ID: agent-guild-production
+  FIREBASE_PROJECT_ID: swarm-production
   ALLOWED_ORIGINS: ✅ Set
   INSTANCE_ID: hub-12345 (auto)
   HUB_REGION: us-east (default)
@@ -499,7 +500,7 @@ Before deploying to production:
 ### Next.js App
 - [ ] `SESSION_SECRET` is 64 hex characters
 - [ ] All Firebase env vars set (6 total)
-- [ ] `NEXT_PUBLIC_REOWN_PROJECT_ID` configured
+- [ ] `SMTP_URL` and `MAIL_FROM` set, so login codes can be emailed (see `docs/login.md`)
 - [ ] `PLATFORM_ADMIN_WALLETS` set (if using admin features)
 - [ ] `.env.local` file in `.gitignore`
 - [ ] Run `requireValidEnv()` passes
@@ -554,7 +555,7 @@ echo "SESSION_SECRET=$(openssl rand -hex 32)" >> .env.local
 **Solution**:
 ```bash
 # Add missing origin to hub .env
-ALLOWED_ORIGINS=https://agent-guild.com,https://your-new-domain.com
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://your-new-domain.com
 ```
 
 ### "Pub/Sub not initialized"

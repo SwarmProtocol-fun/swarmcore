@@ -15,12 +15,12 @@
 
 ### 1. Provider Files
 
-#### ✅ Azure Provider (`AgentGuildApp/src/lib/compute/providers/azure.ts`)
+#### ✅ Azure Provider (`SwarmProtocolApp/src/lib/compute/providers/azure.ts`)
 
 **File Header:**
 ```typescript
 /**
- * Agent Guild Compute — Azure Virtual Machines Provider
+ * Swarm Protocol Compute — Azure Virtual Machines Provider
  *
  * Uses Azure VMs for lifecycle, Run Command for script execution,
  * and Boot Diagnostics as a fallback screenshot source.
@@ -49,7 +49,7 @@
 
 ### 2. API Routes
 
-#### ✅ Clone API (`AgentGuildApp/src/app/api/compute/computers/[id]/clone/route.ts`)
+#### ✅ Clone API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/clone/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -76,7 +76,7 @@
 // ── Mark clone as failed ──
 ```
 
-#### ✅ Snapshot API (`AgentGuildApp/src/app/api/compute/computers/[id]/snapshot/route.ts`)
+#### ✅ Snapshot API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/snapshot/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -96,7 +96,7 @@
 // ── Record snapshot in Firestore ──
 ```
 
-#### ✅ Start API (`AgentGuildApp/src/app/api/compute/computers/[id]/start/route.ts`)
+#### ✅ Start API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/start/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -115,7 +115,7 @@
 - Entitlement checks documented
 - State validation commented
 
-#### ✅ Status API (`AgentGuildApp/src/app/api/compute/computers/[id]/status/route.ts`)
+#### ✅ Status API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/status/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -127,7 +127,7 @@
  */
 ```
 
-#### ✅ Force Reset API (`AgentGuildApp/src/app/api/compute/computers/[id]/force-reset/route.ts`)
+#### ✅ Force Reset API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/force-reset/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -143,7 +143,7 @@
 
 ### 3. Type Definitions
 
-#### ✅ Types File (`AgentGuildApp/src/lib/compute/types.ts`)
+#### ✅ Types File (`SwarmProtocolApp/src/lib/compute/types.ts`)
 
 **Comprehensive Type Documentation:**
 
@@ -186,7 +186,7 @@ export const PROVIDER_BASE_IMAGES = { /* ... */ };
 
 ### 4. Provider Interface
 
-#### ✅ Provider Interface (`AgentGuildApp/src/lib/compute/provider.ts`)
+#### ✅ Provider Interface (`SwarmProtocolApp/src/lib/compute/provider.ts`)
 
 **Interface Documentation:**
 ```typescript
@@ -194,7 +194,7 @@ export const PROVIDER_BASE_IMAGES = { /* ... */ };
  * ComputeProvider interface - all providers must implement this
  */
 export interface ComputeProvider {
-  /** Provider identifier (e.g., "azure", "e2b", "agent-guild-node") */
+  /** Provider identifier (e.g., "azure", "e2b", "swarm-node") */
   name: string;
 
   /** Create a new compute instance */
@@ -215,7 +215,7 @@ export interface ComputeProvider {
 /**
  * Get compute provider instance with optional caching
  *
- * @param providerKey - Provider type (azure, e2b, agent-guild-node, etc.)
+ * @param providerKey - Provider type (azure, e2b, swarm-node, etc.)
  * @param azureProduct - Azure product variant (aci, spot, vm)
  * @returns Provider instance implementing ComputeProvider interface
  */
@@ -260,7 +260,7 @@ export function getComputeProvider(
 - Fails cleanly with 400 if no provider instance exists
 - Returns 501 if provider doesn't support cloning
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/clone/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/clone/route.ts`
 ```
 
 ---
@@ -353,7 +353,7 @@ if (computer.status === "starting") {
 
 **Sections:**
 - Common Errors (ERR_BLOCKED_BY_CLIENT, 409 Conflict, 404, CSS warnings)
-- Provider-Specific Issues (Azure credentials, Agent Guild Node availability)
+- Provider-Specific Issues (Azure credentials, Swarm Protocol Node availability)
 - Performance Issues (Firestore queries, memory usage)
 - State Recovery (stuck instances)
 - Debugging Tools (status endpoint, browser DevTools, server logs)
@@ -376,12 +376,12 @@ Cannot start computer in "starting" state
 
 #### Step 1: Check instance status
 ```bash
-curl https://agent-guild.com/api/compute/computers/{id}/status
+curl https://swarmprotocol.fun/api/compute/computers/{id}/status
 ```
 
 #### Step 2: If stuck > 10 minutes, force reset
 ```bash
-curl -X POST https://agent-guild.com/api/compute/computers/{id}/force-reset
+curl -X POST https://swarmprotocol.fun/api/compute/computers/{id}/force-reset
 ```
 ```
 
@@ -532,7 +532,7 @@ return Response.json({
 ### Provider Files
 - Azure: ~50 inline comments across 690 lines (1 comment per 14 lines)
 - E2B: Similar density
-- Agent Guild Node: Well-commented
+- Swarm Protocol Node: Well-commented
 
 ### API Routes
 - Clone: ~10 section comments + validation explanations

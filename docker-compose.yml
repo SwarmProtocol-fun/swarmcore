@@ -4,9 +4,9 @@ services:
   # Redis for distributed state management
   redis:
     image: redis:7-alpine
-    container_name: agent-guild-redis
+    container_name: swarm-redis
     # No host port mapping — hub-1/hub-2 reach Redis over the internal
-    # `agent-guild-network` via the `redis` service name; exposing 6379 on
+    # `swarm-network` via the `redis` service name; exposing 6379 on
     # the host is unnecessary and would make it reachable from outside Docker.
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?Set REDIS_PASSWORD in your environment or .env file — no default password is used}
     volumes:
@@ -18,14 +18,14 @@ services:
       retries: 3
     restart: unless-stopped
     networks:
-      - agent-guild-network
+      - swarm-network
 
   # WebSocket Hub Instance 1
   hub-1:
     build:
       context: ./hub
       dockerfile: Dockerfile
-    container_name: agent-guild-hub-1
+    container_name: swarm-hub-1
     ports:
       - "3001:3000"
     environment:
@@ -39,14 +39,14 @@ services:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - agent-guild-network
+      - swarm-network
 
   # WebSocket Hub Instance 2 (for testing multi-instance)
   hub-2:
     build:
       context: ./hub
       dockerfile: Dockerfile
-    container_name: agent-guild-hub-2
+    container_name: swarm-hub-2
     ports:
       - "3002:3000"
     environment:
@@ -60,12 +60,12 @@ services:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - agent-guild-network
+      - swarm-network
 
   # Load Balancer (nginx)
   load-balancer:
     image: nginx:alpine
-    container_name: agent-guild-lb
+    container_name: swarm-lb
     ports:
       - "80:80"
       - "443:443"
@@ -76,11 +76,11 @@ services:
       - hub-2
     restart: unless-stopped
     networks:
-      - agent-guild-network
+      - swarm-network
 
 volumes:
   redis-data:
 
 networks:
-  agent-guild-network:
+  swarm-network:
     driver: bridge

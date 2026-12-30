@@ -14,6 +14,16 @@ TTL policies are configured per-collection and automatically delete documents wh
 
 ## Required TTL Policies
 
+### **remoteModCalls** — Third-party mod call log
+- **Field**: `expiresAt` (Firestore Timestamp, set 30 days ahead)
+
+```bash
+gcloud firestore fields ttls update expiresAt \
+  --collection-group=remoteModCalls \
+  --enable-ttl \
+  --async
+```
+
 ### 1. **agentVitals** — CPU/Memory/Disk Metrics
 - **Field**: `timestamp` (Firestore Timestamp)
 - **TTL**: **7 days**
@@ -102,7 +112,7 @@ gcloud firestore fields ttls update expiresAt \
   --async
 ```
 
-**Note**: Agent Guild currently uses JWT-only sessions stored in cookies, so this collection may not exist. Add it if you implement server-side session storage.
+**Note**: Swarm Protocol currently uses JWT-only sessions stored in cookies, so this collection may not exist. Add it if you implement server-side session storage.
 
 ---
 

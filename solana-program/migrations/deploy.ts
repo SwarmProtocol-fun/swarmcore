@@ -11,14 +11,14 @@
 
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
-import { AgentGuild } from "../target/types/agent_guild";
+import { SwarmProtocol } from "../target/types/swarm_protocol";
 
 const BPF_LOADER_UPGRADEABLE_ID = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
 
 module.exports = async function (provider: anchor.AnchorProvider) {
   anchor.setProvider(provider);
 
-  const program = anchor.workspace.AgentGuild as anchor.Program<AgentGuild>;
+  const program = anchor.workspace.SwarmProtocol as anchor.Program<SwarmProtocol>;
   const payer = provider.wallet.publicKey;
 
   const [configPda] = PublicKey.findProgramAddressSync([Buffer.from("guild-config")], program.programId);

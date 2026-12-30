@@ -42,7 +42,7 @@ Index Time: 8.1s
 
 ### ✅ 1. Clone API - Actually Clones VMs
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/clone/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/clone/route.ts`
 
 **Verified:**
 - ✅ Validates `providerInstanceId` exists (line 32-40)
@@ -69,7 +69,7 @@ POST /api/compute/computers/{id}/clone
 
 ### ✅ 2. Snapshot API - No Synthetic Fallbacks
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/snapshot/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/snapshot/route.ts`
 
 **Verified:**
 - ✅ Validates `providerInstanceId` exists (line 24-33)
@@ -98,7 +98,7 @@ POST /api/compute/computers/{id}/snapshot
 
 ### ✅ 3. Azure Provider - Production Networking
 
-**File:** `AgentGuildApp/src/lib/compute/providers/azure.ts`
+**File:** `SwarmProtocolApp/src/lib/compute/providers/azure.ts`
 
 #### Dynamic Networking (createInstance)
 
@@ -170,7 +170,7 @@ VM: {vmName} (tagged with NIC, NSG, IP names)
 **Cleanup Flow:**
 ```
 DELETE /api/compute/computers/{id}
-  → Read VM tags (agent-guild:nic, agent-guild:nsg, agent-guild:ip)
+  → Read VM tags (swarm:nic, swarm:nsg, swarm:ip)
   → Delete VM
   → Delete NIC
   → Delete NSG
@@ -182,7 +182,7 @@ DELETE /api/compute/computers/{id}
 
 ### ✅ 4. State Management - Auto-Recovery
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/start/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/start/route.ts`
 
 **Verified:**
 - ✅ Checks if already running (line 30-39)
@@ -216,7 +216,7 @@ if (computer.status === "starting") {
 
 ### ✅ 5. Provider Factory Integration
 
-**File:** `AgentGuildApp/src/lib/compute/provider.ts`
+**File:** `SwarmProtocolApp/src/lib/compute/provider.ts`
 
 **Verified:**
 - ✅ Azure provider case (line 365-375)
@@ -224,7 +224,7 @@ if (computer.status === "starting") {
 - ✅ Default VM provider (line 372-375)
 - ✅ Stub fallback with warning (line 329-331)
 - ✅ E2B, AWS, GCP cases
-- ✅ Agent Guild Node case (line 379-382)
+- ✅ Swarm Protocol Node case (line 379-382)
 
 **Provider Routing:**
 ```typescript
@@ -268,13 +268,13 @@ if (key === "azure" && !process.env.AZURE_SUBSCRIPTION_ID) {
 ### ⚠️ Known Security Considerations
 
 1. **Auto-generated passwords** (Azure VMs)
-   - Current: `Agent Guild${Date.now()}!`
+   - Current: `Swarm Protocol${Date.now()}!`
    - Recommendation: Use SSH key injection instead
    - Impact: Medium (Run Command works, but SSH preferred)
 
 2. **Public NSG rules** (Azure)
    - Current: Allows VNC/SSH from `*` (any IP)
-   - Recommendation: Restrict to Agent Guild IP ranges or use Tailscale
+   - Recommendation: Restrict to Swarm Protocol IP ranges or use Tailscale
    - Impact: Medium (VNC URLs have auth tokens)
 
 3. **No readiness checks**

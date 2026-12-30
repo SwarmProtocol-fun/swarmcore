@@ -1,4 +1,4 @@
-# Agent Guild Platform — Incident Runbooks
+# Swarm Protocol Platform — Incident Runbooks
 
 > PRD 9 — Observability, Health, and Runbooks
 > One-triage-pass diagnosis for the five most common failure modes.
@@ -51,7 +51,7 @@ Failure reported
 **Symptoms:**
 - WebSocket connections return HTTP 401
 - Hub log: `WS upgrade rejected — invalid signature` / `stale timestamp`
-- AgentGuildConnect: `Error: 401 Unauthorized` during `agent-guild daemon`
+- SwarmProtocolConnect: `Error: 401 Unauthorized` during `swarm daemon`
 
 **Diagnosis (< 5 min):**
 
@@ -64,29 +64,29 @@ curl https://<HUB_HOST>/diagnostics?agentId=<agentId>
 # If publicKey.ok=false → key not uploaded
 
 # 2. Check hub logs for the specific rejection reason
-# X-Agent-Guild-Error header values:
+# X-Swarm-Error header values:
 #   missing-auth-params  → ?sig= or ?ts= missing from WS URL
 #   stale-timestamp      → clock drift > 5 min
 #   invalid-signature    → key mismatch
 
 # 3. Check key files exist locally
-ls AgentGuildConnect/keys/
+ls SwarmProtocolConnect/keys/
 # Should contain: private.pem  public.pem
 
 # 4. Check agent's public key in Firestore matches local
 # Firestore: agents/<agentId>.publicKey
-# Local: cat AgentGuildConnect/keys/public.pem
+# Local: cat SwarmProtocolConnect/keys/public.pem
 ```
 
 **Fixes:**
 
 | Error | Fix |
 |-------|-----|
-| `firestoreRecord.ok=false` | Run `agent-guild register --hub <url> --org <orgId> --name <name>` |
-| `publicKey.ok=false` | Re-run `agent-guild register` to re-upload public key |
+| `firestoreRecord.ok=false` | Run `swarm register --hub <url> --org <orgId> --name <name>` |
+| `publicKey.ok=false` | Re-run `swarm register` to re-upload public key |
 | `stale-timestamp` | Sync system clock: `sudo ntpdate -u pool.ntp.org` |
-| `invalid-signature` | Keys corrupted or mismatched — delete `AgentGuildConnect/keys/` and re-register |
-| `missing-auth-params` | Hub SDK bug — upgrade AgentGuildConnect to latest (`npm update -g @agent-guild/agent-skill`) |
+| `invalid-signature` | Keys corrupted or mismatched — delete `SwarmProtocolConnect/keys/` and re-register |
+| `missing-auth-params` | Hub SDK bug — upgrade SwarmProtocolConnect to latest (`npm update -g @swarmprotocol/agent-skill`) |
 
 ---
 
@@ -110,7 +110,7 @@ redis-cli TTL agent:<agentId>:instance
 # If 300 constantly → agent connecting but not sending pongs
 
 # 3. Check heartbeat interval on agent side
-# AgentGuildConnect daemon sends pong in response to server ping
+# SwarmProtocolConnect daemon sends pong in response to server ping
 # Default ping interval: 30s. Agent must respond within 30s.
 
 # 4. Check network path latency
@@ -201,7 +201,7 @@ cat contracts/deployed-addresses.json
 
 # 2. Verify env vars match deployed addresses
 echo $NEXT_PUBLIC_LINK_AGENT_REGISTRY
-# Should match AgentGuildAgentRegistryLink address in deployed-addresses.json
+# Should match SwarmProtocolAgentRegistryLink address in deployed-addresses.json
 
 # 3. Check chainId in RPC matches expected
 cast chain-id --rpc-url $SEPOLIA_RPC_URL
@@ -220,12 +220,12 @@ cd contracts && npx hardhat run scripts/smoke.ts --network sepolia
 
 | Cause | Fix |
 |-------|-----|
-| Stale deployed-addresses.json | Re-run `npm run deploy:sepolia` and copy addresses to AgentGuildApp env |
-| Env vars not updated after redeploy | Copy new addresses from `deployed-addresses.json` to AgentGuildApp `.env` |
+| Stale deployed-addresses.json | Re-run `npm run deploy:sepolia` and copy addresses to SwarmProtocolApp env |
+| Env vars not updated after redeploy | Copy new addresses from `deployed-addresses.json` to SwarmProtocolApp `.env` |
 | Wrong network in RPC URL | Set `SEPOLIA_RPC_URL` to a Sepolia endpoint (chainId 11155111) |
 | Contract not verified | Run `npm run verify` — required for Etherscan explorer links |
 
-**Rollback:** If a bad deploy is live, revert to the last known-good `deployed-addresses.json` in git and redeploy the AgentGuildApp with the old contract addresses. Contracts are immutable — old contract versions are always callable.
+**Rollback:** If a bad deploy is live, revert to the last known-good `deployed-addresses.json` in git and redeploy the SwarmProtocolApp with the old contract addresses. Contracts are immutable — old contract versions are always callable.
 
 ---
 
@@ -233,7 +233,7 @@ cd contracts && npx hardhat run scripts/smoke.ts --network sepolia
 
 **Symptoms:**
 - Hub crashes with `[FATAL] Missing required environment variable: <NAME>`
-- AgentGuildApp returns 500 on all routes at startup
+- SwarmProtocolApp returns 500 on all routes at startup
 - Build passes but runtime fails on first request
 
 **Diagnosis:**
@@ -243,8 +243,8 @@ cd contracts && npx hardhat run scripts/smoke.ts --network sepolia
 cd hub && node env-validation.mjs
 # Lists all required vars and whether they're set
 
-# 2. AgentGuildApp: check for missing vars at build time
-cd AgentGuildApp && npx tsc --noEmit
+# 2. SwarmProtocolApp: check for missing vars at build time
+cd SwarmProtocolApp && npx tsc --noEmit
 # Type errors may surface missing config
 
 # 3. Cross-reference against .env.template
@@ -288,7 +288,7 @@ curl https://<HUB_HOST>/diagnostics?agentId=<id>
 # Online agents
 curl https://<HUB_HOST>/agents/online
 
-# AgentGuildApp (Next.js)
+# SwarmProtocolApp (Next.js)
 curl https://<APP_HOST>/api/health
 ```
 

@@ -167,21 +167,21 @@ gcloud pubsub subscriptions create agent-guild-broadcast-hub-2 \
   --ack-deadline=60
 
 # 3. Create service account
-gcloud iam service-accounts create agent-guild-hub \
-  --display-name="Agent Guild Hub Service Account"
+gcloud iam service-accounts create swarm-hub \
+  --display-name="Swarm Protocol Hub Service Account"
 
 # 4. Grant Pub/Sub permissions
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:agent-guild-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
   --role="roles/pubsub.publisher"
 
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:agent-guild-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
   --role="roles/pubsub.subscriber"
 
 # 5. Download service account key
-gcloud iam service-accounts keys create agent-guild-hub-key.json \
-  --iam-account=agent-guild-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com
+gcloud iam service-accounts keys create swarm-hub-key.json \
+  --iam-account=swarm-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com
 ```
 
 ## Testing

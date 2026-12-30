@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **agent-guild** (88319 symbols, 244045 relationships, 1268 execution flows).
+This project is indexed by GitNexus as **swarmcore** (88319 symbols, 244045 relationships, 1268 execution flows).
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
@@ -25,10 +25,10 @@ This project is indexed by GitNexus as **agent-guild** (88319 symbols, 244045 re
 
 | Resource | Use for |
 | --- | --- |
-| `gitnexus://repo/agent-guild/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/agent-guild/clusters` | All functional areas |
-| `gitnexus://repo/agent-guild/processes` | All execution flows |
-| `gitnexus://repo/agent-guild/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/swarmcore/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/swarmcore/clusters` | All functional areas |
+| `gitnexus://repo/swarmcore/processes` | All execution flows |
+| `gitnexus://repo/swarmcore/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 
