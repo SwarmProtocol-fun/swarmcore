@@ -70,7 +70,7 @@ beforeEach(() => {
 describe("MCP transport", () => {
   it("initializes, negotiating the protocol version", async () => {
     const res = await (await POST(rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } }))).json();
-    expect(res.result).toMatchObject({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "agent-guild" } });
+    expect(res.result).toMatchObject({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "swarm" } });
     const old = await (await POST(rpc("initialize", { protocolVersion: "1999-01-01" }))).json();
     expect(old.result.protocolVersion).toBe("2025-11-25");
   });

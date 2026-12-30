@@ -7,7 +7,7 @@
  * evolves a target agent's harness:
  *
  *   1. The agent runs under generation N and collects outcomes.
- *   2. Its feedback step (`agent-guild evolve`, on the agent's own model)
+ *   2. Its feedback step (`swarm evolve`, on the agent's own model)
  *      reads GET /api/v1/harness/feedback and proposes generation N+1 with
  *      an improvement note.
  *   3. The org owner approves it; it goes live and gets scored in turn.

@@ -1,4 +1,4 @@
-"""``agentguild-dimos worker`` against a fake hub and a fake dimOS run."""
+"""``swarmprotocol-dimos worker`` against a fake hub and a fake dimOS run."""
 
 from __future__ import annotations
 

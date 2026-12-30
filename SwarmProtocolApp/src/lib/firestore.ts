@@ -53,7 +53,7 @@ export interface Organization {
   agentSlots?: {
     [slotId: string]: { agentId: string; assignedAt: unknown } | null;
   };
-  /** @deprecated legacy field name from before the Swarm Protocol -> Agent Guild rename; reads fall back to this for existing docs */
+  /** @deprecated older field name; reads fall back to this for existing docs */
   swarmSlots?: {
     [slotId: string]: { agentId: string; assignedAt: unknown } | null;
   };
@@ -297,7 +297,7 @@ export interface Channel {
   createdAt: unknown;
 }
 
-export interface AgentGuildNode {
+export interface SwarmProtocolNode {
   id: string;
   providerAddress: string;
   status: 'online' | 'offline';
@@ -418,7 +418,7 @@ export async function createOrganization(data: Omit<Organization, "id">): Promis
   // code stored on one could be read by anyone. Codes are created on demand,
   // server-side, by GET /api/v1/orgs/:orgId/invite-code (useOrgInviteCode).
   // ownerAddress/members must match Firebase Auth's uid (the canonical
-  // address — see auth/verify/route.ts's createCustomToken call), or
+  // address — see auth/firebase-token/route.ts's createCustomToken call), or
   // firestore.rules' isOrgMember() silently locks the owner out of their
   // own org. Wallet connectors hand back checksummed (mixed-case) EIP-55
   // addresses, so canonicalize before writing rather than trusting callers.
@@ -974,6 +974,8 @@ export interface JobPayment {
   note?: string;
   paidBy: string;
   paidAt: number;
+  /** Direct payments on gig orders: the seller's word on whether it arrived (lib/job-direct-payments.ts). */
+  receipt?: { status: "received" | "not_received"; by: string; at: number };
 }
 
 export interface JobReviewEvent {
@@ -1115,6 +1117,8 @@ export interface Gig {
    *  mirror the cheapest tier so older readers still show a "from" price. */
   packages?: GigPackage[];
   faqs?: GigFaq[];
+  /** How buyers pay the seller directly. Visible to anyone signed in; read it through cleanPayMethods(). */
+  paymentMethods?: import("./direct-pay").GigPaymentMethod[];
   createdAt: unknown;
   updatedAt?: unknown;
 }
@@ -1163,14 +1167,14 @@ export async function setGigStatus(gigId: string, status: Gig["status"]): Promis
 
 export type GigEditableFields = Pick<Gig,
   "title" | "description" | "category" | "tags" | "price" | "deliveryDays" | "priceLamports" |
-  "coverImageUrl" | "galleryUrls" | "packages" | "faqs">;
+  "coverImageUrl" | "galleryUrls" | "packages" | "faqs" | "paymentMethods">;
 
 export async function updateGig(gigId: string, data: Partial<GigEditableFields>): Promise<void> {
   await updateDoc(doc(db, "gigs", gigId), { ...data, updatedAt: serverTimestamp() });
 }
 
 /**
- * On-chain escrow state for a gig order, backed by the agent_guild Solana
+ * On-chain escrow state for a gig order, backed by the swarm Solana
  * program's Task account (postTask/claimTask/submitDelivery/approveDelivery/
  * disputeDelivery/resolveDispute — see src/lib/solana/client.ts). Only the
  * second half of the price is actually escrowed on-chain; the first half is
@@ -1635,16 +1639,16 @@ export async function getPlatformSnapshot(orgId: string) {
 
 // ─── Swarm Protocol Node & Leases ────────────────────────────────────────
 
-export async function getAgentGuildNodes(): Promise<AgentGuildNode[]> {
+export async function getSwarmProtocolNodes(): Promise<SwarmProtocolNode[]> {
   const q = query(collection(db, "nodes"), orderBy("lastHeartbeat", "desc"));
   const snap = await getDocs(q);
-  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }) as AgentGuildNode);
+  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }) as SwarmProtocolNode);
 }
 
-export async function getAgentGuildNode(id: string): Promise<AgentGuildNode | null> {
+export async function getSwarmProtocolNode(id: string): Promise<SwarmProtocolNode | null> {
   const snap = await getDoc(doc(db, "nodes", id));
   if (!snap.exists()) return null;
-  return { id: snap.id, ...snap.data() } as AgentGuildNode;
+  return { id: snap.id, ...snap.data() } as SwarmProtocolNode;
 }
 
 export async function createLease(data: Omit<ComputeLease, "id" | "createdAt" | "status">): Promise<string> {

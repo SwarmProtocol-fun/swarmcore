@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { SIZE_PRESETS, REGION_LABELS, PROVIDER_LABELS, type SizeKey, type Region, type ProviderKey } from "@/lib/compute/types";
 import { estimateHourlyCost } from "@/lib/compute/pricing";
-import { getAgentGuildNodes, type AgentGuildNode } from "@/lib/firestore";
+import { getSwarmProtocolNodes, type SwarmProtocolNode } from "@/lib/firestore";
 
 interface ResourcePickerProps {
   provider: ProviderKey;
@@ -19,7 +19,7 @@ interface ResourcePickerProps {
 }
 
 /** Providers exposed in the UI (excludes stub) — Azure first */
-const UI_PROVIDERS: ProviderKey[] = ["azure", "e2b", "agent-guild-node", "aws", "gcp"];
+const UI_PROVIDERS: ProviderKey[] = ["azure", "e2b", "swarm-node", "aws", "gcp"];
 
 export function ResourcePicker({
   provider,
@@ -33,13 +33,13 @@ export function ResourcePicker({
   onAutoStopChange,
   onPersistenceChange,
 }: ResourcePickerProps) {
-  const [nodes, setNodes] = useState<AgentGuildNode[]>([]);
+  const [nodes, setNodes] = useState<SwarmProtocolNode[]>([]);
   const [loadingNodes, setLoadingNodes] = useState(false);
 
   useEffect(() => {
-    if (provider === "agent-guild-node") {
+    if (provider === "swarm-node") {
       setLoadingNodes(true);
-      getAgentGuildNodes()
+      getSwarmProtocolNodes()
         .then(setNodes)
         .catch(console.error)
         .finally(() => setLoadingNodes(false));
@@ -89,7 +89,7 @@ export function ResourcePicker({
       </div>
 
       {/* Swarm Protocol Nodes */}
-      {provider === "agent-guild-node" && (
+      {provider === "swarm-node" && (
         <div>
           <label className="text-sm font-medium text-muted-foreground mb-2 block">Available Swarm Protocol Nodes</label>
           <div className="grid grid-cols-1 gap-3">
@@ -138,7 +138,7 @@ export function ResourcePicker({
       )}
 
       {/* Size */}
-      {provider !== "agent-guild-node" && (
+      {provider !== "swarm-node" && (
         <>
           {/* Size */}
           <div>

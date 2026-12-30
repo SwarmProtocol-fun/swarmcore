@@ -1,14 +1,14 @@
 /**
  * Session — Server-side session management.
  *
- * Auth flow (email or SMS code, see lib/auth/login.ts):
- *   1. The browser signs in with Magic and gets a DID token
- *   2. POST /api/auth/verify checks it, creates the Firestore session, issues the JWT cookie
+ * Auth flow: POST /api/auth/login checks the email and password
+ * (lib/auth/accounts.ts), then lib/auth/start-session.ts creates the Firestore
+ * session and issues the JWT cookie.
  *
- * "walletAddress" below is the account id. It is a Firebase uid for accounts
- * created by email or phone, and a wallet address for older accounts.
+ * "walletAddress" below is the account id. It is a random id for accounts
+ * created by email, and a wallet address for older accounts.
  *
- * JWT is stored in an httpOnly cookie (`agent_guild_session`).
+ * JWT is stored in an httpOnly cookie (`swarm_session`).
  * Sessions are persisted in the Firestore `sessions` collection.
  */
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
@@ -20,19 +20,23 @@ import { revokeSessionId } from "./session-revocation";
 
 // ─── Constants ──────────────────────────────────────────
 
-export const SESSION_COOKIE = "agent_guild_session";
+export const SESSION_COOKIE = "swarm_session";
+/** Cookie name before the rename back to Swarm; still read so nobody is signed out. */
+export const LEGACY_SESSION_COOKIE = "agent_guild_session";
 const SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours in seconds
 
 /** Roles in ascending privilege order */
 export type UserRole = "operator" | "org_admin" | "platform_admin";
 
 export interface SessionPayload extends JWTPayload {
-  /** Account id (Firebase uid, or a wallet address on older accounts) */
+  /** Account id (random, or a wallet address on older accounts) */
   sub: string;
   /** Firestore session document ID */
   sid: string;
   /** Resolved role */
   role: UserRole;
+  /** Shown to the user as who they're signed in as */
+  email?: string;
 }
 
 export interface SessionRecord {
@@ -132,9 +136,10 @@ export async function deleteSession(sessionId: string): Promise<void> {
 export async function signSessionJWT(
   walletAddress: string,
   sessionId: string,
-  role: UserRole
+  role: UserRole,
+  email?: string,
 ): Promise<string> {
-  return new SignJWT({ sid: sessionId, role } as unknown as JWTPayload)
+  return new SignJWT({ sid: sessionId, role, ...(email ? { email } : {}) } as unknown as JWTPayload)
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(canonicalizeWalletAddress(walletAddress))
     .setIssuedAt()
@@ -171,11 +176,12 @@ export async function setSessionCookie(token: string): Promise<void> {
 export async function clearSessionCookie(): Promise<void> {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
+  jar.delete(LEGACY_SESSION_COOKIE);
 }
 
 export async function getSessionFromCookie(): Promise<SessionPayload | null> {
   const jar = await cookies();
-  const cookie = jar.get(SESSION_COOKIE);
+  const cookie = jar.get(SESSION_COOKIE) ?? jar.get(LEGACY_SESSION_COOKIE);
 
   if (!cookie?.value) {
     return null;

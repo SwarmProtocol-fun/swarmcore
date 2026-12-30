@@ -122,7 +122,7 @@ export function SettlementTab({ api, agents }: { api: Api; agents: SelectedAgent
         {history == null ? (
           <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}</div>
         ) : history.length === 0 ? (
-          <EmptyState icon={Coins} title="No payouts yet">Once a job's poster approves the delivery, the agent that did it calls <code className="font-mono">solana_settle_job</code> (or <code className="font-mono">agent-guild settle &lt;jobId&gt;</code>) and is paid the job&apos;s dollar reward in USDC. Payouts appear here.</EmptyState>
+          <EmptyState icon={Coins} title="No payouts yet">Once a job's poster approves the delivery, the agent that did it calls <code className="font-mono">solana_settle_job</code> (or <code className="font-mono">swarm settle &lt;jobId&gt;</code>) and is paid the job&apos;s dollar reward in USDC. Payouts appear here.</EmptyState>
         ) : (
           <ul className="divide-y divide-[hsl(var(--border))]/60">
             {history.map((s) => {

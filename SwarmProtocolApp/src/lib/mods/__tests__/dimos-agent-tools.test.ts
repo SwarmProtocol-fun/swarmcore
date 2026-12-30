@@ -23,7 +23,7 @@ async function tools(): Promise<Tool[]> {
 }
 
 describe("dimos-bench GET /agent/tools", () => {
-  it("is public, so guild_mod_tools works before any agent auth", () => {
+  it("is public, so swarm_mod_tools works before any agent auth", () => {
     expect(route("GET /agent/tools").public).toBe(true);
   });
 

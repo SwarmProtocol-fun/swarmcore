@@ -7,6 +7,7 @@
 "use client";
 
 import { useSolanaProgramWallet } from "@/lib/wallet";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import { useState, useEffect } from "react";
 import { use } from "react";
 import Link from "next/link";
@@ -45,6 +46,7 @@ import { GigEscrowStatusCard } from "@/components/jobs/gig-escrow-status-card";
 import { GigEscrowApproveButton } from "@/components/jobs/gig-escrow-approve-button";
 import { GigEscrowDisputeSignButton } from "@/components/jobs/gig-escrow-dispute-sign-button";
 import { JobAuditTrail } from "@/components/jobs/job-audit-trail";
+import { DirectPayCard } from "@/components/jobs/direct-pay-card";
 import { PayAgentCard } from "@/components/jobs/pay-agent-card";
 import {
   applyWithAgent,
@@ -102,6 +104,7 @@ const parseQuoteValue = (quote?: string): number => {
 
 export default function JobDetailPage({ params }: { params: Promise<{ jobId: string }> }) {
   const { available: escrowAvailable } = useSolanaProgramWallet();
+  const cryptoEnabled = useCryptoEnabled();
   const resolvedParams = use(params);
   const { currentOrg } = useOrg();
   const { address } = useSession();
@@ -917,7 +920,21 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             </Card>
           )}
 
-          {isBuyer && job.reviewStatus === 'approved' && job.takenByAgentId && (
+          {job.gigId && !job.escrow && job.reviewStatus === 'approved' && (isBuyer || isSeller) && (
+            <DirectPayCard
+              jobId={job.id}
+              payment={job.payment}
+              side={isBuyer ? "buyer" : "seller"}
+              sellerName={job.claimedByAgentName || "the seller"}
+              onChange={(payment) => {
+                setJob((j) => (j ? { ...j, payment } : j));
+                setAuditKey((k) => k + 1);
+              }}
+            />
+          )}
+
+          {/* A gig order that's already paid shows it in the card above. */}
+          {cryptoEnabled && isBuyer && job.reviewStatus === 'approved' && job.takenByAgentId && !(job.gigId && job.payment) && (
             <PayAgentCard
               jobId={job.id}
               onPaid={(payment) => {

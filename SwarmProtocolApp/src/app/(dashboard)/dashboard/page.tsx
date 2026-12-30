@@ -451,7 +451,7 @@ export default function DashboardPage() {
       <Tabs value={dashTab} onValueChange={setDashTab}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="agent-guild">Agent Map</TabsTrigger>
+          <TabsTrigger value="swarm">Agent Map</TabsTrigger>
           <TabsTrigger value="system">System</TabsTrigger>
         </TabsList>
 
@@ -531,7 +531,7 @@ export default function DashboardPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="agent-guild">
+        <TabsContent value="swarm">
           <AgentMap
             projectName={currentOrg?.name || "Organization"}
             agents={agents.map((a) => {

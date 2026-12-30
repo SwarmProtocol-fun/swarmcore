@@ -81,7 +81,7 @@ export async function execute(task, logCallback) {
   const {
     workflow,
     comfyuiUrl = DEFAULT_COMFYUI_URL,
-    clientId = `agent-guild-gw-${Date.now()}`,
+    clientId = `swarm-gw-${Date.now()}`,
     pollIntervalMs = 2000,
   } = payload;
 

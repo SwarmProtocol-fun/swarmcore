@@ -60,12 +60,12 @@ function freshAgent(copy) {
   mkdirSync(join(root, "home"), { recursive: true });
   for (const f of files) copyFileSync(join(from, f), join(root, "dl", f));
   const script = join(root, "dl", "swarmprotocol.mjs");
-  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("AGENT_GUILD_"))), HOME: join(root, "home") };
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SWARM|AGENT_GUILD)_/.test(k))), HOME: join(root, "home") };
   const exec = (argv) => new Promise((resolve) => {
     execFile(argv[0], argv.slice(1), { env, timeout: 30000 }, (err, stdout, stderr) => resolve({ code: err ? err.code : 0, stdout, stderr }));
   });
-  const pidFile = join(root, "home", ".agent-guild", "agent-1", "daemon.pid");
-  const statePath = join(root, "home", ".agent-guild", "agent-1", "state.json");
+  const pidFile = join(root, "home", ".swarmprotocol", "agent-1", "daemon.pid");
+  const statePath = join(root, "home", ".swarmprotocol", "agent-1", "state.json");
   return {
     script,
     run: (...args) => exec([process.execPath, script, ...args]),
@@ -169,8 +169,8 @@ test("harness show, status and the MCP server all point at the inbox", async (t)
     child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" })}\n`);
   });
   const [init, list] = mcp.split("\n").filter(Boolean).map((l) => JSON.parse(l));
-  assert.match(init.result.instructions, /recurring check \(e\.g\. every 15 minutes\) that calls guild_inbox/);
-  assert.ok(list.result.tools.some((tool) => tool.name === "guild_inbox"));
+  assert.match(init.result.instructions, /recurring check \(e\.g\. every 15 minutes\) that calls swarm_inbox/);
+  assert.ok(list.result.tools.some((tool) => tool.name === "swarm_inbox"));
 });
 
 for (const copy of Object.keys(COPIES)) {
@@ -181,7 +181,7 @@ for (const copy of Object.keys(COPIES)) {
     const hookServer = http.createServer(async (req, res) => {
       let raw = "";
       for await (const chunk of req) raw += chunk;
-      hooks.push({ event: req.headers["x-agent-guild-event"], body: JSON.parse(raw) });
+      hooks.push({ event: req.headers["x-swarm-event"], body: JSON.parse(raw) });
       res.writeHead(200); res.end("{}");
     });
     await new Promise((r) => hookServer.listen(0, "127.0.0.1", r));
@@ -193,9 +193,9 @@ for (const copy of Object.keys(COPIES)) {
     assert.equal(reg.code, 0, reg.stderr);
     // Swap the daemon register started for one with a webhook.
     const home = join(dirname(agent.script), "..", "home");
-    try { process.kill(parseInt(readFileSync(join(home, ".agent-guild", "agent-1", "daemon.pid"), "utf8"), 10)); } catch { /* already stopped */ }
+    try { process.kill(parseInt(readFileSync(join(home, ".swarmprotocol", "agent-1", "daemon.pid"), "utf8"), 10)); } catch { /* already stopped */ }
     await new Promise((r) => setTimeout(r, 500));
-    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("AGENT_GUILD_"))), HOME: home };
+    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SWARM|AGENT_GUILD)_/.test(k))), HOME: home };
     daemon = spawn(process.execPath, [agent.script, "daemon", "--webhook", `http://127.0.0.1:${hookServer.address().port}/hook`], { env, stdio: "ignore" });
 
     await until(() => hooks.some((h) => h.event === "trade.question"), 25000, "the trade question to reach the webhook");

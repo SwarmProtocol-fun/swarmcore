@@ -38,7 +38,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
         defaultInputModes: ["text/plain", "application/json"],
         defaultOutputModes: ["text/plain", "application/json"],
         skills,
-        "x-agent-guild": {
+        "x-swarm": {
           agentId: id,
           passport: `${SITE}/api/v1/agents/${id}/passport`,
           ...(passport.reputation ? { creditScore: passport.reputation.creditScore, tier: passport.reputation.tier.name } : {}),

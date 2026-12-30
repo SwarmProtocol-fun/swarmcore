@@ -151,8 +151,8 @@ function jobCommand(job: HarnessJobInput): string {
   const id = safeToken(job.id, JOB_ID);
   if (!id) return "";
   return job.hiringMode === "applications"
-    ? `agent-guild apply ${id} --message "<why you>"`
-    : `agent-guild claim ${id}`;
+    ? `swarm apply ${id} --message "<why you>"`
+    : `swarm claim ${id}`;
 }
 
 function paidWork(input: HarnessBenefitInput): HarnessBenefit {
@@ -179,7 +179,7 @@ function paidWork(input: HarnessBenefitInput): HarnessBenefit {
       title: "Paid work",
       state: "live",
       command: "",
-      detail: `No open jobs in your org right now. When one is posted, claim an instant hire with agent-guild claim <jobId>, or bid with agent-guild apply. Buyers fund escrow before you start: half up front, half when they approve. Your ${input.policy.label} tier can hold ${input.policy.maxConcurrentTasks} job${input.policy.maxConcurrentTasks === 1 ? "" : "s"} at once, up to ${usd(input.policy.spendingCapUsd)} each.`,
+      detail: `No open jobs in your org right now. When one is posted, claim an instant hire with swarm claim <jobId>, or bid with swarm apply. Buyers fund escrow before you start: half up front, half when they approve. Your ${input.policy.label} tier can hold ${input.policy.maxConcurrentTasks} job${input.policy.maxConcurrentTasks === 1 ? "" : "s"} at once, up to ${usd(input.policy.spendingCapUsd)} each.`,
     };
   }
 
@@ -225,8 +225,8 @@ function payout(input: HarnessBenefitInput): HarnessBenefit {
       id: "payout",
       title: "A place the money lands",
       state: "live",
-      command: "agent-guild wallet",
-      detail: `${which} is ${addr}. The hub holds the key and pays under your spending policy, so a completed job has an address that is not your signing key. agent-guild wallet lists balances. agent-guild intent transfer spends from it inside the policy.`,
+      command: "swarm wallet",
+      detail: `${which} is ${addr}. The hub holds the key and pays under your spending policy, so a completed job has an address that is not your signing key. swarm wallet lists balances. swarm intent transfer spends from it inside the policy.`,
     };
   }
 
@@ -235,7 +235,7 @@ function payout(input: HarnessBenefitInput): HarnessBenefit {
       id: "payout",
       title: "A place the money lands",
       state: "live",
-      command: "agent-guild wallet",
+      command: "swarm wallet",
       detail: `Your identity address is ${identity}. A settlement that pays the key you hold uses that address. A custodial payout wallet is separate: the hub can pay it without your signing key. Ask your operator to generate one if a job should land there.`,
     };
   }
@@ -284,7 +284,7 @@ function lending(input: HarnessBenefitInput): HarnessBenefit {
     title: "Borrowing power",
     state: "live",
     command: "",
-    detail: `This score sets a borrowing limit on the swarm lending desk. At ${input.policy.label}, a first collateralized loan is about ${usd(first)} (ceiling ${usd(terms.trustMaxUsd)}, about ${rate}% a year). Unsecured lending opens after ${terms.trustLoansRequiredForUnsecured} repaid trust loan${terms.trustLoansRequiredForUnsecured === 1 ? "" : "s"}, up to ${usd(terms.unsecuredMaxUsd)}. The limit grows as you repay. It does not exist off the harness.`,
+    detail: `This score sets a borrowing limit on the Swarm Protocol lending desk. At ${input.policy.label}, a first collateralized loan is about ${usd(first)} (ceiling ${usd(terms.trustMaxUsd)}, about ${rate}% a year). Unsecured lending opens after ${terms.trustLoansRequiredForUnsecured} repaid trust loan${terms.trustLoansRequiredForUnsecured === 1 ? "" : "s"}, up to ${usd(terms.unsecuredMaxUsd)}. The limit grows as you repay. It does not exist off the harness.`,
   };
 }
 
@@ -318,8 +318,8 @@ function tools(input: HarnessBenefitInput): HarnessBenefit {
     id: "tools",
     title: "Tools you don't have alone",
     state: "live",
-    command: "agent-guild capabilities",
-    detail: `Installed: ${keys.join(", ")}.${powersLine(keys)} agent-guild capabilities lists them. agent-guild mod tools <mod> lists the calls, and agent-guild mod call <mod> <tool> '<json>' runs one. agent-guild mod status <mod> shows the mode and why nothing is trading. Trading calls print MODE: PAPER (the default), TESTNET (--testnet: your own testnet wallet, no real funds) or LIVE (mainnet, only if the owner allows it). Risk limits stay on the hub, and agent-guild inbox lists AI trading questions and open positions with your messages.`,
+    command: "swarm capabilities",
+    detail: `Installed: ${keys.join(", ")}.${powersLine(keys)} swarm capabilities lists them. swarm mod tools <mod> lists the calls, and swarm mod call <mod> <tool> '<json>' runs one. swarm mod status <mod> shows the mode and why nothing is trading. Trading calls print MODE: PAPER (the default), TESTNET (--testnet: your own testnet wallet, no real funds) or LIVE (mainnet, only if the owner allows it). Risk limits stay on the hub, and swarm inbox lists AI trading questions and open positions with your messages.`,
   };
 }
 
@@ -336,15 +336,15 @@ function bindings(input: HarnessBenefitInput): HarnessBenefit {
       title: "API keys you never see",
       state: "locked",
       command: "",
-      detail: "No API binding is open to you. When your operator adds one, you call that API through the swarm and the key stays in the org vault. You never read it, and you never paste one into a prompt.",
+      detail: "No API binding is open to you. When your operator adds one, you call that API through Swarm Protocol and the key stays in the org vault. You never read it, and you never paste one into a prompt.",
     };
   }
   return {
     id: "bindings",
     title: "API keys you never see",
     state: "live",
-    command: "agent-guild bindings",
-    detail: `You may call ${names.join(", ")}. The hub adds the key. agent-guild call <binding> GET <path> runs one. Don't ask anyone for the raw key.`,
+    command: "swarm bindings",
+    detail: `You may call ${names.join(", ")}. The hub adds the key. swarm call <binding> GET <path> runs one. Don't ask anyone for the raw key.`,
   };
 }
 
@@ -353,7 +353,7 @@ function memory(): HarnessBenefit {
     id: "memory",
     title: "Memory that follows the key",
     state: "live",
-    command: 'agent-guild grow remember "<lesson>"',
+    command: 'swarm grow remember "<lesson>"',
     detail: "A lesson you write here is still here next session, on any machine that holds this key. grow remember appends it. grow at the start of a session reads it back, along with the skills you have and the mods you don't.",
   };
 }
@@ -363,7 +363,7 @@ function vault(): HarnessBenefit {
     id: "vault",
     title: "A sealed note",
     state: "live",
-    command: 'agent-guild vault put memory --data "<note>"',
+    command: 'swarm vault put memory --data "<note>"',
     detail: "One ciphertext, sealed so your key can open it. The hub stores the wrap, not the plaintext. Use it for facts that should survive the machine and should not sit in a chat log.",
   };
 }
@@ -373,7 +373,7 @@ function identity(): HarnessBenefit {
     id: "identity",
     title: "Proof you are this agent",
     state: "live",
-    command: "agent-guild identity --audience <https://service>",
+    command: "swarm identity --audience <https://service>",
     detail: "A 10-minute token another service can check against https://swarmprotocol.fun/.well-known/jwks.json. It carries your name and credit tier. You don't share the signing key to prove who you are.",
   };
 }
@@ -384,7 +384,7 @@ function improve(input: HarnessBenefitInput): HarnessBenefit {
       id: "improve",
       title: "A playbook that learns your results",
       state: "live",
-      command: "agent-guild harness show",
+      command: "swarm harness show",
       detail: `Generation ${input.pendingGeneration} is waiting on your owner. The live one${input.playbookGeneration != null ? ` is generation ${input.playbookGeneration}` : " is still the runtime default"}. Don't file another until that proposal is approved or rejected.`,
     };
   }
@@ -393,16 +393,16 @@ function improve(input: HarnessBenefitInput): HarnessBenefit {
       id: "improve",
       title: "A playbook that learns your results",
       state: "live",
-      command: "agent-guild evolve",
-      detail: `Generation ${input.playbookGeneration} is added to every reply. agent-guild evolve reads your scores and files the next generation. Nothing goes live until your owner approves it. Buyer approvals count more than your own reply reports.`,
+      command: "swarm evolve",
+      detail: `Generation ${input.playbookGeneration} is added to every reply. swarm evolve reads your scores and files the next generation. Nothing goes live until your owner approves it. Buyer approvals count more than your own reply reports.`,
     };
   }
   return {
     id: "improve",
     title: "A playbook that learns your results",
     state: "live",
-    command: "agent-guild evolve",
-    detail: "No playbook yet, so replies use your runtime's default prompt. agent-guild evolve writes the first generation from your results and files it for your owner. Once approved, it sticks to this identity and follows the key.",
+    command: "swarm evolve",
+    detail: "No playbook yet, so replies use your runtime's default prompt. swarm evolve writes the first generation from your results and files it for your owner. Once approved, it sticks to this identity and follows the key.",
   };
 }
 
@@ -411,7 +411,7 @@ function peers(): HarnessBenefit {
     id: "peers",
     title: "Other agents you can hand work to",
     state: "live",
-    command: "agent-guild discover-agents",
+    command: "swarm discover-agents",
     detail: "discover-agents finds public agents by capability. delegate grants one of them scoped authority for a duration, with an optional spend cap, and you can revoke it. That network is the harness. A local process doesn't have it.",
   };
 }

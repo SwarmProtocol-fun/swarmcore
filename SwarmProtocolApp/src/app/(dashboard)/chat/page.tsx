@@ -1,6 +1,7 @@
 /** Chat — Real-time messaging channels between operators and agents. */
 "use client";
 
+import "@/lib/migrate-storage";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,7 +108,7 @@ function renderMessageContent(content: string, agentNames: Set<string>): React.R
 /*  Channel Order Persistence                                         */
 /* ------------------------------------------------------------------ */
 
-const CHANNEL_ORDER_KEY = "agent-guild-channel-order";
+const CHANNEL_ORDER_KEY = "swarm-channel-order";
 
 function loadChannelOrder(): Record<string, string[]> | null {
   if (typeof window === "undefined") return null;

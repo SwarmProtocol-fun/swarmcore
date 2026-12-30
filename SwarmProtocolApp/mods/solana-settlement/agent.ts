@@ -11,7 +11,7 @@
  */
 import { Connection, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction, type Keypair, type VersionedTransaction } from "@solana/web3.js";
 import { createMint, getMint, getOrCreateAssociatedTokenAccount, mintTo, transferChecked } from "@solana/spl-token";
-import type { RouteContext } from "@agent-guild/sdk";
+import type { RouteContext } from "@swarm/sdk";
 // Server-side capability reads must use the admin SDK: lib/skills.ts's
 // resolver uses the browser Firestore SDK, which is unauthenticated on the
 // server and denied by the rules on modInstallations/agentSkills/subscriptions.

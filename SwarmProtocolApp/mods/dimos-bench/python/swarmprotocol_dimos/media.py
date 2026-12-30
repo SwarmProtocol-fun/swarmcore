@@ -12,7 +12,7 @@ sample is written to ``<run_dir>/<case_id>/robot.json``:
    "streams": [{"name", "count"}, ...]}
 
 ``actions(trajectory)`` adds the tool calls the agent made (robot commands),
-read from ``<case_id>/trajectory.json``. ``agentguild-dimos submit`` uploads
+read from ``<case_id>/trajectory.json``. ``swarmprotocol-dimos submit`` uploads
 ``robot.json`` when it is there, so the panel can replay the case.
 
 Everything here is best-effort: a recording we can't read leaves the case
@@ -211,7 +211,7 @@ def capture_case(case: Any, case_dir: Path) -> Iterator[None]:
                 case_dir.mkdir(parents=True, exist_ok=True)
                 (case_dir / "robot.json").write_text(json.dumps(media))
         except Exception as e:  # media is a bonus; never fail the case over it
-            print(f"agentguild-dimos: no robot media for {case.id}: {e!r}")
+            print(f"swarmprotocol-dimos: no robot media for {case.id}: {e!r}")
         finally:
             stop()
 

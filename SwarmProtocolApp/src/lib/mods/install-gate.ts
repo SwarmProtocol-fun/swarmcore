@@ -3,7 +3,7 @@
  * Mods an operator dropped into mods/ without a Market listing stay open to
  * every signed-in user, as does any route a mod declares public.
  */
-import type { ModSession } from "@agent-guild/sdk";
+import type { ModSession } from "@swarm/sdk";
 import { getModInstallStatus, getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
 import { MOD_REGISTRY } from "@/lib/skills";
 

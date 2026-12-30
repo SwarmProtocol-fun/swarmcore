@@ -41,7 +41,7 @@ export async function register() {
     // Shroud's LLM-call spans come from src/lib/telemetry.ts.
     if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
       const { registerOTel } = await import("@vercel/otel");
-      registerOTel({ serviceName: process.env.OTEL_SERVICE_NAME || "agent-guild" });
+      registerOTel({ serviceName: process.env.OTEL_SERVICE_NAME || "swarm" });
       console.log("📡 OpenTelemetry tracing on →", process.env.OTEL_EXPORTER_OTLP_ENDPOINT);
     }
   }

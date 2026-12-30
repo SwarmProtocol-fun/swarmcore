@@ -29,7 +29,7 @@
       "@/*": [
         "./src/*"
       ],
-      "@agent-guild/sdk": [
+      "@swarm/sdk": [
         "./src/lib/mods/sdk.ts"
       ]
     }

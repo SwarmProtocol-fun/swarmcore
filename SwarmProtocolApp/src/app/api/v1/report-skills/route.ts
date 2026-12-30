@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
 
         // The heartbeat is the one signed call the CLI's daemon and `status`
         // make on every tick — piggyback the agent's current on-chain state
-        // on it so `agent-guild status` can show a live txHash/error without
+        // on it so `swarm status` can show a live txHash/error without
         // a second round trip (registerOnChain runs non-blocking after
         // register returns, so its result isn't known at register time).
         // Read from the snapshot above; on-chain fields aren't touched here.

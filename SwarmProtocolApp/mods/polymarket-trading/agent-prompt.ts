@@ -64,7 +64,7 @@ const money = (n: number | null | undefined) => (n == null ? "unknown" : `$${n.t
 export function buildAgentPrompt(agent: { agentId: string; name: string }, account: PromptAccount, task: string): string {
   const paper = account.mode === "paper";
   const risk = account.risk;
-  const run = `agent-guild --as ${agent.agentId} mod call polymarket-trading`;
+  const run = `swarm --as ${agent.agentId} mod call polymarket-trading`;
   return [
     `${agent.name}, you have a Polymarket trading account on Swarm Protocol.`,
     `Mode: ${paper ? "PAPER — simulated money, filled against the real Polymarket order book with real fees" : "LIVE — real funds from your own wallet"}. Cash: ${money(account.cash)}.`,
@@ -73,9 +73,9 @@ export function buildAgentPrompt(agent: { agentId: string; name: string }, accou
       : "The hub enforces per-order, exposure and daily-loss limits on every order.",
     "",
     "How to call it — run in your shell:",
-    `  agent-guild --as ${agent.agentId} mod tools polymarket-trading     (lists every tool and its arguments)`,
+    `  swarm --as ${agent.agentId} mod tools polymarket-trading     (lists every tool and its arguments)`,
     `  ${run} <tool> '<json>'`,
-    `MCP clients: guild_mod_tools / guild_mod_call with mod "polymarket-trading".`,
+    `MCP clients: swarm_mod_tools / swarm_mod_call with mod "polymarket-trading".`,
     "",
     "For every trade:",
     "1. polymarket_account — confirm mode and cash.",

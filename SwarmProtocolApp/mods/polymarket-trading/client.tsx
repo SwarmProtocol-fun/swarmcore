@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { buildAgentPrompt, buildMarketTask, MARKET_ASKS, MAX_PROMPT_CHARS, TASK_PRESETS, TEMPLATE_NAME_MAX } from "./agent-prompt";
 import type { FleetBotType } from "./fleet";
 
@@ -405,7 +405,7 @@ const BOT_LABELS: Record<Bot["type"], string> = {
 };
 
 const BOT_HELP: Record<Bot["type"], string> = {
-  ai: "Each round your agent's own model reads the market and answers BUY_YES, BUY_NO, SELL or HOLD. It runs on the agent's daemon (agent-guild daemon); no platform inference.",
+  ai: "Each round your agent's own model reads the market and answers BUY_YES, BUY_NO, SELL or HOLD. It runs on the agent's daemon (swarm daemon); no platform inference.",
   "mid-price": "Once BTC is ≥0.05% through the window's strike, buys the leading side only while its ask is 40–55¢, in the first 3 minutes. Never chases above 55¢. Holds to resolution.",
   "streak-fade": "After 4+ same-direction 5-minute windows that moved more than 3× the hourly ATR, buys the reversal side at ≤52¢ in the window's first minute. Thin edge by design.",
   "price-trigger": "Buys the chosen outcome when its ask crosses your price, then optionally sells at a take-profit or stop-loss.",
@@ -1265,10 +1265,10 @@ function AgentTab({ agent, account, caps, install, onPrompt }: {
   ];
   const cli = [
     "# From the agent's machine (Swarm Protocol Connect CLI):",
-    `agent-guild --as ${agent.agentId} mod tools polymarket-trading`,
-    `agent-guild --as ${agent.agentId} mod call polymarket-trading polymarket_markets '{"q":"bitcoin"}'`,
+    `swarm --as ${agent.agentId} mod tools polymarket-trading`,
+    `swarm --as ${agent.agentId} mod call polymarket-trading polymarket_markets '{"q":"bitcoin"}'`,
     "",
-    "# MCP clients (agent-guild mcp): guild_mod_tools, guild_mod_call",
+    "# MCP clients (swarm mcp): swarm_mod_tools, swarm_mod_call",
     `# Any runtime: tool definitions at ${origin}/api/mods/polymarket-trading/agent/tools`,
   ].join("\n");
 
@@ -1542,7 +1542,7 @@ function PromptSection({ agent, account, postJson, reuse, onSent }: {
         </Note>
       )}
       <p className={`text-[11px] ${mutedClass}`}>
-        The agent&apos;s daemon (<code>agent-guild supervise</code>) has to be running to answer. Replies show up in the DM.
+        The agent&apos;s daemon (<code>swarm supervise</code>) has to be running to answer. Replies show up in the DM.
       </p>
     </div>
   );

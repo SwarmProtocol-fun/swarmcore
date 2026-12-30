@@ -3,7 +3,7 @@
 /**
  * Swarm Protocol Fleet Runner — hosts any number of registered agents in one process.
  *
- * Each entry in the agent list gets its own private copy of the agent-guild CLI
+ * Each entry in the agent list gets its own private copy of the swarm CLI
  * (its own keys/, config.json, state.json), so identities never share key material,
  * but all instances run out of this single service/container.
  *
@@ -28,7 +28,7 @@
  *
  * Environment Variables:
  *   AGENTS_JSON           — JSON array of agent configs (see above). Required.
- *   AGENT_GUILD_HUB_URL   — Hub URL used for registration + daemon/bridge (default: https://swarmprotocol.fun)
+ *   SWARM_HUB_URL   — Hub URL used for registration + daemon/bridge (default: https://swarmprotocol.fun)
  *   FLEET_BASE_PORT       — First local port handed out to bridge instances (default: 4100)
  *   FLEET_DATA_DIR        — Where per-agent keys/config/state live (default: ./instances, next to this
  *                           script). On Railway, point this at a mounted volume — e.g. /data — so agent
@@ -47,7 +47,7 @@ const FLEET_DIR = __dirname;
 const SOURCE_SCRIPTS_DIR = join(FLEET_DIR, "..", "scripts");
 const INSTANCES_DIR = process.env.FLEET_DATA_DIR || join(FLEET_DIR, "instances");
 
-const HUB_URL = process.env.AGENT_GUILD_HUB_URL || "https://swarmprotocol.fun";
+const HUB_URL = process.env.SWARM_HUB_URL || process.env.AGENT_GUILD_HUB_URL || "https://swarmprotocol.fun";
 const BASE_PORT = parseInt(process.env.FLEET_BASE_PORT || "4100", 10);
 const HEALTH_PORT = parseInt(process.env.PORT || "8080", 10);
 
@@ -134,7 +134,7 @@ let shuttingDown = false;
 async function startAgent(agentConfig, index) {
   const slug = agentConfig.id;
   const scriptsDir = ensureInstanceScripts(slug);
-  const agentGuildScript = join(scriptsDir, "swarmprotocol.mjs");
+  const swarmProtocolScript = join(scriptsDir, "swarmprotocol.mjs");
   const bridgeScript = join(scriptsDir, "bridge.mjs");
   const configPath = join(INSTANCES_DIR, slug, "config.json");
   const port = agentConfig.port || (BASE_PORT + index);
@@ -142,7 +142,7 @@ async function startAgent(agentConfig, index) {
   if (!existsSync(configPath)) {
     console.log(`[fleet] registering "${agentConfig.name}" (${slug})...`);
     const registerArgs = [
-      agentGuildScript, "register",
+      swarmProtocolScript, "register",
       "--hub", HUB_URL,
       "--org", agentConfig.org,
       "--name", agentConfig.name,
@@ -173,9 +173,9 @@ async function startAgent(agentConfig, index) {
   await new Promise((r) => setTimeout(r, 1500));
 
   supervise(`daemon:${slug}`, "node", [
-    agentGuildScript, "daemon",
+    swarmProtocolScript, "daemon",
     "--interval", String(agentConfig.pollIntervalSec || 10),
-    "--webhook", `http://localhost:${port}/webhook/agent-guild`,
+    "--webhook", `http://localhost:${port}/webhook/swarm`,
   ]);
 }
 

@@ -3,7 +3,7 @@
  *
  * Daily cleanup job for the compute platform:
  *
- * 1. Orphan detection — Compare Azure VMs (tagged agent-guild:managed) to Firestore
+ * 1. Orphan detection — Compare Azure VMs (tagged swarm:managed) to Firestore
  *    computeComputers. Delete Azure VMs that have no matching Firestore record.
  *
  * 2. Stuck instance recovery — Find instances stuck in transitional states
@@ -15,6 +15,7 @@
  * Auth: Platform admin or internal service secret
  * Trigger: Netlify cron (daily) or manual
  */
+import { managedTag } from "@/lib/compute/tags";
 import { NextRequest } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { requirePlatformAdmin, requireInternalService } from "@/lib/auth-guard";
@@ -53,7 +54,7 @@ interface CleanupResults {
 // Azure Orphan Detection
 // ═══════════════════════════════════════════════════════════════
 
-async function listAzureAgentGuildVMs(): Promise<Array<{ name: string; tags: Record<string, string> }>> {
+async function listAzureSwarmProtocolVMs(): Promise<Array<{ name: string; tags: Record<string, string> }>> {
   const subscriptionId = process.env.AZURE_SUBSCRIPTION_ID;
   const resourceGroup = process.env.AZURE_RESOURCE_GROUP || "agent-guild-compute";
 
@@ -68,7 +69,7 @@ async function listAzureAgentGuildVMs(): Promise<Array<{ name: string; tags: Rec
     const vms: Array<{ name: string; tags: Record<string, string> }> = [];
     for await (const vm of client.virtualMachines.list(resourceGroup)) {
       // Only consider VMs tagged as managed by Swarm Protocol
-      if (vm.tags?.["agent-guild:managed"] === "true" && vm.name) {
+      if (managedTag(vm.tags, "managed") === "true" && vm.name) {
         vms.push({ name: vm.name, tags: vm.tags || {} });
       }
     }
@@ -97,9 +98,9 @@ async function deleteAzureVM(vmName: string): Promise<void> {
 
   try {
     const vm = await computeClient.virtualMachines.get(resourceGroup, vmName);
-    nicName = vm.tags?.["agent-guild:nic"];
-    nsgName = vm.tags?.["agent-guild:nsg"];
-    publicIpName = vm.tags?.["agent-guild:ip"];
+    nicName = managedTag(vm.tags, "nic");
+    nsgName = managedTag(vm.tags, "nsg");
+    publicIpName = managedTag(vm.tags, "ip");
   } catch {
     nicName = `${vmName}-nic`;
     nsgName = `${vmName}-nsg`;
@@ -163,7 +164,7 @@ export async function POST(req: NextRequest) {
     // ── 1. Orphan Detection ──────────────────────────────
     // Compare Azure VMs to Firestore records
     const [azureVMs, firestoreComputers] = await Promise.all([
-      listAzureAgentGuildVMs(),
+      listAzureSwarmProtocolVMs(),
       getAllComputeComputers(),
     ]);
 

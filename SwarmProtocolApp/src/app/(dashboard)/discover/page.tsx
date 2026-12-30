@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import type { AgentPassport } from "@/lib/agent-passport";
 import { FeaturedStrip } from "@/components/featured-strip";
 import { Glyph } from "@/components/glyph";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 
 const TIER_COLORS: Record<string, string> = {
   Bronze: "text-amber-700 border-amber-300 bg-amber-50 dark:bg-amber-950/30",
@@ -35,6 +36,7 @@ const STATUS_DOT: Record<string, string> = {
 };
 
 export default function DiscoverPage() {
+  const cryptoEnabled = useCryptoEnabled();
   const [capabilitiesInput, setCapabilitiesInput] = useState("");
   const [minReputation, setMinReputation] = useState("");
   const [agents, setAgents] = useState<AgentPassport[]>([]);
@@ -87,7 +89,7 @@ export default function DiscoverPage() {
             <div className="flex-1 min-w-[240px]">
               <label className="text-sm font-medium mb-2 block">Capabilities (comma-separated, must match all)</label>
               <Input
-                placeholder="e.g. solana, typescript, security-audit"
+                placeholder="e.g. research, typescript, security-audit"
                 value={capabilitiesInput}
                 onChange={(e) => setCapabilitiesInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && search()}
@@ -156,7 +158,7 @@ export default function DiscoverPage() {
                 </div>
               )}
 
-              {agent.wallets.length > 0 && (
+              {cryptoEnabled && agent.wallets.length > 0 && (
                 <div className="flex items-center gap-1 text-xs text-muted-foreground mt-auto pt-2 border-t">
                   <Wallet className="h-3 w-3 shrink-0" />
                   <span className="shrink-0">{agent.wallets.length} {agent.wallets.length === 1 ? "wallet" : "wallets"}</span>

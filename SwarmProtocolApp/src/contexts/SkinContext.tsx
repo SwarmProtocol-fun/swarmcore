@@ -1,6 +1,7 @@
 /** SkinContext — Manages the active UI skin. Integrates with marketplace for installable skins. */
 "use client";
 
+import "@/lib/migrate-storage";
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 
 export interface SkinMeta {
@@ -27,8 +28,8 @@ export const SKINS: SkinMeta[] = [
   { id: "mecha", name: "Mecha LaunchPad", description: "Industrial mech hangar — 3D robot agents on a launchpad", colors: ["#58a6ff", "#3fb950", "#d29922"], builtin: true, marketId: "skin-mecha" },
 ];
 
-const STORAGE_KEY = "agent-guild-skin";
-const SCANLINES_KEY = "agent-guild-scanlines";
+const STORAGE_KEY = "swarm-skin";
+const SCANLINES_KEY = "swarm-scanlines";
 const DEFAULT_SKIN = "classic";
 
 interface SkinContextValue {

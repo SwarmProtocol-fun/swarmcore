@@ -88,7 +88,7 @@ export function sendUpstream(req: UpstreamRequest): Promise<EgressResponse> {
   if (req.url.protocol !== "https:" && !insecureEgressAllowed()) return Promise.reject(new Error("Only https upstreams are allowed"));
 
   const lib = req.url.protocol === "https:" ? https : http;
-  const headers: Record<string, string> = { "user-agent": "agent-guild-vault/1", ...req.headers };
+  const headers: Record<string, string> = { "user-agent": "swarm-vault/1", ...req.headers };
   if (req.body !== undefined) headers["content-length"] = String(Buffer.byteLength(req.body));
 
   return new Promise((resolve, reject) => {

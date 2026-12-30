@@ -170,6 +170,11 @@ export function subscribeWorkspaces(orgId: string, cb: (workspaces: Workspace[])
 // Computers
 // ═══════════════════════════════════════════════════════════════
 
+/** Records written under the old name say "agent-guild-node". */
+function providerName(raw: unknown, fallback: string): string {
+  return raw === "agent-guild-node" ? "swarm-node" : (raw as string) || fallback;
+}
+
 function parseComputer(id: string, d: Record<string, unknown>): Computer {
   return {
     id,
@@ -177,7 +182,7 @@ function parseComputer(id: string, d: Record<string, unknown>): Computer {
     orgId: d.orgId as string,
     name: d.name as string,
     status: (d.status as ComputerStatus) || "stopped",
-    provider: (d.provider as Computer["provider"]) || "e2b",
+    provider: providerName(d.provider, "e2b") as Computer["provider"],
     providerInstanceId: (d.providerInstanceId as string) || null,
     providerInstanceType: (d.providerInstanceType as string) || null,
     providerRegion: (d.providerRegion as string) || null,
@@ -631,7 +636,7 @@ function parseLedgerEntry(id: string, d: Record<string, unknown>): BillingLedger
     workspaceId: d.workspaceId as string,
     computerId: d.computerId as string,
     sessionId: (d.sessionId as string) || null,
-    provider: (d.provider as string) || "stub",
+    provider: providerName(d.provider, "stub"),
     sizeKey: (d.sizeKey as SizeKey) || "small",
     region: (d.region as Region) || "us-east",
     unitType: d.unitType as BillingLedgerEntry["unitType"],

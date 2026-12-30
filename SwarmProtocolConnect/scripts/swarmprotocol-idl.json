@@ -1,7 +1,7 @@
 {
   "address": "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",
   "metadata": {
-    "name": "agent_guild",
+    "name": "swarm",
     "version": "0.1.0",
     "spec": "0.1.0",
     "description": "Swarm Protocol on-chain program: agent registry, task board escrow, treasury"
@@ -10,8 +10,8 @@
     "Swarm Protocol on-chain program.",
     "",
     "Consolidates what used to be four separate Solidity contracts",
-    "(AgentGuildAgentRegistryLink, AgentGuildASNRegistry, AgentGuildTaskBoardLink,",
-    "AgentGuildTreasuryLink) into one Anchor program, using native SOL lamports",
+    "(SwarmProtocolAgentRegistryLink, SwarmProtocolASNRegistry, SwarmProtocolTaskBoardLink,",
+    "SwarmProtocolTreasuryLink) into one Anchor program, using native SOL lamports",
     "for escrow/treasury instead of the LINK ERC-20 token those contracts used."
   ],
   "instructions": [
@@ -1372,8 +1372,8 @@
               "UNUSED by task_board's payout logic — approve_delivery and",
               "resolve_dispute send the full budget/split to the claimant with no",
               "fee deducted. This mirrors the original Solidity",
-              "AgentGuildAgentRegistryLink.feeRate, which was also stored and never",
-              "consumed by AgentGuildTaskBoardLink/AgentGuildTreasuryLink — so this",
+              "SwarmProtocolAgentRegistryLink.feeRate, which was also stored and never",
+              "consumed by SwarmProtocolTaskBoardLink/SwarmProtocolTreasuryLink — so this",
               "isn't a Solana-port regression, it's a field reserved for a fee",
               "mechanism that was never implemented in either codebase. Don't wire",
               "in a fee deduction here without first deciding, as a product",
@@ -1414,7 +1414,7 @@
       "name": "AsnRecord",
       "docs": [
         "Maps an ASN string to its owning agent wallet — replaces `ASNRegistry`'s",
-        "lookup role (`asnToAgent` in the Solidity `AgentGuildAgentRegistryLink`)."
+        "lookup role (`asnToAgent` in the Solidity `SwarmProtocolAgentRegistryLink`)."
       ],
       "type": {
         "kind": "struct",
@@ -1547,7 +1547,7 @@
       "docs": [
         "A task's escrow lives directly on this PDA's lamport balance (funded by",
         "`post_task`'s transfer on top of its own rent-exempt minimum) — there is no",
-        "separate vault account, mirroring how `AgentGuildTaskBoardLink` held the",
+        "separate vault account, mirroring how `SwarmProtocolTaskBoardLink` held the",
         "LINK escrow on the task-board contract itself."
       ],
       "type": {
@@ -1647,7 +1647,7 @@
       "name": "TreasuryAccount",
       "docs": [
         "Revenue-splitting treasury — same 50/30/20 compute/growth/reserve split as",
-        "`AgentGuildTreasuryLink`, denominated in native lamports instead of LINK."
+        "`SwarmProtocolTreasuryLink`, denominated in native lamports instead of LINK."
       ],
       "type": {
         "kind": "struct",

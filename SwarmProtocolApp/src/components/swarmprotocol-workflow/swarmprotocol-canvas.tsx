@@ -28,7 +28,7 @@ import { NodePalette } from './node-palette';
 import { PriceSummary } from './price-summary';
 import { RunProgressOverlay } from './run-detail-panel';
 
-interface AgentGuildCanvasProps {
+interface SwarmProtocolCanvasProps {
   agents: Agent[];
   orgId?: string;
   /** Existing workflow ID (for edit mode) */
@@ -41,16 +41,16 @@ interface AgentGuildCanvasProps {
 }
 
 let nodeId = 0;
-const getNodeId = () => `agent_guild_node_${nodeId++}`;
+const getNodeId = () => `swarm_node_${nodeId++}`;
 
-function AgentGuildCanvasInner({
+function SwarmProtocolCanvasInner({
   agents,
   orgId,
   workflowId: existingWorkflowId,
   initialNodes,
   initialEdges,
   onSaved,
-}: AgentGuildCanvasProps) {
+}: SwarmProtocolCanvasProps) {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
 
   // Convert initial engine data to RF format if provided
@@ -262,10 +262,10 @@ function AgentGuildCanvasInner({
   );
 }
 
-export function AgentGuildCanvas(props: AgentGuildCanvasProps) {
+export function SwarmProtocolCanvas(props: SwarmProtocolCanvasProps) {
   return (
     <ReactFlowProvider>
-      <AgentGuildCanvasInner {...props} />
+      <SwarmProtocolCanvasInner {...props} />
     </ReactFlowProvider>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * Gig Escrow Order Form — signs the real on-chain payment for an
  * escrow-enabled gig: half paid directly to the seller's wallet immediately,
- * half funded into the agent_guild program's on-chain Task escrow (released
+ * half funded into the swarm program's on-chain Task escrow (released
  * on approval, split by admin if disputed).
  */
 "use client";
@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useSolanaProgramWallet } from "@/lib/wallet";
 import { Connection, PublicKey, SystemProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { Button } from "@/components/ui/button";
-import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
+import { useSwarmProtocolWrite } from "@/hooks/useSwarmProtocolWrite";
 import { getConnection } from "@/lib/solana/client";
 import { orderGig, type Gig, type GigPackage } from "@/lib/firestore";
 
@@ -26,7 +26,7 @@ interface GigEscrowOrderFormProps {
 
 export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrdered, onError }: GigEscrowOrderFormProps) {
   const { signer, connect } = useSolanaProgramWallet();
-  const { postTask, state } = useAgentGuildWrite();
+  const { postTask, state } = useSwarmProtocolWrite();
   const [placing, setPlacing] = useState(false);
   const [stepLabel, setStepLabel] = useState<string | null>(null);
 
@@ -61,7 +61,7 @@ export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrder
       const upfrontTransferTxSig = await connection.sendRawTransaction(signedTransfer.serialize());
       await connection.confirmTransaction({ signature: upfrontTransferTxSig, blockhash, lastValidBlockHeight }, "confirmed");
 
-      // 2. Fund the remaining half into on-chain escrow via the agent_guild program.
+      // 2. Fund the remaining half into on-chain escrow via the swarm program.
       setStepLabel("Funding on-chain escrow...");
       const deadlineUnix = Math.floor(Date.now() / 1000) + Math.max(1, deliveryDays) * 86400 + 86400;
       const result = await postTask(

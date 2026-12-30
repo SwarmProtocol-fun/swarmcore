@@ -24,6 +24,7 @@ const DAY = 86_400_000;
 const agent = () => db.col("agents").get("a1")!;
 
 beforeEach(async () => {
+    process.env.NEXT_PUBLIC_AGENT_BOND_USD = "25"; // off by default
     db = new FakeFirestore();
     verifyResult = null;
     await db.collection("agents").doc("a1").set({ orgId: "org1", name: "bot", asn: "ASN-1", provisional: true });
@@ -65,6 +66,29 @@ describe("slashBond", () => {
     it("is a no-op without a bond, and never throws", async () => {
         expect(await slashBond("a1", "x")).toBe(false);
         expect(await slashBond("missing", "x")).toBe(false);
+    });
+
+    it("with bonds off, restarts the provisional period instead", async () => {
+        process.env.NEXT_PUBLIC_AGENT_BOND_USD = "0";
+        await db.collection("agents").doc("a1").update({
+            provisionalSince: Date.now() - 30 * DAY, tasksCompleted: 9, riskFlags: [], creditScore: 800,
+        });
+        expect(evaluateStanding(agent()).provisional).toBe(false);
+
+        expect(await slashBond("a1", "Defaulted on unsecured loan")).toBe(true);
+        const standing = evaluateStanding(agent());
+        expect(standing.provisional).toBe(true);
+        expect(standing.requirements[0].label).toContain("Defaulted on unsecured loan");
+        // It's earned back with time, and the score itself is left to the caller.
+        expect(evaluateStanding(agent(), Date.now() + 15 * DAY).provisional).toBe(false);
+        expect(agent().creditScore).toBe(800);
+    });
+
+    it("with bonds off, leaves agents from before standing alone", async () => {
+        process.env.NEXT_PUBLIC_AGENT_BOND_USD = "0";
+        await db.collection("agents").doc("a1").update({ provisional: false });
+        expect(await slashBond("a1", "x")).toBe(false);
+        expect(agent().provisionalSince).toBeUndefined();
     });
 
     it("a slashed agent can post a fresh bond", async () => {

@@ -6,13 +6,13 @@
  * rover, humanoid: SIM_ROBOTS). You can drive it freely
  * with the keyboard, or let the agent drive with its own model: the panel
  * posts what the robot sees to the server's drive relay, the agent reads it
- * and answers with a move (agent-guild sim tools), and the panel runs it. A
+ * and answers with a move (swarm sim tools), and the panel runs it. A
  * Claude stand-in on the server can drive instead, for agents that can't.
  * Every attempt is scored with DimSim's own rubric, leaves a lesson in the
  * agent's memory, and exports as JSONL training data.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PanelProps } from "@agent-guild/sdk";
+import type { PanelProps } from "@swarm/sdk";
 import type { Pose, RobotReplay } from "./bench";
 import { RobotReplayView, token } from "./replay-view";
 import { SimMap, type FloorPlan } from "./sim-map";
@@ -400,7 +400,7 @@ export function TrainerPanel({ api }: PanelProps) {
 
   /**
    * The agent drives with its own model: post what the robot sees to the
-   * relay, wait for the agent's move (it calls the agent-guild sim tools),
+   * relay, wait for the agent's move (it calls the swarm sim tools),
    * run it, repeat. Each step's record rides along with the next view.
    */
   const ownLoop = async (ep: Episode): Promise<Outcome> => {
@@ -631,8 +631,8 @@ export function TrainerPanel({ api }: PanelProps) {
       </div>
       {idle && !standIn && (
         <p className="text-xs text-muted-foreground">
-          Your agent drives with its own model, through the <code>guild_sim_observe</code> and <code>guild_sim_act</code> tools
-          of <code>agent-guild mcp</code> (or <code>agent-guild sim observe|act</code>). Start an attempt, then ask the agent to drive.
+          Your agent drives with its own model, through the <code>swarm_sim_observe</code> and <code>swarm_sim_act</code> tools
+          of <code>swarm mcp</code> (or <code>swarm sim observe|act</code>). Start an attempt, then ask the agent to drive.
           Keep this tab open: the sim runs here.
         </p>
       )}
@@ -649,8 +649,8 @@ export function TrainerPanel({ api }: PanelProps) {
             )}
             {waiting && (
               <div className="absolute inset-x-2 bottom-2 rounded px-2 py-1 text-xs text-white bg-black/70">
-                Waiting for {agent?.name ?? "the agent"} to move… ask it to drive the DimSim robot (<code>guild_sim_observe</code>, then{" "}
-                <code>guild_sim_act</code>).
+                Waiting for {agent?.name ?? "the agent"} to move… ask it to drive the DimSim robot (<code>swarm_sim_observe</code>, then{" "}
+                <code>swarm_sim_act</code>).
               </div>
             )}
             {status && task && (

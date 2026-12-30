@@ -8,8 +8,8 @@
  *              the vault seals that in place of the old value.
  *
  * Webhook requests are signed so the receiver can tell they came from us:
- *   x-agent-guild-timestamp: <unix ms>
- *   x-agent-guild-signature: sha256=<hex HMAC-SHA256(signingSecret, `${timestamp}.${body}`)>
+ *   x-swarm-timestamp: <unix ms>
+ *   x-swarm-signature: sha256=<hex HMAC-SHA256(signingSecret, `${timestamp}.${body}`)>
  * The signing secret is generated per policy, shown to the owner once, and
  * stored sealed like any other secret.
  *
@@ -116,6 +116,10 @@ export async function rotateViaWebhook(orgId: string, secretId: string, actor: {
       method: "POST",
       headers: {
         "content-type": "application/json",
+        "x-swarm-timestamp": timestamp,
+        "x-swarm-signature": signWebhook(signingSecret, timestamp, body),
+        "x-swarm-event": "secret.rotate",
+        // Old header names, for webhooks set up before the rename back to Swarm.
         "x-agent-guild-timestamp": timestamp,
         "x-agent-guild-signature": signWebhook(signingSecret, timestamp, body),
         "x-agent-guild-event": "secret.rotate",

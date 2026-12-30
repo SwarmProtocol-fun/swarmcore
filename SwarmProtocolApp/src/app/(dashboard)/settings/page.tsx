@@ -12,7 +12,7 @@ import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { updateOrganization, getProfile, setProfile, removeMemberFromOrganization } from '@/lib/firestore';
 
 import { Badge } from '@/components/ui/badge';
-// [agent-guild-core] GitHub + ReactBits extracted to mods
+// [swarm-core] GitHub + ReactBits extracted to mods
 const GitHubIcon = ({ className }: { className?: string }) => <span className={className}>GH</span>;
 const SpotlightCard = ({ children, className, ...props }: { children: React.ReactNode; className?: string; [k: string]: unknown }) => <div className={className}>{children}</div>;
 import { Switch } from '@/components/ui/switch';

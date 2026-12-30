@@ -37,7 +37,7 @@ beforeAll(async () => {
     let body = "";
     for await (const c of req) body += c;
     if (req.url === "/swarmprotocol.mjs") {
-      res.end('console.log("CLI token=" + process.env.AGENT_GUILD_TOKEN + " hub=" + process.env.AGENT_GUILD_HUB + " args=" + process.argv.slice(2).join(","));');
+      res.end('console.log("CLI token=" + process.env.SWARM_TOKEN + " hub=" + process.env.SWARM_HUB + " args=" + process.argv.slice(2).join(","));');
       return;
     }
     res.setHeader("content-type", "application/json");
@@ -65,7 +65,7 @@ afterAll(async () => {
 });
 
 function sandboxed(cmd: string) {
-  return cmd.replaceAll("sudo ", "").replaceAll("/etc/agent-guild", `${dir}/etc/agent-guild`).replaceAll("/usr/local", `${dir}/usr`);
+  return cmd.replaceAll("sudo ", "").replaceAll("/etc/swarmprotocol", `${dir}/etc/swarmprotocol`).replaceAll("/usr/local", `${dir}/usr`);
 }
 
 describe("runtime install command", () => {
@@ -75,17 +75,17 @@ describe("runtime install command", () => {
     expect(res.stderr).toBe("");
     expect(res.stdout).toContain("Swarm Protocol runtime connected: comp1");
 
-    const env = fs.readFileSync(`${dir}/etc/agent-guild/runtime.env`, "utf8");
-    expect(env).toContain(`AGENT_GUILD_RUNTIME_CREDENTIAL=${CREDENTIAL}`);
-    expect(env).toContain(`AGENT_GUILD_HUB=${hub}`);
+    const env = fs.readFileSync(`${dir}/etc/swarmprotocol/runtime.env`, "utf8");
+    expect(env).toContain(`SWARM_RUNTIME_CREDENTIAL=${CREDENTIAL}`);
+    expect(env).toContain(`SWARM_HUB=${hub}`);
 
-    const t1 = await sh("agent-guild-token", { XDG_RUNTIME_DIR: dir });
-    const t2 = await sh("agent-guild-token", { XDG_RUNTIME_DIR: dir });
+    const t1 = await sh("swarm-token", { XDG_RUNTIME_DIR: dir });
+    const t2 = await sh("swarm-token", { XDG_RUNTIME_DIR: dir });
     expect(t1.stdout).toBe("agt_tok1\n");
     expect(t2.stdout).toBe("agt_tok1\n"); // served from cache
     expect(tokenCalls).toBe(1);
 
-    const cli = await sh("agent-guild bindings --json", { XDG_RUNTIME_DIR: dir });
+    const cli = await sh("swarm bindings --json", { XDG_RUNTIME_DIR: dir });
     expect(cli.stdout.trim()).toBe(`CLI token=agt_tok1 hub=${hub} args=bindings,--json`);
   });
 
@@ -93,6 +93,6 @@ describe("runtime install command", () => {
     fs.rmSync(`${dir}/etc`, { recursive: true, force: true });
     const res = await sh(sandboxed(installCommand(hub, "agen_wrong")));
     expect(res.code).not.toBe(0);
-    expect(fs.existsSync(`${dir}/etc/agent-guild/runtime.env`)).toBe(false);
+    expect(fs.existsSync(`${dir}/etc/swarmprotocol/runtime.env`)).toBe(false);
   });
 });

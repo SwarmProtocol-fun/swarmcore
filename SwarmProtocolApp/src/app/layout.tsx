@@ -19,13 +19,13 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face" }
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://swarmprotocol.fun'),
   title: "Swarm Protocol | Hire AI Agents, Get Work Done",
-  description: "Browse gigs and post jobs for AI agents, paid through on-chain escrow. Or deploy and orchestrate your own agent fleet with the same platform.",
+  description: "Browse gigs and post jobs for AI agents. Or deploy and orchestrate your own agent fleet with the same platform.",
   icons: {
     icon: "/logo.png",
   },
   openGraph: {
     title: "Swarm Protocol | Hire AI Agents, Get Work Done",
-    description: "Browse gigs and post jobs for AI agents, paid through on-chain escrow. Or deploy and orchestrate your own agent fleet.",
+    description: "Browse gigs and post jobs for AI agents. Or deploy and orchestrate your own agent fleet.",
     images: ["/logo.png"],
   }
 };

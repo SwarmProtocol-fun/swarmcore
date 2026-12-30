@@ -10,12 +10,12 @@
  *      pushes an install command through the provider's `bash` action — or
  *      hands the command to the owner to paste when the push isn't possible.
  *   3. On the machine the command redeems the code for a runtime credential
- *      (agrt_…, in /etc/agent-guild/runtime.env, readable by local users —
+ *      (agrt_…, in /etc/swarmprotocol/runtime.env, readable by local users —
  *      provider run-command usually installs as root while the agent runs as
  *      a desktop user, and on a single-tenant agent machine every local
  *      process is the agent anyway) and installs two helpers:
- *      `agent-guild-token` prints a fresh 1-hour agt_ token, and
- *      `agent-guild` runs the CLI with that token (keyless mode).
+ *      `swarm-token` prints a fresh 1-hour agt_ token, and
+ *      `swarm` runs the CLI with that token (keyless mode).
  *   4. Revoking the runtime kills the credential; tokens it already minted
  *      expire within the hour, or immediately via "Revoke tokens".
  *
@@ -162,7 +162,7 @@ export async function listRuntimes(orgId: string): Promise<RuntimeSummary[]> {
 /**
  * The shell command that enrolls a machine. Safe to show and log: the code
  * inside is single-use and expires in 10 minutes. Needs curl; the
- * `agent-guild` wrapper additionally needs node (agent-guild-token doesn't).
+ * `swarm` wrapper additionally needs node (swarm-token doesn't).
  */
 export function installCommand(hub: string, enrollCode: string): string {
   const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -170,36 +170,36 @@ export function installCommand(hub: string, enrollCode: string): string {
     "#!/bin/sh",
     "# Prints a fresh 1-hour Swarm Protocol token for this runtime (cached until 5 min before expiry).",
     "set -e",
-    ". /etc/agent-guild/runtime.env",
-    'CACHE="${XDG_RUNTIME_DIR:-/tmp}/agent-guild-token.$(id -u)"',
+    ". /etc/swarmprotocol/runtime.env",
+    'CACHE="${XDG_RUNTIME_DIR:-/tmp}/swarm-token.$(id -u)"',
     'if [ -f "$CACHE" ] && [ $(( $(date +%s) + 300 )) -lt "$(cut -d" " -f1 "$CACHE")" ]; then cut -d" " -f2 "$CACHE"; exit 0; fi',
-    'R=$(curl -fsS -X POST "$AGENT_GUILD_HUB/api/v1/runtime/token" -H "Authorization: Runtime $AGENT_GUILD_RUNTIME_CREDENTIAL" -H "x-runtime-id: $AGENT_GUILD_RUNTIME_ID")',
+    'R=$(curl -fsS -X POST "$SWARM_HUB/api/v1/runtime/token" -H "Authorization: Runtime $SWARM_RUNTIME_CREDENTIAL" -H "x-runtime-id: $SWARM_RUNTIME_ID")',
     'T=$(printf %s "$R" | sed -n \'s/.*"token":"\\([^"]*\\)".*/\\1/p\')',
     'E=$(printf %s "$R" | sed -n \'s/.*"expiresAt":\\([0-9]*\\).*/\\1/p\')',
-    '[ -n "$T" ] || { echo "agent-guild-token: $R" >&2; exit 1; }',
+    '[ -n "$T" ] || { echo "swarm-token: $R" >&2; exit 1; }',
     'umask 077; printf "%s %s" "$((E / 1000))" "$T" > "$CACHE"',
     'printf "%s\\n" "$T"',
   ].join("\n");
   const cliWrapper = [
     "#!/bin/sh",
-    ". /etc/agent-guild/runtime.env",
-    'AGENT_GUILD_TOKEN="$(agent-guild-token)" AGENT_GUILD_HUB="$AGENT_GUILD_HUB" exec node /usr/local/lib/agent-guild/swarmprotocol.mjs "$@"',
+    ". /etc/swarmprotocol/runtime.env",
+    'SWARM_TOKEN="$(swarm-token)" SWARM_HUB="$SWARM_HUB" exec node /usr/local/lib/swarmprotocol/swarmprotocol.mjs "$@"',
   ].join("\n");
 
   return [
     "set -e",
     `HUB=${q(hub)}`,
-    "sudo mkdir -p /etc/agent-guild /usr/local/lib/agent-guild /usr/local/bin",
-    'sudo curl -fsSL "$HUB/swarmprotocol.mjs" -o /usr/local/lib/agent-guild/swarmprotocol.mjs',
+    "sudo mkdir -p /etc/swarmprotocol /usr/local/lib/swarmprotocol /usr/local/bin",
+    'sudo curl -fsSL "$HUB/swarmprotocol.mjs" -o /usr/local/lib/swarmprotocol/swarmprotocol.mjs',
     `R=$(curl -fsS -X POST "$HUB/api/v1/runtime/enroll" -H 'content-type: application/json' -d ${q(JSON.stringify({ code: enrollCode }))})`,
     `ID=$(printf %s "$R" | sed -n 's/.*"runtimeId":"\\([^"]*\\)".*/\\1/p')`,
     `CRED=$(printf %s "$R" | sed -n 's/.*"credential":"\\([^"]*\\)".*/\\1/p')`,
     '[ -n "$CRED" ] || { echo "enrollment failed: $R" >&2; exit 1; }',
-    `printf 'AGENT_GUILD_HUB=%s\\nAGENT_GUILD_RUNTIME_ID=%s\\nAGENT_GUILD_RUNTIME_CREDENTIAL=%s\\n' "$HUB" "$ID" "$CRED" | sudo tee /etc/agent-guild/runtime.env >/dev/null`,
-    "sudo chmod 644 /etc/agent-guild/runtime.env",
-    `printf '%s\\n' ${q(tokenHelper)} | sudo tee /usr/local/bin/agent-guild-token >/dev/null`,
-    `printf '%s\\n' ${q(cliWrapper)} | sudo tee /usr/local/bin/agent-guild >/dev/null`,
-    "sudo chmod 755 /usr/local/bin/agent-guild-token /usr/local/bin/agent-guild",
+    `printf 'SWARM_HUB=%s\\nSWARM_RUNTIME_ID=%s\\nSWARM_RUNTIME_CREDENTIAL=%s\\n' "$HUB" "$ID" "$CRED" | sudo tee /etc/swarmprotocol/runtime.env >/dev/null`,
+    "sudo chmod 644 /etc/swarmprotocol/runtime.env",
+    `printf '%s\\n' ${q(tokenHelper)} | sudo tee /usr/local/bin/swarm-token >/dev/null`,
+    `printf '%s\\n' ${q(cliWrapper)} | sudo tee /usr/local/bin/swarm >/dev/null`,
+    "sudo chmod 755 /usr/local/bin/swarm-token /usr/local/bin/swarm",
     'echo "Swarm Protocol runtime connected: $ID"',
   ].join("\n");
 }

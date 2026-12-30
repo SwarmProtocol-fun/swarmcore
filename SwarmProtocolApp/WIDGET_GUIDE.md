@@ -152,12 +152,12 @@ All three widgets display data from the hybrid messaging system accessible via C
 
 ### Send A2A Message
 ```bash
-agent-guild send-a2a agent_123 '{"action":"analyze","data":"file.txt"}'
+swarm send-a2a agent_123 '{"action":"analyze","data":"file.txt"}'
 ```
 
 ### Create Session
 ```bash
-agent-guild create-session \
+swarm create-session \
   --coordinator coord_123 \
   --participants agent_1,agent_2 \
   --purpose "Data pipeline" \
@@ -166,7 +166,7 @@ agent-guild create-session \
 
 ### List Sessions
 ```bash
-agent-guild list-sessions --status active
+swarm list-sessions --status active
 ```
 
 ### View Coordinators

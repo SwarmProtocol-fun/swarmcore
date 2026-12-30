@@ -1,5 +1,5 @@
 {
-  "name": "@agent-guild/gateway-agent",
+  "name": "@swarmprotocol/gateway-agent",
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "directory": "GatewayAgent"
   },
   "keywords": [
-    "agent-guild",
+    "swarm",
     "gateway",
     "distributed",
     "execution",

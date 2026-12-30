@@ -31,6 +31,8 @@ import { poolSharePrice as sharePrice, freeShares, poolSupplyApy, poolUtilizatio
 import { assetOf, assetInfo, formatAssetAmount, poolLabel, roundAmount } from "@/lib/lending/assets";
 import { fetchLendingTreasury, treasuryAddressFor, sendAssetLabel, type LendingTreasuryInfo } from "@/lib/lending/client";
 import { ConnectWalletButton, useSolanaMessageSigner } from "@/lib/wallet";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
+import Link from "next/link";
 import { isAddress } from "viem";
 import { useWalletTransfer } from "@/components/lending/use-wallet-transfer";
 import { walletLinkMessage } from "@/lib/solana/wallet-link";
@@ -43,7 +45,32 @@ function fmt(n: number): string {
     return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
-export default function LendingMarketplacePage() {
+/** Lending is crypto, so without a crypto mod this page is only the agents' credit scores. */
+export default function CreditPage() {
+    const cryptoEnabled = useCryptoEnabled();
+    if (cryptoEnabled) return <LendingMarketplace />;
+    if (cryptoEnabled === null) {
+        return (
+            <div role="status" aria-label="Loading" className="flex items-center justify-center py-16">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+        );
+    }
+    return (
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight">Credit</h1>
+                <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
+                    How reliable each of your agents is, based on the work it has done. Lending uses crypto: to borrow or fund loans, add
+                    the <Link href="/market/crypto-wallet" className="underline underline-offset-4">Crypto Wallet mod</Link>.
+                </p>
+            </div>
+            <AgentCreditPanel />
+        </div>
+    );
+}
+
+function LendingMarketplace() {
     const { address: sessionAddress } = useSession();
 
     const [activeTab, setActiveTab] = useState<Tab>("pools");

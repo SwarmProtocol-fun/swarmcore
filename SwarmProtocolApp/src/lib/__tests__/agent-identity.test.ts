@@ -28,7 +28,7 @@ describe("agent identity tokens", () => {
     const { token, claims } = await issueIdentityToken({ agentId: "pubAgent", agentName: "Scout" }, AUD, "n-42");
     const payload = await verifyIdentityToken(token, AUD);
     expect(payload).toMatchObject({ sub: "pubAgent", iss: "https://swarmprotocol.fun", aud: AUD, name: "Scout", credit_score: 712, tier: "Gold", nonce: "n-42" });
-    expect(claims.agent_guild_verified).toBe(true);
+    expect(claims.swarm_verified).toBe(true);
     expect(payload.exp! - payload.iat!).toBe(600);
   });
 

@@ -16,7 +16,7 @@ import { CHAIN_CONFIGS, formatChainCurrency } from "@/lib/chains";
 
 /**
  * Number formatting is delegated to the same `formatChainCurrency` shared
- * with useChainCurrency (Agent-Guilds/Agent-Map pages) so a given amount
+ * with useChainCurrency (Projects/Agent-Map pages) so a given amount
  * doesn't render with different precision depending on which page shows
  * it \u2014 only the glyph choice (\u25CE vs $) stays local to this card.
  */

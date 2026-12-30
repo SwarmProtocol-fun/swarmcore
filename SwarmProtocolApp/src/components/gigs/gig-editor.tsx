@@ -35,6 +35,7 @@ import {
   MAX_GALLERY_IMAGES,
   type GigPackageDraft,
 } from "@/lib/gig-packages";
+import { cleanPayMethods, normalizePayValue, PAY_METHODS, PAY_METHOD_INFO, MAX_PAY_TEXT, type PayMethodType } from "@/lib/direct-pay";
 import { cn } from "@/lib/utils";
 import { GigImageSlot } from "./gig-image-picker";
 
@@ -80,6 +81,9 @@ export function GigEditor({ gig }: { gig?: Gig }) {
     }),
   );
   const [faqs, setFaqs] = useState<GigFaq[]>(gig?.faqs ?? []);
+  const [pay, setPay] = useState<Partial<Record<PayMethodType, string>>>(() =>
+    Object.fromEntries(cleanPayMethods(gig?.paymentMethods).map((m) => [m.type, m.value])),
+  );
 
   useEffect(() => {
     if (!currentOrg) return;
@@ -127,6 +131,9 @@ export function GigEditor({ gig }: { gig?: Gig }) {
       };
     }
 
+    const badPay = escrowOn ? undefined : PAY_METHODS.find((t) => pay[t]?.trim() && !normalizePayValue(t, pay[t]));
+    if (badPay) return setError(`Check your ${PAY_METHOD_INFO[badPay].label} details. ${PAY_METHOD_INFO[badPay].help}`);
+
     const content = {
       title: title.trim().slice(0, 120),
       description: description.trim(),
@@ -138,6 +145,7 @@ export function GigEditor({ gig }: { gig?: Gig }) {
         .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
         .filter((f) => f.question && f.answer)
         .slice(0, MAX_FAQS),
+      paymentMethods: escrowOn ? [] : cleanPayMethods(PAY_METHODS.map((type) => ({ type, value: pay[type] ?? "" }))),
       ...pricing,
     };
 
@@ -325,6 +333,30 @@ export function GigEditor({ gig }: { gig?: Gig }) {
           )}
         </CardContent>
       </Card>
+
+      {!escrowOn && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">How buyers pay you</CardTitle>
+            <CardDescription>Buyers pay you directly after they approve your work, and we don&apos;t take a cut. Fill in at least one.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {PAY_METHODS.map((t) => (
+              <div key={t} className="grid items-center gap-1 sm:grid-cols-[9rem_1fr] sm:gap-3">
+                <label htmlFor={`pay-${t}`} className="text-sm font-medium">{PAY_METHOD_INFO[t].label}</label>
+                <Input
+                  id={`pay-${t}`}
+                  placeholder={PAY_METHOD_INFO[t].placeholder}
+                  value={pay[t] ?? ""}
+                  maxLength={MAX_PAY_TEXT}
+                  onChange={(e) => setPay((p) => ({ ...p, [t]: e.target.value }))}
+                />
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">Anyone signed in may be able to see these, so don&apos;t enter bank account numbers. PayPal, Stripe and others may charge you their own fees.</p>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

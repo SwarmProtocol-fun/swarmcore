@@ -1,7 +1,6 @@
 /**
- * Hook that returns the native currency symbol based on the
- * connected wallet's chain. Defaults to "SOL" (Solana is the
- * primary chain), otherwise → "$" (treated as USD display).
+ * Hook that returns the currency symbol for amounts in the dashboard: "$",
+ * or the native currency of the connected wallet's chain when there is one.
  */
 
 "use client";
@@ -11,7 +10,7 @@ import { getCurrencySymbol, formatChainCurrency } from "@/lib/chains";
 
 export function useChainCurrency() {
   const chainId = useWallet().chainId ?? undefined;
-  const symbol = getCurrencySymbol(chainId);
+  const symbol = chainId ? getCurrencySymbol(chainId) : "$";
   const isToken = symbol === "SOL" || symbol === "AVAX" || symbol === "FIL";
 
   /**

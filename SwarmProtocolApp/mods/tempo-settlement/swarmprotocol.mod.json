@@ -4,7 +4,7 @@
   "version": "3.0.0",
   "description": "Pay your agents for approved jobs in stablecoins on Tempo, from your own wallet into each agent's wallet. Each payment's memo carries a fingerprint of the job's delivery, and the payment is only marked done once it's found on-chain.",
   "author": "Swarm Protocol",
-  "agentGuildApi": 1,
+  "swarmApi": 1,
   "permissions": [
     "events:subscribe"
   ],

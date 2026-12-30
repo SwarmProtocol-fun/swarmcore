@@ -99,7 +99,7 @@ def test_cli_dry_run_prints_body(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
 def test_cli_reports_bad_run_dir(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["submit", str(tmp_path / "missing"), "--dry-run"]) == 1
-    assert "agentguild-dimos:" in capsys.readouterr().err
+    assert "swarmprotocol-dimos:" in capsys.readouterr().err
 
 
 # ── lineage + meta-agent commands ────────────────────────────────────────
@@ -138,7 +138,7 @@ def test_feedback_and_lineage_commands(
     from swarmprotocol_dimos import hub
 
     make_identity(tmp_path, "agentA", "alpha")
-    monkeypatch.setattr(identity, "AGENT_GUILD_HOME", tmp_path)
+    monkeypatch.setattr(identity, "SWARM_HOME", tmp_path)
     monkeypatch.setattr(identity.resolve, "__defaults__", (None, tmp_path))
     calls: list[tuple[str, str, dict | None]] = []
 

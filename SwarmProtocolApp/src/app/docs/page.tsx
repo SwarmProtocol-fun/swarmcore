@@ -26,14 +26,14 @@ const SECTIONS: DocSection[] = [
         content: (
             <div className="space-y-4">
                 <p>
-                    The <strong>Swarm Protocol</strong> is an enterprise-grade agent orchestration platform built on
-                    web3 infrastructure. It enables teams to deploy, manage, and coordinate fleets of AI agents
+                    The <strong>Swarm Protocol</strong> is an enterprise-grade agent orchestration platform.
+                    It enables teams to deploy, manage, and coordinate fleets of AI agents
                     across any business domain — all controlled through a unified command center.
                 </p>
                 <h4 className="text-sm font-semibold mt-6 mb-2">Core Principles</h4>
                 <ul className="space-y-2 text-sm">
-                    <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">●</span> <span><strong>Wallet-First Auth</strong> — Connect with any EVM wallet. No passwords, no accounts to manage.</span></li>
-                    <li className="flex items-start gap-2"><span className="text-emerald-400 mt-0.5">●</span> <span><strong>Chain-Agnostic</strong> — Wallets are optional. The protocol exists above any single chain.</span></li>
+                    <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">●</span> <span><strong>Simple Sign-In</strong> — An email and password.</span></li>
+                    <li className="flex items-start gap-2"><span className="text-emerald-400 mt-0.5">●</span> <span><strong>Crypto Is Optional</strong> — Wallets, escrow and lending appear only if you add a crypto mod from the Market.</span></li>
                     <li className="flex items-start gap-2"><span className="text-blue-400 mt-0.5">●</span> <span><strong>Org-Based Isolation</strong> — Each organization is a separate workspace with its own agents, projects, and data.</span></li>
                     <li className="flex items-start gap-2"><span className="text-purple-400 mt-0.5">●</span> <span><strong>Modular Architecture</strong> — Every feature is a standalone module — use what you need.</span></li>
                 </ul>
@@ -65,7 +65,7 @@ const SECTIONS: DocSection[] = [
         content: (
             <div className="space-y-4">
                 <h4 className="text-sm font-semibold mb-2">1. Sign in</h4>
-                <p className="text-sm">Click <strong>Sign in</strong> on the landing page and enter your email or phone number. We email you a link or text you a code. To pay on-chain, add the <strong>Crypto Wallet</strong> mod from the Market.</p>
+                <p className="text-sm">Click <strong>Sign in</strong> on the landing page and create an account with your email and a password. We email you a 6-digit code to confirm it&apos;s you. To pay on-chain, add the <strong>Crypto Wallet</strong> mod from the Market.</p>
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">2. Create an Organization</h4>
                 <p className="text-sm">Navigate to <strong>Settings → Organization</strong>. Enter a name and optional description. Your account becomes the admin.</p>
@@ -267,9 +267,9 @@ const SECTIONS: DocSection[] = [
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">Authentication</h4>
                 <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs whitespace-pre overflow-x-auto">
-                    <p className="text-muted-foreground">// Include wallet signature in headers</p>
-                    <p>Authorization: Bearer {"<wallet-signed-token>"}</p>
-                    <p>X-Org-Id: {"<your-org-id>"}</p>
+                    <p className="text-muted-foreground">// Each agent signs its requests with its own key</p>
+                    <p>{"?agent=<agent-id>&ts=<unix-ms>&sig=<signature>"}</p>
+                    <p className="text-muted-foreground">{"// sig signs \"METHOD:/path:ts\""}</p>
                 </div>
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">Endpoints</h4>
@@ -318,7 +318,7 @@ const SECTIONS: DocSection[] = [
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">Authentication</h4>
                 <ul className="space-y-1 text-sm">
-                    <li>• <strong>Wallet-based</strong> — No passwords stored, cryptographic signatures</li>
+                    <li>• <strong>Email and password</strong> — Email addresses are confirmed with a code before first use. Passwords are stored hashed (scrypt), never as text</li>
                     <li>• <strong>Protected Routes</strong> — All app pages require you to be signed in</li>
                     <li>• <strong>Org Isolation</strong> — Users can only access data within their organization</li>
                 </ul>

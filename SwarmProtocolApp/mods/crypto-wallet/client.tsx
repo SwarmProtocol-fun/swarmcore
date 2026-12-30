@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, memo, Suspense, useState } from "react";
-import { defineClientMod } from "@agent-guild/sdk";
+import { defineClientMod } from "@swarm/sdk";
 import { Button } from "@/components/ui/button";
 import { ConnectWalletButton, useWalletSnapshot } from "@/lib/wallet";
 import type { WalletRuntimeProps } from "@/lib/wallet/types";

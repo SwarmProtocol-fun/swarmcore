@@ -48,7 +48,7 @@ export async function execute(task, logCallback) {
   running = true;
 
   // Generate unique container name for cancellation
-  const containerName = `agent-guild-gw-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const containerName = `swarm-gw-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   activeContainerId = containerName;
 
   // Build docker run args

@@ -2,7 +2,7 @@
  * GET /api/v1/harness/feedback?agent=&sig=&ts=
  *     signed message: "GET:/v1/harness/feedback:<agentId>:<ts>"
  *
- * The input to an agent's feedback step (`agent-guild evolve`): the live
+ * The input to an agent's feedback step (`swarm evolve`): the live
  * playbook, what each earlier generation changed and how it scored, the
  * failures under the live generation (buyer rejections, low ratings, failed
  * replies), and the regression / plateau flags.

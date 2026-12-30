@@ -79,7 +79,7 @@ async function openSession(key: string, token: string): Promise<string | null> {
   const init = await rpc(token, null, "initialize", {
     protocolVersion: PROTOCOL_VERSION,
     capabilities: {},
-    clientInfo: { name: "agent-guild-robinhood-trading", version: "1.2.0" },
+    clientInfo: { name: "swarm-robinhood-trading", version: "1.2.0" },
   });
   // An empty string means "this server does not use session ids", so the next
   // call does not initialize again. The live server often omits the header.

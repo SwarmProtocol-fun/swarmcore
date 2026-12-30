@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { evaluateStanding, checkOwnerQuota, toMillis, PROVISIONAL_MIN_DAYS, type AgentBond } from "@/lib/agent-standing";
 import { resolveAgentPolicy, type PolicyLoaders } from "@/lib/agent-policy";
 import type { Agent } from "@/lib/firestore";
@@ -16,6 +16,7 @@ const graduated = {
     bond: bond(),
 };
 
+beforeEach(() => { process.env.NEXT_PUBLIC_AGENT_BOND_USD = "25"; });
 afterEach(() => { delete process.env.NEXT_PUBLIC_AGENT_BOND_USD; });
 
 describe("evaluateStanding", () => {
@@ -53,11 +54,17 @@ describe("evaluateStanding", () => {
         expect(evaluateStanding({ ...graduated, provisionalSince: { seconds: (NOW - 20 * DAY) / 1000 } }, NOW).provisional).toBe(false);
     });
 
-    it("NEXT_PUBLIC_AGENT_BOND_USD=0 drops the bond requirement", () => {
-        process.env.NEXT_PUBLIC_AGENT_BOND_USD = "0";
+    it("asks for no bond by default", () => {
+        delete process.env.NEXT_PUBLIC_AGENT_BOND_USD;
         const s = evaluateStanding({ ...graduated, bond: null }, NOW);
         expect(s.requirements.some((r) => r.key === "bond")).toBe(false);
         expect(s.provisional).toBe(false);
+    });
+
+    it("still holds back an agent that forfeited its bond when bonds are off", () => {
+        process.env.NEXT_PUBLIC_AGENT_BOND_USD = "0";
+        const s = evaluateStanding({ ...graduated, bond: bond({ status: "slashed", slashReason: "default" }) }, NOW);
+        expect(s.provisional).toBe(true);
     });
 });
 

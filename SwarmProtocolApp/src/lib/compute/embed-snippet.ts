@@ -27,7 +27,7 @@ export function buildEmbedSnippet(
   sandbox="allow-scripts allow-same-origin"
 ></iframe>`;
 
-  const react = `export function AgentGuildComputer() {
+  const react = `export function SwarmProtocolComputer() {
   return (
     <iframe
       src="${src}"

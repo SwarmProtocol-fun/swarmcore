@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { Mppx, tempo as mppTempo } from "mppx/server";
 import { isAddress, isHash, parseUnits, type Hex } from "viem";
-import { defineServerMod, type RouteContext } from "@agent-guild/sdk";
+import { defineServerMod, type RouteContext } from "@swarm/sdk";
 import { verifyReceipt, tempoAdapter } from "@/lib/settlement/registry";
 import { getChain, USDC_DECIMALS } from "@/lib/chains";
 // Admin SDK on the server: lib/skills.ts's resolver uses the browser
@@ -100,7 +100,7 @@ function checkAmount(value: unknown, label: string): number {
  * memo alone) and checkable by anyone holding the delivery.
  */
 export function jobReceiptHash(job: Pick<Job, "id" | "orgId" | "deliveryNotes">): string {
-  return createHash("sha256").update(`agent-guild/job-payout/v1\n${job.orgId}\n${job.id}\n${job.deliveryNotes ?? ""}`).digest("hex");
+  return createHash("sha256").update(`swarm/job-payout/v1\n${job.orgId}\n${job.id}\n${job.deliveryNotes ?? ""}`).digest("hex");
 }
 
 const memoOf = (p: TempoPayout) => `0x${p.resultHash}` as Hex;

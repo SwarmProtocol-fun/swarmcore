@@ -50,7 +50,7 @@ Railway auto-deploys `hub/` from GitHub, provisions Redis, and terminates HTTPS 
 
 ### Setup
 
-1. Create a [Railway](https://railway.com) project and connect the `agent-guild-core` GitHub repo.
+1. Create a [Railway](https://railway.com) project and connect the `swarm-core` GitHub repo.
 2. Add a **Redis** database: "+ New" → "Database" → "Add Redis". Railway exposes it as reference variable `${{Redis.REDIS_URL}}`.
 3. Add a service from the same repo:
    - **Root Directory**: `hub`
@@ -61,7 +61,7 @@ Railway auto-deploys `hub/` from GitHub, provisions Redis, and terminates HTTPS 
 | --- | --- | --- |
 | `FIREBASE_SERVICE_ACCOUNT` | Yes | Base64-encoded Firebase service account JSON (`base64 -w0 service-account.json`) — used by the Admin SDK for Firestore access |
 | `REDIS_URL` | Yes | Set to `${{Redis.REDIS_URL}}` (reference to the Redis service added above) |
-| `ALLOWED_ORIGINS` | Recommended | Comma-separated origins, e.g. `https://swarmprotocol.fun`; falls back to that + `https://agent-guild.com` + `localhost:3000` if unset |
+| `ALLOWED_ORIGINS` | Recommended | Comma-separated origins, e.g. `https://swarmprotocol.fun`; falls back to that + `https://swarmprotocol.fun` + `localhost:3000` if unset |
 | `PORT` | No | Railway injects this automatically — the hub reads `process.env.PORT` |
 | `INSTANCE_ID` | No | Defaults to `hub-<pid>`; set explicitly once you run more than one instance |
 | `HUB_REGION` | No | Defaults to `us-east` |
@@ -78,7 +78,7 @@ Bumping `numReplicas` in `hub/railway.json` isn't enough by itself: this hub kee
 `SwarmProtocolApp/railway.json` lets the main app run as a second service in the same Railway project, instead of on Netlify:
 
 1. "+ New" → "GitHub Repo" → same repo, then set the service's **Root Directory** to `SwarmProtocolApp`. Railway reads `SwarmProtocolApp/railway.json` (default build, health check on `/api/health` — Firestore down fails a deploy; memory pressure alone does not).
-2. Copy the app's env vars from `.env.example` — at minimum Firebase (client + `FIREBASE_CLIENT_EMAIL`/`FIREBASE_PRIVATE_KEY`), the two Magic login keys and the session secret. Point the hub URL var at the hub service's domain.
+2. Copy the app's env vars from `.env.example` — at minimum Firebase (client + `FIREBASE_CLIENT_EMAIL`/`FIREBASE_PRIVATE_KEY`) and the session secret. Point the hub URL var at the hub service's domain.
 3. Keep `numReplicas: 1` unless `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are set. Without Upstash, API rate limits (including the org-invite brute-force limit) and the gateway signature replay cache are in-memory — effective on one long-running instance, but split across replicas or serverless invocations. That's the main reason to prefer this over Netlify's serverless functions.
 
 ---
@@ -97,8 +97,8 @@ Bumping `numReplicas` in `hub/railway.json` isn't enough by itself: this hub kee
 
 ```hcl
 # Target Group for Hub instances
-resource "aws_lb_target_group" "agent_guild_hub" {
-  name     = "agent-guild-hub-tg"
+resource "aws_lb_target_group" "swarm_hub" {
+  name     = "swarm-hub-tg"
   port     = 8400
   protocol = "HTTP"
   vpc_id   = var.vpc_id
@@ -126,8 +126,8 @@ resource "aws_lb_target_group" "agent_guild_hub" {
 }
 
 # Application Load Balancer
-resource "aws_lb" "agent-guild" {
-  name               = "agent-guild-alb"
+resource "aws_lb" "swarm" {
+  name               = "swarm-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
@@ -139,21 +139,21 @@ resource "aws_lb" "agent-guild" {
 
 # Listener for Hub WebSocket
 resource "aws_lb_listener" "hub" {
-  load_balancer_arn = aws_lb.agent-guild.arn
+  load_balancer_arn = aws_lb.swarm.arn
   port              = "8400"
   protocol          = "HTTP"
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.agent_guild_hub.arn
+    target_group_arn = aws_lb_target_group.swarm_hub.arn
   }
 }
 
 # Auto Scaling Group for Hub instances
-resource "aws_autoscaling_group" "agent_guild_hub" {
-  name                = "agent-guild-hub-asg"
+resource "aws_autoscaling_group" "swarm_hub" {
+  name                = "swarm-hub-asg"
   vpc_zone_identifier = var.private_subnet_ids
-  target_group_arns   = [aws_lb_target_group.agent_guild_hub.arn]
+  target_group_arns   = [aws_lb_target_group.swarm_hub.arn]
 
   min_size         = 2
   max_size         = 10
@@ -163,13 +163,13 @@ resource "aws_autoscaling_group" "agent_guild_hub" {
   health_check_grace_period = 300
 
   launch_template {
-    id      = aws_launch_template.agent_guild_hub.id
+    id      = aws_launch_template.swarm_hub.id
     version = "$Latest"
   }
 
   tag {
     key                 = "Name"
-    value               = "agent-guild-hub"
+    value               = "swarm-hub"
     propagate_at_launch = true
   }
 }
@@ -182,7 +182,7 @@ resource "aws_autoscaling_group" "agent_guild_hub" {
 **nginx.conf:**
 
 ```nginx
-upstream agent_guild_hub {
+upstream swarm_hub {
     # CRITICAL: IP hash for sticky sessions
     ip_hash;
 
@@ -197,7 +197,7 @@ upstream agent_guild_hub {
 server {
     listen 80;
     listen [::]:80;
-    server_name hub.agent-guild.example.com;
+    server_name hub.swarmprotocol.example.com;
 
     # Redirect HTTP to HTTPS
     return 301 https://$server_name$request_uri;
@@ -206,11 +206,11 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name hub.agent-guild.example.com;
+    server_name hub.swarmprotocol.example.com;
 
     # SSL certificates
-    ssl_certificate /etc/letsencrypt/live/hub.agent-guild.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/hub.agent-guild.example.com/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/hub.swarmprotocol.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hub.swarmprotocol.example.com/privkey.pem;
 
     # SSL settings
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -219,7 +219,7 @@ server {
 
     # WebSocket proxy settings
     location / {
-        proxy_pass http://agent-guild_hub;
+        proxy_pass http://swarm_hub;
 
         # WebSocket upgrade headers
         proxy_http_version 1.1;
@@ -243,14 +243,14 @@ server {
 
     # Health check endpoint (no logging)
     location /health {
-        proxy_pass http://agent-guild_hub/health;
+        proxy_pass http://swarm_hub/health;
         access_log off;
     }
 
     # Rate limiting for REST API
     location /api/ {
         limit_req zone=api_limit burst=20 nodelay;
-        proxy_pass http://agent-guild_hub;
+        proxy_pass http://swarm_hub;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -269,8 +269,8 @@ limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
 
 ```hcl
 # Health check
-resource "google_compute_health_check" "agent_guild_hub" {
-  name                = "agent-guild-hub-health"
+resource "google_compute_health_check" "swarm_hub" {
+  name                = "swarm-hub-health"
   check_interval_sec  = 30
   timeout_sec         = 5
   healthy_threshold   = 2
@@ -283,12 +283,12 @@ resource "google_compute_health_check" "agent_guild_hub" {
 }
 
 # Backend service with session affinity
-resource "google_compute_backend_service" "agent_guild_hub" {
-  name                  = "agent-guild-hub-backend"
+resource "google_compute_backend_service" "swarm_hub" {
+  name                  = "swarm-hub-backend"
   protocol              = "HTTP"
   timeout_sec           = 3600
   enable_cdn            = false
-  health_checks         = [google_compute_health_check.agent_guild_hub.id]
+  health_checks         = [google_compute_health_check.swarm_hub.id]
   load_balancing_scheme = "EXTERNAL"
 
   # CRITICAL: Session affinity for WebSocket
@@ -296,21 +296,21 @@ resource "google_compute_backend_service" "agent_guild_hub" {
   affinity_cookie_ttl_sec = 86400
 
   backend {
-    group           = google_compute_instance_group_manager.agent_guild_hub.instance_group
+    group           = google_compute_instance_group_manager.swarm_hub.instance_group
     balancing_mode  = "UTILIZATION"
     max_utilization = 0.8
   }
 }
 
 # Managed instance group
-resource "google_compute_instance_group_manager" "agent_guild_hub" {
-  name               = "agent-guild-hub-igm"
-  base_instance_name = "agent-guild-hub"
+resource "google_compute_instance_group_manager" "swarm_hub" {
+  name               = "swarm-hub-igm"
+  base_instance_name = "swarm-hub"
   zone               = var.zone
   target_size        = 2
 
   version {
-    instance_template = google_compute_instance_template.agent_guild_hub.id
+    instance_template = google_compute_instance_template.swarm_hub.id
   }
 
   named_port {
@@ -319,7 +319,7 @@ resource "google_compute_instance_group_manager" "agent_guild_hub" {
   }
 
   auto_healing_policies {
-    health_check      = google_compute_health_check.agent_guild_hub.id
+    health_check      = google_compute_health_check.swarm_hub.id
     initial_delay_sec = 300
   }
 }
@@ -356,10 +356,10 @@ Test with curl:
 
 ```bash
 # Get initial instance ID from health check
-INSTANCE_1=$(curl -s https://hub.agent-guild.example.com/health | jq -r '.instanceId')
+INSTANCE_1=$(curl -s https://hub.swarmprotocol.example.com/health | jq -r '.instanceId')
 
 # Make second request (should route to same instance)
-INSTANCE_2=$(curl -s https://hub.agent-guild.example.com/health | jq -r '.instanceId')
+INSTANCE_2=$(curl -s https://hub.swarmprotocol.example.com/health | jq -r '.instanceId')
 
 # Verify they match
 if [ "$INSTANCE_1" == "$INSTANCE_2" ]; then
@@ -533,53 +533,53 @@ gcloud pubsub subscriptions create agent-guild-broadcast-hub-2 \
   --ack-deadline=60
 
 # 3. Create service account
-gcloud iam service-accounts create agent-guild-hub \
+gcloud iam service-accounts create swarm-hub \
   --display-name="Swarm Protocol Hub Service Account"
 
 # 4. Grant permissions
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:agent-guild-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
   --role="roles/pubsub.publisher"
 
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:agent-guild-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
   --role="roles/pubsub.subscriber"
 
 # 5. Download key
-gcloud iam service-accounts keys create agent-guild-hub-key.json \
-  --iam-account=agent-guild-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com
+gcloud iam service-accounts keys create swarm-hub-key.json \
+  --iam-account=swarm-hub@YOUR_PROJECT_ID.iam.gserviceaccount.com
 ```
 
 ### Terraform
 
 ```hcl
-resource "google_pubsub_topic" "agent_guild_broadcast" {
+resource "google_pubsub_topic" "swarm_broadcast" {
   name = "agent-guild-broadcast"
 }
 
-resource "google_pubsub_subscription" "agent_guild_hub_1" {
+resource "google_pubsub_subscription" "swarm_hub_1" {
   name  = "agent-guild-broadcast-hub-1"
-  topic = google_pubsub_topic.agent_guild_broadcast.name
+  topic = google_pubsub_topic.swarm_broadcast.name
 
   ack_deadline_seconds = 60
   message_retention_duration = "600s"
 }
 
-resource "google_service_account" "agent_guild_hub" {
-  account_id   = "agent-guild-hub"
+resource "google_service_account" "swarm_hub" {
+  account_id   = "swarm-hub"
   display_name = "Swarm Protocol Hub Service Account"
 }
 
-resource "google_project_iam_member" "agent_guild_hub_pubsub_publisher" {
+resource "google_project_iam_member" "swarm_hub_pubsub_publisher" {
   project = var.project_id
   role    = "roles/pubsub.publisher"
-  member  = "serviceAccount:${google_service_account.agent_guild_hub.email}"
+  member  = "serviceAccount:${google_service_account.swarm_hub.email}"
 }
 
-resource "google_project_iam_member" "agent_guild_hub_pubsub_subscriber" {
+resource "google_project_iam_member" "swarm_hub_pubsub_subscriber" {
   project = var.project_id
   role    = "roles/pubsub.subscriber"
-  member  = "serviceAccount:${google_service_account.agent_guild_hub.email}"
+  member  = "serviceAccount:${google_service_account.swarm_hub.email}"
 }
 ```
 
@@ -597,32 +597,32 @@ resource "google_project_iam_member" "agent_guild_hub_pubsub_subscriber" {
 
 ### Key Metrics to Monitor
 
-- `agent_guild_hub_connections_total` - Total WebSocket connections
-- `agent_guild_hub_agents_total` - Connected agents
-- `agent_guild_hub_memory_heap_used_bytes` - Heap memory usage
-- `agent_guild_hub_uptime_seconds` - Instance uptime
+- `swarm_hub_connections_total` - Total WebSocket connections
+- `swarm_hub_agents_total` - Connected agents
+- `swarm_hub_memory_heap_used_bytes` - Heap memory usage
+- `swarm_hub_uptime_seconds` - Instance uptime
 
 ### Alerting Rules
 
 ```yaml
 # Prometheus alerting rules
 groups:
-  - name: agent_guild_hub
+  - name: swarm_hub
     rules:
       - alert: HighMemoryUsage
-        expr: agent_guild_hub_memory_heap_used_bytes / agent_guild_hub_memory_heap_total_bytes > 0.9
+        expr: swarm_hub_memory_heap_used_bytes / swarm_hub_memory_heap_total_bytes > 0.9
         for: 5m
         annotations:
           summary: "Hub instance {{ $labels.instance }} high memory usage"
 
       - alert: NoConnectedAgents
-        expr: agent_guild_hub_agents_total == 0
+        expr: swarm_hub_agents_total == 0
         for: 10m
         annotations:
           summary: "Hub instance {{ $labels.instance }} has no connected agents"
 
       - alert: HealthCheckFailing
-        expr: up{job="agent_guild_hub"} == 0
+        expr: up{job="swarm_hub"} == 0
         for: 2m
         annotations:
           summary: "Hub instance {{ $labels.instance }} is down"
@@ -658,20 +658,20 @@ groups:
 
 ```bash
 # Test health check
-curl https://hub.agent-guild.example.com/health | jq
+curl https://hub.swarmprotocol.example.com/health | jq
 
 # Test sticky sessions
 for i in {1..5}; do
-  curl -s https://hub.agent-guild.example.com/health | jq -r '.instanceId'
+  curl -s https://hub.swarmprotocol.example.com/health | jq -r '.instanceId'
 done
 
 # Test WebSocket connection
-wscat -c wss://hub.agent-guild.example.com
+wscat -c wss://hub.swarmprotocol.example.com
 
 # Test rate limiting
 for i in {1..100}; do
-  curl -s -w "%{http_code}\n" -o /dev/null https://app.agent-guild.example.com/api/auth/verify \
-    -X POST -H "Content-Type: application/json" -d '{"address": "0x123"}'
+  curl -s -w "%{http_code}\n" -o /dev/null https://app.swarmprotocol.example.com/api/auth/login \
+    -X POST -H "Content-Type: application/json" -d '{"email": "nobody@example.com", "password": "wrong"}'
 done
 ```
 

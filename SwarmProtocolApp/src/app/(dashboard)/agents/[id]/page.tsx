@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useOrg } from "@/contexts/OrgContext";
-import { useAgentGuildData } from "@/hooks/useSwarmProtocolData";
+import { useSwarmProtocolData } from "@/hooks/useSwarmProtocolData";
 import { getScoreBand } from "@/lib/credit-scoring";
 import { getTier, type PolicyTierName } from "@/lib/credit-policy";
 import { heartbeatAgeLabel } from "@/lib/presence";
@@ -50,6 +50,7 @@ import {
 import { shortAddress } from "@/lib/chains";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 import { IdentityNftCopies } from "@/components/identity-nft-copies";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import { AgentStandingCard } from "@/components/agent-standing-card";
 import { AgentHarnessPanel } from "@/components/agent-harness-panel";
 import { useSession } from "@/contexts/SessionContext";
@@ -161,7 +162,8 @@ function AgentDetailPage() {
   const agentId = params.id as string;
   const { currentOrg } = useOrg();
   const { address: sessionAddress } = useSession();
-  const agentGuild = useAgentGuildData();
+  const swarmProtocol = useSwarmProtocolData();
+  const cryptoEnabled = useCryptoEnabled();
 
 
   const [agent, setAgent] = useState<Agent | null>(null);
@@ -435,7 +437,7 @@ function AgentDetailPage() {
       }
       setRegisterState({ isLoading: false, error: null, txHash: data.txSignature });
       setAgent({ ...agent, onChainRegistered: true, onChainTxHash: data.txSignature, onChainError: undefined });
-      agentGuild.refetch();
+      swarmProtocol.refetch();
     } catch (err) {
       setRegisterState({ isLoading: false, error: err instanceof Error ? err.message : "Failed to register agent", txHash: null });
     }
@@ -820,7 +822,7 @@ function AgentDetailPage() {
     .reduce((sum, j) => sum + parseReward(j.reward), 0);
 
   // On-chain matching — Solana Swarm Protocol program registry
-  const onchainMatch = agentGuild.agents.find(
+  const onchainMatch = swarmProtocol.agents.find(
     a => a.name.toLowerCase() === agent.name.toLowerCase()
   );
   // Credit scoring
@@ -1006,6 +1008,7 @@ function AgentDetailPage() {
         />
       )}
       {/* Agent Wallets — identity row first, then custodial (platform-generated) */}
+      {cryptoEnabled && (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1134,6 +1137,7 @@ function AgentDetailPage() {
           )}
         </CardContent>
       </Card>
+      )}
 
       {/* Task completion progress */}
       {agentTasks.length > 0 && (
@@ -1599,6 +1603,7 @@ function AgentDetailPage() {
       )}
 
       {/* On-Chain Registration — Solana */}
+      {cryptoEnabled && (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
@@ -1736,6 +1741,7 @@ function AgentDetailPage() {
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* SwarmProtocolConnect / OpenClaw Connection */}
       <Card>

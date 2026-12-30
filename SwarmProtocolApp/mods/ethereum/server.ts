@@ -1,4 +1,4 @@
-import { defineServerMod, type RouteContext } from "@agent-guild/sdk";
+import { defineServerMod, type RouteContext } from "@swarm/sdk";
 import { encodeDeployData, formatEther, type Abi, type Hex, type PublicClient } from "viem";
 import { getAgentsByOrg, getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
 import { listAgentWallets } from "@/lib/agent-wallets";

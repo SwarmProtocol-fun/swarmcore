@@ -7,7 +7,9 @@ const ERC20_ABI = [
   "function transfer(address to, uint256 amount) returns (bool)",
   "function balanceOf(address account) view returns (uint256)",
 ];
-const MEMO_PREFIX = "agent-guild:receipt:";
+const MEMO_PREFIX = "swarm:receipt:";
+/** Receipts already on-chain carry this prefix. */
+const LEGACY_MEMO_PREFIX = "agent-guild:receipt:";
 
 /**
  * One adapter covers every EVM chain in CHAIN_CONFIGS — Base, Sepolia,
@@ -101,7 +103,7 @@ export class EvmSettlementAdapter implements SettlementAdapter {
     // this can confirm the tx landed but not that this specific hash did.
     const tx = await provider.getTransaction(txSig);
     const decoded = tx?.data && tx.data !== "0x" ? tryDecode(tx.data) : "";
-    const hashVerified = decoded === `${MEMO_PREFIX}${resultHash}`;
+    const hashVerified = decoded === `${MEMO_PREFIX}${resultHash}` || decoded === `${LEGACY_MEMO_PREFIX}${resultHash}`;
 
     const block = await provider.getBlock(receipt.blockNumber);
     return { found: true, hashVerified, confirmedAt: block ? new Date(block.timestamp * 1000).toISOString() : undefined };

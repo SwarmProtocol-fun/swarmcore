@@ -36,9 +36,12 @@ service cloud.firestore {
     // Server-only — Admin SDK writes these, clients never touch them directly.
     match /sessions/{document=**}        { allow read, write: if false; }
     match /rateLimits/{document=**}      { allow read, write: if false; }
+    // Emails, password hashes and login codes (lib/auth/accounts.ts).
+    match /logins/{document=**}          { allow read, write: if false; }
+    match /loginCodes/{document=**}      { allow read, write: if false; }
     match /platformSessions/{document=**} { allow read, write: if false; }
     match /userProfiles/{document=**}    { allow read, write: if false; }
-    // agent-guild join --code <CODE>: created by /api/v1/agent-invites (Admin
+    // swarm join --code <CODE>: created by /api/v1/agent-invites (Admin
     // SDK, requireOrgAdmin), resolved by /api/v1/invite/:code (Admin SDK,
     // public). No client-SDK path needs either read or write access.
     match /agentInvites/{document=**}    { allow read, write: if false; }
@@ -148,7 +151,7 @@ service cloud.firestore {
       // takeover in one client-SDK write. Every other field (name,
       // description, logoUrl, website, socials, isPrivate, agentSlots,
       // GitHub App linkage, etc.) stays open to any member, matching
-      // existing usage (settings page, agent-guild slot assignment).
+      // existing usage (settings page, swarm slot assignment).
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.ownerAddress ||
         (request.auth.uid in resource.data.members &&
@@ -230,7 +233,7 @@ service cloud.firestore {
               'tasksCompleted', 'ratingSum', 'ratingCount', 'avgRating',
               // Identity + anti-sybil standing (register route, agent-bond.ts):
               // a key swap or a cleared provisional flag must go through the server.
-              'publicKey', 'agentAddress', 'provisional', 'provisionalSince',
+              'publicKey', 'agentAddress', 'provisional', 'provisionalSince', 'provisionalReason',
               'ownerWallet', 'keyBoundAt', 'bond', 'retiredAt',
               // Policy-tier inputs (credit-policy.ts resolvePolicyTier)
               'riskFlags', 'fraudRiskScore', 'verificationLevel', 'confidenceLevel'];
@@ -250,7 +253,7 @@ service cloud.firestore {
                                               'nftMintAddress', 'nftMintedAt', 'nftOwnerEvmAddress',
                                               'tasksCompleted', 'ratingSum', 'ratingCount', 'avgRating',
                                               'publicKey', 'agentAddress', 'ownerWallet', 'keyBoundAt',
-                                              'bond', 'retiredAt', 'riskFlags', 'fraudRiskScore',
+                                              'bond', 'retiredAt', 'provisionalReason', 'riskFlags', 'fraudRiskScore',
                                               'verificationLevel', 'confidenceLevel']);
     }
     match /approvals/{docId} {
@@ -314,7 +317,8 @@ service cloud.firestore {
               'reviewStatus', 'reviewNotes', 'reviewedBy', 'reviewedAt', 'reviewHistory',
               'cancelledAt', 'cancelledBy', 'cancelReason', 'taskId', 'postedByAgentId',
               'collaboratorAgentIds', 'reviewWindowDays', 'reviewDueAt', 'reviewReminderSentAt',
-              'reviewOverdueAt', 'autoApproved', 'rating', 'ratingComment', 'ratedBy', 'ratedAt'];
+              'reviewOverdueAt', 'autoApproved', 'rating', 'ratingComment', 'ratedBy', 'ratedAt',
+              'payment'];
     }
     // All job state changes go through the server (/api/jobs/*, /api/v1/jobs/*,
     // /api/admin/jobs/*), which validates each transition, verifies on-chain
@@ -517,10 +521,10 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // nodes: no orgId or any other org/owner field on the AgentGuildNode
+    // nodes: no orgId or any other org/owner field on the SwarmProtocolNode
     // type (src/lib/firestore.ts), and no write call site — client SDK or
-    // Admin SDK — exists anywhere in this repo; only getAgentGuildNodes /
-    // getAgentGuildNode (both reads) touch this collection. Compute-provider
+    // Admin SDK — exists anywhere in this repo; only getSwarmProtocolNodes /
+    // getSwarmProtocolNode (both reads) touch this collection. Compute-provider
     // nodes are presumably registered by an external provider process
     // outside this codebase, which would use the Admin SDK (bypasses these
     // rules) once that integration exists — until then there's no

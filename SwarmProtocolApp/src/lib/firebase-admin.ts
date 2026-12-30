@@ -32,7 +32,7 @@ function normalizePrivateKey(raw: string | undefined): string | undefined {
 }
 
 function getAdminApp(): App {
-  const existing = getApps().find((a) => a.name === "agent-guild-admin");
+  const existing = getApps().find((a) => a.name === "swarm-admin");
   if (existing) return existing;
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
@@ -49,7 +49,7 @@ function getAdminApp(): App {
 
   return initializeApp(
     { credential: cert({ projectId, clientEmail, privateKey }) },
-    "agent-guild-admin"
+    "swarm-admin"
   );
 }
 

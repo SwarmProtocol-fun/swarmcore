@@ -40,7 +40,7 @@ function FoidModel() {
 }
 
 // Single orbiting golden bot
-function AgentGuildBot({ index, total }: { index: number; total: number }) {
+function SwarmProtocolBot({ index, total }: { index: number; total: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const angle = (index / total) * Math.PI * 2;
   const radius = 2.8 + (index % 3) * 0.4; // Stagger radius slightly
@@ -130,7 +130,7 @@ export default function FoidMommy() {
 
       {/* Orbiting Swarm Protocol bots */}
       {Array.from({ length: 10 }, (_, i) => (
-        <AgentGuildBot key={i} index={i} total={10} />
+        <SwarmProtocolBot key={i} index={i} total={10} />
       ))}
 
       {/* Subtle glow ring */}

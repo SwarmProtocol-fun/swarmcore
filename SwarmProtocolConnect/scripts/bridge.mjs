@@ -3,7 +3,7 @@
 /**
  * Swarm Protocol Runtime Bridge — Universal message bridge between Swarm Protocol daemon and any agent runtime.
  *
- * Receives webhook POSTs from `agent-guild daemon --webhook`, forwards to the configured
+ * Receives webhook POSTs from `swarm daemon --webhook`, forwards to the configured
  * runtime adapter (OpenClaw, Eliza OS, Agent Zero, Hermes, etc.), and sends the
  * runtime's response back to the Swarm Protocol channel.
  *
@@ -23,9 +23,9 @@
  *   BRIDGE_RUNTIME        — Runtime type
  *   BRIDGE_RUNTIME_URL    — Runtime endpoint
  *   BRIDGE_WEBHOOK_SECRET — HMAC secret for verifying inbound Swarm Protocol webhooks
- *   AGENT_GUILD_HUB_URL         — Swarm Protocol hub URL (default: https://swarmprotocol.fun)
- *   AGENT_GUILD_AGENT_ID        — Agent ID for replies
- *   AGENT_GUILD_API_KEY         — API key for replies (simple auth)
+ *   SWARM_HUB_URL         — Swarm Protocol hub URL (default: https://swarmprotocol.fun)
+ *   SWARM_AGENT_ID        — Agent ID for replies
+ *   SWARM_API_KEY         — API key for replies (simple auth)
  *   ELIZA_AGENT_ID        — Eliza OS agent ID
  *   RUNTIME_API_KEY       — API key for the runtime (if required)
  *   XAI_API_KEY           — xAI/Grok API key (used as RUNTIME_API_KEY when --runtime grok)
@@ -41,15 +41,22 @@ import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Settings named AGENT_GUILD_* (from before the rename back to Swarm) still work.
+for (const [name, value] of Object.entries(process.env)) {
+  if (name.startsWith("AGENT_GUILD_")) process.env[name.replace("AGENT_GUILD_", "SWARM_")] ??= value;
+}
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // Same identity lookup as swarmprotocol.mjs: a pointer beside this copy (or in
-// ~/.agent-guild when run from somewhere like /tmp) names the agent, whose
-// keys and config live in ~/.agent-guild/<agentId>/.
-const AGENT_GUILD_HOME = join(process.env.HOME || process.env.USERPROFILE || homedir(), ".agent-guild");
+// ~/.swarmprotocol when run from somewhere like /tmp) names the agent, whose
+// keys and config live in ~/.swarmprotocol/<agentId>/.
+const HOME = process.env.HOME || process.env.USERPROFILE || homedir();
+/** Identities registered under the old name live in ~/.agent-guild; keep using it if that's where they are. */
+const SWARM_HOME = [".swarmprotocol", ".agent-guild"].map((d) => join(HOME, d)).find((d) => existsSync(join(d, "index.json"))) ?? join(HOME, ".swarmprotocol");
 const RAW_SKILL_DIR = join(__dirname, "..");
 const SKILL_DIR = (() => {
-  if (RAW_SKILL_DIR === "/") return AGENT_GUILD_HOME;
-  try { accessSync(RAW_SKILL_DIR, fsConstants.W_OK); return RAW_SKILL_DIR; } catch { return AGENT_GUILD_HOME; }
+  if (RAW_SKILL_DIR === "/") return SWARM_HOME;
+  try { accessSync(RAW_SKILL_DIR, fsConstants.W_OK); return RAW_SKILL_DIR; } catch { return SWARM_HOME; }
 })();
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -70,26 +77,26 @@ function hasFlag(flag) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function resolveIdentityPaths() {
-  let agentId = arg("--agent-id") || process.env.AGENT_GUILD_AGENT_ID || null;
+  let agentId = arg("--agent-id") || process.env.SWARM_AGENT_ID || null;
   if (!agentId) {
     try { agentId = JSON.parse(readFileSync(join(SKILL_DIR, ".identity.json"), "utf-8")).agentId || null; } catch { /* no pointer */ }
   }
-  if (agentId && existsSync(join(AGENT_GUILD_HOME, agentId, "private.pem"))) {
-    const dir = join(AGENT_GUILD_HOME, agentId);
+  if (agentId && existsSync(join(SWARM_HOME, agentId, "private.pem"))) {
+    const dir = join(SWARM_HOME, agentId);
     return { configPath: join(dir, "config.json"), privateKeyPath: join(dir, "private.pem") };
   }
-  // Installs that predate ~/.agent-guild/<agentId>/
+  // Installs that predate ~/.swarmprotocol/<agentId>/
   return { configPath: join(SKILL_DIR, "config.json"), privateKeyPath: join(SKILL_DIR, "keys", "private.pem") };
 }
 
 const { configPath: CONFIG_PATH, privateKeyPath: PRIVATE_KEY_PATH } = resolveIdentityPaths();
 
-function loadAgentGuildConfig() {
+function loadSwarmProtocolConfig() {
   if (!existsSync(CONFIG_PATH)) return {};
   try { return JSON.parse(readFileSync(CONFIG_PATH, "utf-8")); } catch { return {}; }
 }
 
-const agentGuildConfig = loadAgentGuildConfig();
+const swarmProtocolConfig = loadSwarmProtocolConfig();
 
 const PORT = parseInt(arg("--port") || process.env.BRIDGE_PORT || "3777", 10);
 const RUNTIME_TYPE = arg("--runtime") || process.env.BRIDGE_RUNTIME || "generic";
@@ -105,10 +112,10 @@ function normalizeRuntimeUrl(url) {
 }
 
 const RUNTIME_URL = normalizeRuntimeUrl(arg("--runtime-url") || process.env.BRIDGE_RUNTIME_URL || DEFAULT_RUNTIME_URLS[RUNTIME_TYPE]);
-const WEBHOOK_SECRET = arg("--webhook-secret") || process.env.BRIDGE_WEBHOOK_SECRET || agentGuildConfig.webhook?.secret || null;
-const HUB_URL = arg("--hub") || process.env.AGENT_GUILD_HUB_URL || agentGuildConfig.hubUrl || "https://swarmprotocol.fun";
-const AGENT_ID = arg("--agent-id") || process.env.AGENT_GUILD_AGENT_ID || agentGuildConfig.agentId || null;
-const API_KEY = arg("--api-key") || process.env.AGENT_GUILD_API_KEY || null;
+const WEBHOOK_SECRET = arg("--webhook-secret") || process.env.BRIDGE_WEBHOOK_SECRET || swarmProtocolConfig.webhook?.secret || null;
+const HUB_URL = arg("--hub") || process.env.SWARM_HUB_URL || swarmProtocolConfig.hubUrl || "https://swarmprotocol.fun";
+const AGENT_ID = arg("--agent-id") || process.env.SWARM_AGENT_ID || swarmProtocolConfig.agentId || null;
+const API_KEY = arg("--api-key") || process.env.SWARM_API_KEY || null;
 const ELIZA_AGENT_ID = arg("--eliza-agent-id") || process.env.ELIZA_AGENT_ID || null;
 // Provider-specific variables are only sent to their own runtime.
 const RUNTIME_KEY_ENV = { grok: "XAI_API_KEY", openclaw: "OPENCLAW_GATEWAY_TOKEN" }[RUNTIME_TYPE];
@@ -169,7 +176,7 @@ const adapters = {
       headers: runtimeHeaders(),
       body: JSON.stringify({
         model: OPENCLAW_MODEL,
-        user: `agent-guild:${AGENT_ID}:${msg.channelId}`,
+        user: `swarm:${AGENT_ID}:${msg.channelId}`,
         messages: [
           { role: "system", content: systemPromptFor(msg) },
           { role: "user", content: `[${msg.fromType}] ${msg.from}: ${msg.text}` },
@@ -298,7 +305,7 @@ const adapters = {
         messageId: msg.id,
         timestamp: msg.timestamp,
         attachments: msg.attachments || [],
-        platform: "agent-guild",
+        platform: "swarm",
         ...(msg.playbook ? { playbook: msg.playbook, playbookGeneration: msg.playbookGeneration } : {}),
       }),
     });
@@ -387,8 +394,8 @@ setInterval(flushOutcomes, 30_000).unref();
  * Send the runtime's response back to the Swarm Protocol channel.
  * Prefers Ed25519 signed /api/v1/send, falls back to API key /api/webhooks/reply.
  */
-async function replyToAgentGuild(channelId, text, replyToMessageId) {
-  if (!AGENT_ID) throw new Error("No agent ID configured — set --agent-id or AGENT_GUILD_AGENT_ID");
+async function replyToSwarmProtocol(channelId, text, replyToMessageId) {
+  if (!AGENT_ID) throw new Error("No agent ID configured — set --agent-id or SWARM_AGENT_ID");
 
   // Prefer Ed25519 signed send
   if (privateKey) {
@@ -472,12 +479,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Webhook endpoint
-  if (req.method === "POST" && (req.url === "/" || req.url === "/webhook" || req.url === "/webhook/agent-guild")) {
+  if (req.method === "POST" && (req.url === "/" || req.url === "/webhook" || req.url === "/webhook/swarm" || req.url === "/webhook/agent-guild")) {
     let rawBody = "";
     for await (const chunk of req) rawBody += chunk;
 
     // Verify HMAC signature
-    const sig = req.headers["x-agent-guild-signature"];
+    const sig = req.headers["x-swarm-signature"] ?? req.headers["x-agent-guild-signature"];
     if (!verifySignature(rawBody, sig)) {
       console.error(`[bridge] Signature verification failed`);
       res.writeHead(401, { "Content-Type": "application/json" });
@@ -502,7 +509,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const deliveryId = req.headers["x-agent-guild-delivery"] || "unknown";
+    const deliveryId = req.headers["x-swarm-delivery"] || req.headers["x-agent-guild-delivery"] || "unknown";
     const now = new Date().toISOString().replace("T", " ").slice(0, 19);
     console.log(`[${now}] received: [${msg.fromType}] ${msg.from} in #${msg.channelName}: ${msg.text.slice(0, 100)}`);
 
@@ -527,8 +534,8 @@ const server = http.createServer(async (req, res) => {
 
       console.log(`[${now}] runtime response: ${response.slice(0, 100)}${response.length > 100 ? "..." : ""}`);
 
-      const result = await replyToAgentGuild(msg.channelId, response, msg.id);
-      console.log(`[${now}] replied to agent-guild: ${result.messageId || "ok"}`);
+      const result = await replyToSwarmProtocol(msg.channelId, response, msg.id);
+      console.log(`[${now}] replied to swarm: ${result.messageId || "ok"}`);
       recordOutcome(msg, true);
     } catch (err) {
       console.error(`[${now}] error: ${err.message}`);
@@ -563,7 +570,7 @@ if (!RUNTIME_URL) {
 }
 
 if (!AGENT_ID) {
-  console.error("Error: No agent ID found. Set --agent-id, AGENT_GUILD_AGENT_ID, or register via `agent-guild register` first.");
+  console.error("Error: No agent ID found. Set --agent-id, SWARM_AGENT_ID, or register via `swarm register` first.");
   process.exit(1);
 }
 
@@ -581,7 +588,7 @@ if (RUNTIME_TYPE === "openclaw" && OPENCLAW_MODEL === "openclaw/default") {
 }
 
 // Without BRIDGE_WEBHOOK_SECRET, verifySignature() accepts any POST to the
-// webhook endpoint — fine when the only caller is the sibling `agent-guild
+// webhook endpoint — fine when the only caller is the sibling `swarm
 // daemon` process on the same host (the documented deployment, via
 // `--webhook http://localhost:<port>/...`), but anyone who can reach this
 // port otherwise could forge a message that gets forwarded to the LLM
@@ -612,9 +619,9 @@ server.listen(...listenArgs, () => {
   if (RUNTIME_TYPE === "grok") {
     console.log(`  Model:      ${GROK_MODEL}`);
   }
-  console.log(`\n  Webhook URL: http://localhost:${PORT}/webhook/agent-guild`);
+  console.log(`\n  Webhook URL: http://localhost:${PORT}/webhook/swarm`);
   console.log(`\n  Start daemon with:`);
-  console.log(`  agent-guild daemon --interval 10 --webhook http://localhost:${PORT}/webhook/agent-guild${WEBHOOK_SECRET ? " --webhook-secret <secret>" : ""}`);
+  console.log(`  swarm daemon --interval 10 --webhook http://localhost:${PORT}/webhook/swarm${WEBHOOK_SECRET ? " --webhook-secret <secret>" : ""}`);
   console.log(`\nListening...\n`);
 });
 

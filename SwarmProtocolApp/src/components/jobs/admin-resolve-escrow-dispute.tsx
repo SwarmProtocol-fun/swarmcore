@@ -2,7 +2,7 @@
  * Platform-admin action: executes resolveDispute() on-chain for a disputed
  * gig order's escrow, splitting it between the agent and the buyer by basis
  * points. The transaction only succeeds if the connected wallet is the
- * agent_guild program's configured authority — anyone else's signature is
+ * swarm program's configured authority — anyone else's signature is
  * rejected on-chain, so no extra client-side role check is needed here.
  */
 "use client";
@@ -12,7 +12,7 @@ import { useSolanaProgramWallet } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Gavel } from "lucide-react";
-import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
+import { useSwarmProtocolWrite } from "@/hooks/useSwarmProtocolWrite";
 import type { GigEscrow } from "@/lib/firestore";
 
 interface AdminResolveEscrowDisputeProps {
@@ -23,7 +23,7 @@ interface AdminResolveEscrowDisputeProps {
 
 export function AdminResolveEscrowDispute({ jobId, escrow, onResolved }: AdminResolveEscrowDisputeProps) {
   const { signer, connect } = useSolanaProgramWallet();
-  const { resolveDispute, state } = useAgentGuildWrite();
+  const { resolveDispute, state } = useSwarmProtocolWrite();
   const [agentBps, setAgentBps] = useState("5000");
   const [resolving, setResolving] = useState(false);
   const [error, setError] = useState<string | null>(null);

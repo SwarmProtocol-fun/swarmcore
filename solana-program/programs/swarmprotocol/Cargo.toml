@@ -1,12 +1,12 @@
 [package]
-name = "agent-guild"
+name = "swarm-protocol"
 version = "0.1.0"
 description = "Swarm Protocol on-chain program: agent registry, task board escrow, treasury"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "agent_guild"
+name = "swarm_protocol"
 
 [features]
 default = []

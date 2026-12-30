@@ -246,7 +246,7 @@ export function BacktestPanel({ api, agentId, coin: defaultCoin, initial, onStar
               if (q.error) throw new Error(q.error);
               if (q.status === "answered") return { decision: q.decision as AiDecision, reasoning: q.reasoning as string };
               if (q.status === "expired") {
-                throw new Error("Your agent didn't answer in time — is its daemon running (agent-guild daemon)?");
+                throw new Error("Your agent didn't answer in time — is its daemon running (swarm daemon)?");
               }
             }
           },
@@ -487,7 +487,7 @@ export function BacktestPanel({ api, agentId, coin: defaultCoin, initial, onStar
             </label>
             <p className={`text-[11px] ${muted}`}>
               One decision per {interval} bar over the last {decisionCount} bars. Your agent answers each one on its own model through
-              its daemon (<span className={mono}>agent-guild daemon</span>), so the daemon must be running; each answer takes as long
+              its daemon (<span className={mono}>swarm daemon</span>), so the daemon must be running; each answer takes as long
               as your agent&apos;s model does.
             </p>
           </>

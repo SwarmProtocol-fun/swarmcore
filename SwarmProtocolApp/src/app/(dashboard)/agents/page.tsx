@@ -31,7 +31,6 @@ import { generateASN } from "@/lib/credit-scoring";
 import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { SKILL_REGISTRY, getInstalledSkills } from "@/lib/skills";
-import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { getTypeColor, getTypeLabel, getTypeDescription, getGroupedTypes, AGENT_TYPE_CATEGORIES, type AgentTypeCategory } from "@/lib/agent-types";
 import { PageHeader } from "@/components/page-header";
@@ -120,7 +119,6 @@ export default function AgentsPage() {
   const { currentOrg } = useOrg();
   const inviteCode = useOrgInviteCode(currentOrg?.id);
   const account = useSessionAccount();
-  const { registerAgent: registerOnChain } = useAgentGuildWrite();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [allJobs, setAllJobs] = useState<Job[]>([]);
@@ -136,7 +134,7 @@ export default function AgentsPage() {
   const [agentDescription, setAgentDescription] = useState('');
   const [typeSearch, setTypeSearch] = useState('');
 
-  // Agent invite state — `agent-guild join --code <CODE>`
+  // Agent invite state — `swarm join --code <CODE>`
   const [showAgentInvite, setShowAgentInvite] = useState(false);
   const [inviteAgentName, setInviteAgentName] = useState('');
   const [inviteAgentType, setInviteAgentType] = useState('fullstack-developer');
@@ -798,7 +796,7 @@ export default function AgentsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Create Agent Invite Dialog — agent-guild join --code <CODE> */}
+      {/* Create Agent Invite Dialog — swarm join --code <CODE> */}
       <Dialog open={showAgentInvite} onOpenChange={setShowAgentInvite}>
         <DialogContent>
           <DialogHeader>
@@ -824,7 +822,7 @@ export default function AgentsPage() {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Optional: once it&apos;s online, <code className="font-mono">agent-guild setup</code> adds it to Claude Code, Cursor, VS Code and other MCP editors.
+                Optional: once it&apos;s online, <code className="font-mono">swarm setup</code> adds it to Claude Code, Cursor, VS Code and other MCP editors.
               </p>
               <div className="flex justify-end">
                 <Button onClick={() => setShowAgentInvite(false)}>Done</Button>

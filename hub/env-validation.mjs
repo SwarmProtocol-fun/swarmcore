@@ -52,7 +52,7 @@ const ENV_REQUIREMENTS = [
       const origins = val.split(",");
       return origins.every((o) => o.trim().startsWith("http"));
     },
-    description: "Comma-separated allowed origins for CORS (default: swarmprotocol.fun + agent-guild.com + localhost)",
+    description: "Comma-separated allowed origins for CORS (default: swarmprotocol.fun + swarm.com + localhost)",
     example: "https://swarmprotocol.fun,http://localhost:3000",
   },
 

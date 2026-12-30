@@ -3,7 +3,7 @@
   "name": "Dice Roller",
   "version": "1.0.0",
   "description": "Rolls dice for agents. A starter for building third-party Swarm mods.",
-  "agentGuildApi": 1,
+  "swarmApi": 1,
   "baseUrl": "https://dice.example.com",
   "permissions": [],
   "tools": [

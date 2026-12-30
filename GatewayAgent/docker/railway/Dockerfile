@@ -1,4 +1,4 @@
-# agent-guild-gateway-railway — single-image GatewayAgent worker for PaaS
+# swarm-gateway-railway — single-image GatewayAgent worker for PaaS
 # hosts (Railway, Render, etc.) that don't expose a Docker socket, so the
 # worker can't shell out to `docker run` like the comfyui/docker task types
 # do. Bundles Node (for gateway.mjs) and Python + hyperliquid-python-sdk
@@ -9,7 +9,7 @@
 # Build context must be the GatewayAgent/ directory — set Railway's service
 # Root Directory to "GatewayAgent" and dockerfilePath to
 # "docker/railway/Dockerfile" (see railway.json), or locally:
-#   docker build -f docker/railway/Dockerfile -t agent-guild-gateway-railway .
+#   docker build -f docker/railway/Dockerfile -t swarm-gateway-railway .
 FROM node:20-bookworm-slim
 
 RUN apt-get update \

@@ -5,8 +5,8 @@
  *
  *   1. Provisional period: every new identity starts provisional and is
  *      capped at the Restricted policy tier (low spending cap, high escrow)
- *      until it has tenure, completed work, a clean risk record, and a
- *      posted bond. It is computed from the agent doc on every policy
+ *      until it has tenure, completed work, a clean risk record, and, where
+ *      bonds are turned on, a posted bond. It is computed from the agent doc on every policy
  *      resolution — nothing has to "graduate" an agent, and a slashed bond
  *      or a new risk flag drops it straight back to provisional.
  *   2. Owner quotas: every key-bound agent is charged to its org owner's
@@ -23,12 +23,13 @@ export const PROVISIONAL_MIN_TASKS = 3;
 /** Policy tier ceiling while provisional. */
 export const PROVISIONAL_TIER_CAP: PolicyTierName = "restricted";
 
-const DEFAULT_BOND_USD = 25;
+/** Off: core has no crypto, and bonds are paid in USDC. */
+const DEFAULT_BOND_USD = 0;
 
 /**
  * Refundable USDC bond required per ASN before it can leave provisional.
  * NEXT_PUBLIC_ so the browser-side policy resolution agrees with the server.
- * 0 disables the bond requirement.
+ * 0 (the default) disables the bond requirement.
  */
 export function agentBondUsd(): number {
     const raw = process.env.NEXT_PUBLIC_AGENT_BOND_USD;
@@ -70,6 +71,8 @@ export function toMillis(v: unknown): number | null {
 export interface StandingInput {
     provisional?: boolean;
     provisionalSince?: unknown;
+    /** Why the provisional period restarted (agent-bond.ts slashBond). Unset on a first run. */
+    provisionalReason?: string;
     createdAt?: unknown;
     tasksCompleted?: number;
     riskFlags?: string[];
@@ -104,7 +107,7 @@ export function evaluateStanding(agent: StandingInput, nowMs: number = Date.now(
     const requirements: StandingRequirement[] = [
         {
             key: "tenure",
-            label: `${PROVISIONAL_MIN_DAYS} days since registration (${Math.floor(Math.max(0, ageDays))} so far)`,
+            label: `${PROVISIONAL_MIN_DAYS} days since ${agent.provisionalReason ? `setback: ${agent.provisionalReason}` : "registration"} (${Math.floor(Math.max(0, ageDays))} so far)`,
             met: ageDays >= PROVISIONAL_MIN_DAYS,
         },
         {
@@ -125,6 +128,13 @@ export function evaluateStanding(agent: StandingInput, nowMs: number = Date.now(
                 ? `Bond slashed${agent.bond.slashReason ? ` (${agent.bond.slashReason})` : ""} — post a new $${bondUsd} bond`
                 : `$${bondUsd} USDC bond posted`,
             met: agent.bond?.status === "posted" && agent.bond.amountUsd >= bondUsd,
+        });
+    } else if (agent.bond?.status === "slashed") {
+        // Turning bonds off doesn't pardon an agent that forfeited one.
+        requirements.push({
+            key: "bond",
+            label: `Deposit forfeited${agent.bond.slashReason ? ` (${agent.bond.slashReason})` : ""}`,
+            met: false,
         });
     }
 

@@ -6,7 +6,10 @@ import type { WalletRuntimeProps, WalletSnapshot } from "@/lib/wallet/types";
 
 const m = vi.hoisted(() => ({ org: { id: "org1" }, owned: vi.fn(), crash: false }));
 vi.mock("@/contexts/OrgContext", () => ({ useOrg: () => ({ currentOrg: m.org }) }));
-vi.mock("@/lib/skills", () => ({ getOwnedItems: m.owned }));
+vi.mock("@/lib/skills", () => ({
+  getOwnedItems: m.owned,
+  SKILL_REGISTRY: [{ id: "crypto-wallet", tags: ["crypto"] }, { id: "ethereum", tags: ["crypto"] }, { id: "opengym", tags: ["fitness"] }],
+}));
 vi.mock("@/lib/mods/generated/client", () => ({
   clientMods: { "crypto-wallet": async () => ({ default: { wallet: Runtime } }) },
 }));
@@ -18,6 +21,7 @@ function Runtime({ onChange }: WalletRuntimeProps) {
 }
 
 import { ConnectWalletButton, useWallet } from "@/lib/wallet";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import { WalletModHost } from "../wallet-mod-host";
 
 function Page() {
@@ -27,11 +31,32 @@ function Page() {
 }
 const show = () => render(<WalletModHost><Page /></WalletModHost>);
 const install = (enabled: boolean) => m.owned.mockResolvedValue([{ skillId: "crypto-wallet", enabled }]);
-const inventoryChanged = () => act(async () => { window.dispatchEvent(new Event("agent-guild-inventory-changed")); });
+const inventoryChanged = () => act(async () => { window.dispatchEvent(new Event("swarm-inventory-changed")); });
 
 beforeEach(() => {
   m.crash = false;
   m.owned.mockReset().mockResolvedValue([]);
+});
+
+describe("useCryptoEnabled", () => {
+  const Crypto = () => <p>crypto:{String(useCryptoEnabled())}</p>;
+  const showCrypto = () => render(<WalletModHost><Crypto /></WalletModHost>);
+  it.each([
+    ["no mods", [], "false"],
+    ["a crypto mod", [{ skillId: "ethereum", enabled: true }], "true"],
+    ["a crypto mod that's switched off", [{ skillId: "ethereum", enabled: false }], "false"],
+    ["another mod", [{ skillId: "opengym", enabled: true }], "false"],
+  ])("with %s", async (_n, owned, on) => {
+    m.owned.mockResolvedValue(owned);
+    showCrypto();
+    expect(await screen.findByText(`crypto:${on}`)).toBeInTheDocument();
+  });
+  it("is off when installs can't be checked", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    m.owned.mockRejectedValue(new Error("offline"));
+    showCrypto();
+    expect(await screen.findByText("crypto:false")).toBeInTheDocument();
+  });
 });
 
 describe("WalletModHost", () => {

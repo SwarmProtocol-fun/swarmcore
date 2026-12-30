@@ -146,7 +146,7 @@ export async function swapQuote(
   const raw = toRaw(params.amount, inInfo.decimals);
 
   const qs = new URLSearchParams({ tokenIn: inputToken, tokenOut: outputToken, amountIn: raw.toString() });
-  const { status, data } = await getJson<KyberRoute>(`${KYBER}/ethereum/api/v1/routes?${qs}`, fetchImpl, { headers: { "x-client-id": "agent-guild" } });
+  const { status, data } = await getJson<KyberRoute>(`${KYBER}/ethereum/api/v1/routes?${qs}`, fetchImpl, { headers: { "x-client-id": "swarm" } });
   if (status >= 500) throw new Error(`KyberSwap ${status}: ${data.message}`);
   if (data.code !== 0 || !data.data) throw new DevtoolsInputError(`KyberSwap: ${data.message || "no route"}`);
   const s = data.data.routeSummary;

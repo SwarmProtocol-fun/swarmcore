@@ -50,7 +50,7 @@ export function RemoteModDetail({ modId }: { modId: string }) {
         method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orgId, modId, ...extra }),
       });
       if (!res.ok) { setError((await res.json().catch(() => ({}))).error || "That didn't work"); return; }
-      window.dispatchEvent(new Event("agent-guild-inventory-changed"));
+      window.dispatchEvent(new Event("swarm-inventory-changed"));
       await load();
     } catch {
       setError("That didn't work. Check your connection and try again.");

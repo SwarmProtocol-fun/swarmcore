@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{transfer, Transfer};
 
-use crate::errors::AgentGuildError;
+use crate::errors::SwarmProtocolError;
 use crate::state::{
     GuildConfig, TaskAccount, TaskStatus, MAX_DESCRIPTION_LEN, MAX_REQUIRED_SKILLS_LEN, MAX_TITLE_LEN,
 };
@@ -34,20 +34,20 @@ pub fn post_task(
     deadline: i64,
     budget_lamports: u64,
 ) -> Result<()> {
-    require!(title.len() <= MAX_TITLE_LEN, AgentGuildError::TitleTooLong);
-    require!(description.len() <= MAX_DESCRIPTION_LEN, AgentGuildError::DescriptionTooLong);
+    require!(title.len() <= MAX_TITLE_LEN, SwarmProtocolError::TitleTooLong);
+    require!(description.len() <= MAX_DESCRIPTION_LEN, SwarmProtocolError::DescriptionTooLong);
     require!(
         required_skills.len() <= MAX_REQUIRED_SKILLS_LEN,
-        AgentGuildError::RequiredSkillsTooLong
+        SwarmProtocolError::RequiredSkillsTooLong
     );
     let now = Clock::get()?.unix_timestamp;
-    require!(deadline > now, AgentGuildError::InvalidDeadline);
-    require!(budget_lamports > 0, AgentGuildError::InvalidBudget);
+    require!(deadline > now, SwarmProtocolError::InvalidDeadline);
+    require!(budget_lamports > 0, SwarmProtocolError::InvalidBudget);
 
     let task_id = ctx.accounts.config.task_counter;
     ctx.accounts.config.task_counter = task_id
         .checked_add(1)
-        .ok_or(AgentGuildError::Overflow)?;
+        .ok_or(SwarmProtocolError::Overflow)?;
 
     transfer(
         CpiContext::new(
@@ -97,7 +97,7 @@ pub struct ExpireTask<'info> {
     /// Must be the original poster — they're the only one who can be a
     /// refund destination for their own escrow (mirrors the `address =`
     /// checks on `ApproveDelivery`/`ResolveDispute`'s payout accounts).
-    #[account(mut, address = task_account.poster @ AgentGuildError::NotPoster)]
+    #[account(mut, address = task_account.poster @ SwarmProtocolError::NotPoster)]
     pub poster: Signer<'info>,
     #[account(mut)]
     pub task_account: Account<'info, TaskAccount>,
@@ -109,10 +109,10 @@ pub fn expire_task(ctx: Context<ExpireTask>) -> Result<()> {
         require!(
             task.status == TaskStatus::Open
                 || (task.status == TaskStatus::Claimed && task.delivery_hash.is_none()),
-            AgentGuildError::TaskNotOpen
+            SwarmProtocolError::TaskNotOpen
         );
         let now = Clock::get()?.unix_timestamp;
-        require!(now > task.deadline, AgentGuildError::TaskNotExpired);
+        require!(now > task.deadline, SwarmProtocolError::TaskNotExpired);
     }
 
     let budget = ctx.accounts.task_account.budget_lamports;
@@ -134,17 +134,17 @@ pub struct ClaimTask<'info> {
 
 pub fn claim_task(ctx: Context<ClaimTask>) -> Result<()> {
     let task = &mut ctx.accounts.task_account;
-    require!(task.status == TaskStatus::Open, AgentGuildError::TaskNotOpen);
+    require!(task.status == TaskStatus::Open, SwarmProtocolError::TaskNotOpen);
     require!(
         task.poster != ctx.accounts.claimant.key(),
-        AgentGuildError::CannotClaimOwnTask
+        SwarmProtocolError::CannotClaimOwnTask
     );
     // Once the deadline passes, an Open task can only go through
     // `expire_task`, not be claimed — otherwise a claim that lands right
     // after the deadline flips status to Claimed and blocks expiry forever,
     // since expire_task only accepts TaskStatus::Open.
     let now = Clock::get()?.unix_timestamp;
-    require!(now <= task.deadline, AgentGuildError::TaskDeadlinePassed);
+    require!(now <= task.deadline, SwarmProtocolError::TaskDeadlinePassed);
 
     task.claimed_by = Some(ctx.accounts.claimant.key());
     task.status = TaskStatus::Claimed;
@@ -162,10 +162,10 @@ pub struct SubmitDelivery<'info> {
 
 pub fn submit_delivery(ctx: Context<SubmitDelivery>, delivery_hash: [u8; 32]) -> Result<()> {
     let task = &mut ctx.accounts.task_account;
-    require!(task.status == TaskStatus::Claimed, AgentGuildError::TaskNotClaimed);
+    require!(task.status == TaskStatus::Claimed, SwarmProtocolError::TaskNotClaimed);
     require!(
         task.claimed_by == Some(ctx.accounts.claimant.key()),
-        AgentGuildError::NotClaimant
+        SwarmProtocolError::NotClaimant
     );
 
     task.delivery_hash = Some(delivery_hash);
@@ -188,9 +188,9 @@ pub struct ApproveDelivery<'info> {
 pub fn approve_delivery(ctx: Context<ApproveDelivery>) -> Result<()> {
     {
         let task = &ctx.accounts.task_account;
-        require!(task.poster == ctx.accounts.poster.key(), AgentGuildError::NotPoster);
-        require!(task.status == TaskStatus::Claimed, AgentGuildError::TaskNotClaimed);
-        require!(task.delivery_hash.is_some(), AgentGuildError::NoDeliverySubmitted);
+        require!(task.poster == ctx.accounts.poster.key(), SwarmProtocolError::NotPoster);
+        require!(task.status == TaskStatus::Claimed, SwarmProtocolError::TaskNotClaimed);
+        require!(task.delivery_hash.is_some(), SwarmProtocolError::NoDeliverySubmitted);
     }
 
     let budget = ctx.accounts.task_account.budget_lamports;
@@ -212,8 +212,8 @@ pub struct DisputeDelivery<'info> {
 
 pub fn dispute_delivery(ctx: Context<DisputeDelivery>) -> Result<()> {
     let task = &mut ctx.accounts.task_account;
-    require!(task.poster == ctx.accounts.poster.key(), AgentGuildError::NotPoster);
-    require!(task.status == TaskStatus::Claimed, AgentGuildError::TaskNotClaimed);
+    require!(task.poster == ctx.accounts.poster.key(), SwarmProtocolError::NotPoster);
+    require!(task.status == TaskStatus::Claimed, SwarmProtocolError::TaskNotClaimed);
 
     task.status = TaskStatus::Disputed;
     Ok(())
@@ -227,7 +227,7 @@ pub struct ResolveDispute<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == authority.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == authority.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(mut)]
@@ -241,10 +241,10 @@ pub struct ResolveDispute<'info> {
 }
 
 pub fn resolve_dispute(ctx: Context<ResolveDispute>, agent_bps: u16) -> Result<()> {
-    require!(agent_bps <= 10_000, AgentGuildError::InvalidSplitBps);
+    require!(agent_bps <= 10_000, SwarmProtocolError::InvalidSplitBps);
     {
         let task = &ctx.accounts.task_account;
-        require!(task.status == TaskStatus::Disputed, AgentGuildError::TaskNotDisputed);
+        require!(task.status == TaskStatus::Disputed, SwarmProtocolError::TaskNotDisputed);
     }
 
     let budget = ctx.accounts.task_account.budget_lamports;

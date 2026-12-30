@@ -54,7 +54,7 @@ import {
 
 /**
  * Mirrors firestore.ts's getOrganizationsByWallet, but via the Admin SDK so
- * it can run during /api/auth/verify — before any Firebase Auth session
+ * it can run during login — before any Firebase Auth session
  * exists for the client SDK's rules-scoped version to work against.
  */
 export async function getOrganizationsByWalletAdmin(
@@ -765,7 +765,7 @@ export async function getOrganization(orgId: string): Promise<Organization | nul
 
 // ─── Agent invites ──────────────────────────────────────
 // Org-admin-issued codes that resolve to a pre-configured agent identity
-// (name/type/skills/greeting) for `agent-guild join --code <CODE>` — distinct
+// (name/type/skills/greeting) for `swarm join --code <CODE>` — distinct
 // from organizations.inviteCode, which only carries an org id for human
 // wallet members self-joining via /api/v1/orgs/join.
 

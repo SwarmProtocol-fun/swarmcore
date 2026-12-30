@@ -49,7 +49,7 @@ describe("agent tokens", () => {
   it("can't be forged from a session JWT signed with SESSION_SECRET itself", async () => {
     const sessionLike = await new SignJWT({ org: "org1", scp: ["bindings:execute"] })
       .setProtectedHeader({ alg: "HS256", typ: "agent+jwt" })
-      .setIssuer("agent-guild").setAudience("agent-guild:agent").setSubject("agentA")
+      .setIssuer("swarm").setAudience("swarm:agent").setSubject("agentA")
       .setIssuedAt().setExpirationTime("10m")
       .sign(new TextEncoder().encode(process.env.SESSION_SECRET!));
     expect(await decodeAgentToken(`${TOKEN_PREFIX}${sessionLike}`)).toBeNull();

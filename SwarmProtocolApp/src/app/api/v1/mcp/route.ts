@@ -3,7 +3,7 @@
  *
  *   Authorization: Bearer agt_…   (scope mcp:read, or mcp:write for the write tools)
  *
- * Claude Code:  claude mcp add --transport http agent-guild https://swarmprotocol.fun/api/v1/mcp \
+ * Claude Code:  claude mcp add --transport http swarm https://swarmprotocol.fun/api/v1/mcp \
  *                 --header "Authorization: Bearer $AG_TOKEN"
  *
  * GET (a server-to-client SSE stream) isn't offered: every tool answers in
@@ -43,12 +43,12 @@ export async function POST(req: NextRequest) {
   const claims = token ? await verifyAgentToken(token) : null;
   if (!claims) {
     return json(rpcError(null, RPC.INVALID_REQUEST, "Send a Swarm Protocol token (agt_…) with the mcp:read or mcp:write scope as a Bearer token"), 401, {
-      "www-authenticate": 'Bearer realm="agent-guild", error="invalid_token"',
+      "www-authenticate": 'Bearer realm="swarm", error="invalid_token"',
     });
   }
   if (!claims.scopes.includes("mcp:read") && !claims.scopes.includes("mcp:write")) {
     return json(rpcError(null, RPC.INVALID_REQUEST, "This token lacks the mcp:read / mcp:write scope"), 403, {
-      "www-authenticate": 'Bearer realm="agent-guild", error="insufficient_scope", scope="mcp:read"',
+      "www-authenticate": 'Bearer realm="swarm", error="insufficient_scope", scope="mcp:read"',
     });
   }
 
@@ -76,8 +76,8 @@ export async function POST(req: NextRequest) {
           {
             "mcp.method.name": m.method,
             ...(tool ? { "gen_ai.tool.name": tool } : {}),
-            "agent_guild.org_id": claims.orgId,
-            "agent_guild.agent_id": claims.agentId,
+            "swarm.org_id": claims.orgId,
+            "swarm.agent_id": claims.agentId,
           },
           () => handleRpc(m, claims),
         );

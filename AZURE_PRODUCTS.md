@@ -425,17 +425,17 @@ provider "azurerm" {
   features {}
 }
 
-resource "azurerm_resource_group" "agent-guild" {
+resource "azurerm_resource_group" "swarm" {
   name     = "agent-guild-compute"
   location = "eastus"
 }
 
 # Pre-create VNet for VMs (optional)
-resource "azurerm_virtual_network" "agent-guild" {
+resource "azurerm_virtual_network" "swarm" {
   name                = "agent-guild-vnet"
   address_space       = ["10.0.0.0/16"]
-  location            = azurerm_resource_group.agent-guild.location
-  resource_group_name = azurerm_resource_group.agent-guild.name
+  location            = azurerm_resource_group.swarm.location
+  resource_group_name = azurerm_resource_group.swarm.name
 }
 ```
 
@@ -515,7 +515,7 @@ az monitor metrics list \
 az consumption usage list \
   --start-date 2025-01-01 \
   --end-date 2025-01-31 \
-  --query "[?contains(tags.'agent-guild:product', 'aci')]"
+  --query "[?contains(tags.'swarm:product', 'aci')]"
 ```
 
 ### Alerts
@@ -567,7 +567,7 @@ Set up alerts for:
 
 ### Getting Help
 - Azure Support: portal.azure.com
-- Swarm Protocol Discord: discord.gg/agent-guild
+- Swarm Protocol Discord: discord.gg/swarm
 - Documentation: docs.swarmprotocol.fun
 
 ---

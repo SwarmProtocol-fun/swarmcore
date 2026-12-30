@@ -41,6 +41,18 @@ describe("AgentCreditPanel", () => {
   });
 });
 
+describe("/lending", () => {
+  it.each([[false, "Credit"], [null, null], [true, "Credit & Lending"]])("with crypto %s is titled %s", async (on, title) => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+    const { CryptoContext } = await import("@/lib/crypto-enabled");
+    const { default: Page } = await import("@/app/(dashboard)/lending/page");
+    render(<CryptoContext.Provider value={on}><Page /></CryptoContext.Provider>);
+    if (title) expect(await screen.findByRole("heading", { level: 1, name: title })).toBeTruthy();
+    else expect(screen.getByRole("status")).toBeTruthy();
+    expect(!!screen.queryByText("Borrow")).toBe(on === true);
+  });
+});
+
 describe("/analytics/credit", () => {
   it("redirects to the Credit tab of /lending", async () => {
     const { default: Page } = await import("@/app/(dashboard)/analytics/credit/page");

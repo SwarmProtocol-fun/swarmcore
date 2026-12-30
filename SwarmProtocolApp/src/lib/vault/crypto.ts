@@ -75,7 +75,7 @@ const localProvider: KeyProvider = {
 
 async function gcpAccessToken(): Promise<string> {
   adminDb(); // ensures the Admin app (and its service-account credential) is initialized
-  const app = getApps().find((a) => a.name === "agent-guild-admin");
+  const app = getApps().find((a) => a.name === "swarm-admin");
   const credential = app?.options.credential;
   if (!credential) throw new Error("Cloud KMS needs the Firebase Admin service account");
   const { access_token } = await credential.getAccessToken();

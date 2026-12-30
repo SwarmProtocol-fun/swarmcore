@@ -37,7 +37,7 @@ export interface PlatformConnection {
 export interface BridgedChannel {
   id: string;
   orgId: string;
-  agentGuildChannelId: string;
+  swarmChannelId: string;
   platformType: PlatformType;
   platformChannelId: string;
   platformMetadata?: {
@@ -51,7 +51,7 @@ export interface BridgedChannel {
 
 export interface BridgedMessage {
   id: string;
-  agentGuildMessageId?: string;
+  swarmMessageId?: string;
   platformMessageId: string;
   channelId: string;
   platform: PlatformType;
@@ -204,14 +204,14 @@ export async function deactivatePlatformConnection(connectionId: string): Promis
 
 export async function bridgeChannel(
   orgId: string,
-  agentGuildChannelId: string,
+  swarmChannelId: string,
   platformType: PlatformType,
   platformChannelId: string,
   platformMetadata?: Record<string, unknown>
 ): Promise<string> {
   const ref = await adminDb().collection("bridgedChannels").add({
     orgId,
-    agentGuildChannelId,
+    swarmChannelId,
     platformType,
     platformChannelId,
     platformMetadata: platformMetadata || {},
@@ -219,7 +219,7 @@ export async function bridgeChannel(
   });
 
   // Update Swarm Protocol channel to indicate it's bridged
-  await adminDb().collection("channels").doc(agentGuildChannelId).set(
+  await adminDb().collection("channels").doc(swarmChannelId).set(
     {
       platformType,
       platformChannelId,
@@ -232,17 +232,17 @@ export async function bridgeChannel(
 }
 
 export async function getBridgedChannel(
-  agentGuildChannelId: string
+  swarmChannelId: string
 ): Promise<BridgedChannel | null> {
   let snap = await adminDb()
     .collection("bridgedChannels")
-    .where("agentGuildChannelId", "==", agentGuildChannelId)
+    .where("swarmChannelId", "==", swarmChannelId)
     .get();
   if (snap.empty) {
-    // Legacy field name from before the Swarm Protocol -> Agent Guild rename
+    // Field name used while the product was called Agent Guild
     snap = await adminDb()
       .collection("bridgedChannels")
-      .where("swarmChannelId", "==", agentGuildChannelId)
+      .where("agentGuildChannelId", "==", swarmChannelId)
       .get();
   }
   if (snap.empty) return null;
@@ -252,7 +252,7 @@ export async function getBridgedChannel(
   return {
     id: d.id,
     orgId: data.orgId,
-    agentGuildChannelId: data.agentGuildChannelId ?? data.swarmChannelId,
+    swarmChannelId: data.swarmChannelId ?? data.agentGuildChannelId,
     platformType: data.platformType,
     platformChannelId: data.platformChannelId,
     platformMetadata: data.platformMetadata,
@@ -276,7 +276,7 @@ export async function getBridgedChannelByPlatform(
   return {
     id: d.id,
     orgId: data.orgId,
-    agentGuildChannelId: data.agentGuildChannelId ?? data.swarmChannelId,
+    swarmChannelId: data.swarmChannelId ?? data.agentGuildChannelId,
     platformType: data.platformType,
     platformChannelId: data.platformChannelId,
     platformMetadata: data.platformMetadata,
@@ -294,9 +294,9 @@ export async function unbridgeChannel(bridgeId: string): Promise<void> {
   await bridgeRef.set({ active: false }, { merge: true });
 
   // Clear platform fields from the Swarm Protocol channel
-  const agentGuildChannelId = bridgeData?.agentGuildChannelId ?? bridgeData?.swarmChannelId;
-  if (agentGuildChannelId) {
-    await adminDb().collection("channels").doc(agentGuildChannelId).update({
+  const swarmChannelId = bridgeData?.swarmChannelId ?? bridgeData?.agentGuildChannelId;
+  if (swarmChannelId) {
+    await adminDb().collection("channels").doc(swarmChannelId).update({
       platformType: FieldValue.delete(),
       platformChannelId: FieldValue.delete(),
       platformMetadata: FieldValue.delete(),
@@ -316,11 +316,11 @@ export async function logBridgedMessage(
   senderName: string,
   content: string,
   direction: "inbound" | "outbound",
-  agentGuildMessageId?: string,
+  swarmMessageId?: string,
   attachments?: Array<{ url: string; type: string; name: string }>
 ): Promise<string> {
   const ref = await adminDb().collection("bridgedMessages").add({
-    agentGuildMessageId: agentGuildMessageId || null,
+    swarmMessageId: swarmMessageId || null,
     platformMessageId,
     channelId,
     platform,

@@ -53,11 +53,11 @@ networkProfile: {
 5. **VM Tags**
    ```typescript
    tags: {
-     "agent-guild:managed": "true",
-     "agent-guild:size": config.sizeKey,
-     "agent-guild:nic": nicName,       // For cleanup
-     "agent-guild:nsg": nsgName,       // For cleanup
-     "agent-guild:ip": publicIpName,   // For cleanup
+     "swarm:managed": "true",
+     "swarm:size": config.sizeKey,
+     "swarm:nic": nicName,       // For cleanup
+     "swarm:nsg": nsgName,       // For cleanup
+     "swarm:ip": publicIpName,   // For cleanup
    }
    ```
 
@@ -100,11 +100,11 @@ Source VM → Snapshot → Managed Disk → New VM
 **Tags on cloned VM:**
 ```typescript
 tags: {
-  "agent-guild:managed": "true",
-  "agent-guild:cloned-from": providerInstanceId, // Tracks origin
-  "agent-guild:nic": nicName,
-  "agent-guild:nsg": nsgName,
-  "agent-guild:ip": publicIpName,
+  "swarm:managed": "true",
+  "swarm:cloned-from": providerInstanceId, // Tracks origin
+  "swarm:nic": nicName,
+  "swarm:nsg": nsgName,
+  "swarm:ip": publicIpName,
 }
 ```
 
@@ -147,7 +147,7 @@ await networkClient.networkInterfaces.beginDeleteAndWait(...);
 await networkClient.networkSecurityGroups.beginDeleteAndWait(...);
 
 // Delete Public IP (only if dynamic or tagged for deletion)
-if (ip.publicIPAllocationMethod === "Dynamic" || ip.tags?.["agent-guild:delete-with-vm"] === "true") {
+if (ip.publicIPAllocationMethod === "Dynamic" || ip.tags?.["swarm:delete-with-vm"] === "true") {
   await networkClient.publicIPAddresses.beginDeleteAndWait(...);
 }
 ```
@@ -261,11 +261,11 @@ describe("Azure Provider - Networking", () => {
   it("should clone VM with new networking", async () => {
     const newVmId = await provider.cloneInstance("source-vm", "clone-vm");
     expect(newVmId).not.toBe("source-vm");
-    expect(newVmId).toMatch(/^agent-guild-clone-vm-\d+$/);
+    expect(newVmId).toMatch(/^swarm-clone-vm-\d+$/);
 
     // Verify new VM has its own NIC/NSG/IP
     const vm = await computeClient.virtualMachines.get(resourceGroup, newVmId);
-    expect(vm.tags?.["agent-guild:cloned-from"]).toBe("source-vm");
+    expect(vm.tags?.["swarm:cloned-from"]).toBe("source-vm");
   });
 
   it("should clean up all resources on delete", async () => {
@@ -290,8 +290,8 @@ describe("Azure Provider - Networking", () => {
 
 **Cleanup script:**
 ```bash
-# List all agent-guild-managed VMs
-az vm list --resource-group agent-guild-compute --query "[?tags.\"agent-guild:managed\"=='true'].name" -o tsv
+# List all swarm-managed VMs
+az vm list --resource-group agent-guild-compute --query "[?tags.\"swarm:managed\"=='true'].name" -o tsv
 
 # For each VM that doesn't exist in Firestore:
 az vm delete --name <vm-name> --yes
@@ -307,7 +307,7 @@ const azureVms = await computeClient.virtualMachines.list(resourceGroup);
 const firestoreVms = await db.collection("computers").where("provider", "==", "azure").get();
 
 for (const azureVm of azureVms) {
-  if (!azureVm.tags?.["agent-guild:managed"]) continue; // Skip non-Swarm Protocol VMs
+  if (!azureVm.tags?.["swarm:managed"]) continue; // Skip non-Swarm Protocol VMs
 
   const exists = firestoreVms.docs.some(doc => doc.data().providerInstanceId === azureVm.name);
   if (!exists) {

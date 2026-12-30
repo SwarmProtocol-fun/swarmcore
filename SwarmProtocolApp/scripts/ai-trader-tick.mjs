@@ -16,7 +16,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const jiti = createJiti(import.meta.url, {
   alias: {
     "@": path.join(root, "src"),
-    "@agent-guild/sdk": path.join(root, "src/lib/mods/sdk.ts"),
+    "@swarm/sdk": path.join(root, "src/lib/mods/sdk.ts"),
   },
 });
 

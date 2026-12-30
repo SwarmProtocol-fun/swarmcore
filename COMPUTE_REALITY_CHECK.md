@@ -164,7 +164,7 @@ if (key === "azure" && !process.env.AZURE_SUBSCRIPTION_ID) {
 4. [ ] Cleanup orphaned resources
    ```typescript
    // Daily job:
-   - Query provider for all VMs with tag "agent-guild:managed"
+   - Query provider for all VMs with tag "swarm:managed"
    - Compare to Firestore computers collection
    - If VM exists but no Firestore record → delete (orphaned)
    - If Firestore record but no VM → mark "error" (desync)

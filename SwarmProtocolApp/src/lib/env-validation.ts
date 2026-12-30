@@ -33,18 +33,19 @@ const ENV_REQUIREMENTS: EnvRequirement[] = [
     example: "openssl rand -hex 32",
   },
 
-  // Critical - Magic (login)
+  // Login codes for new accounts and forgotten passwords
   {
-    key: "NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY",
-    required: true,
-    validate: (val) => val.startsWith("pk_"),
-    description: "Magic publishable key, from dashboard.magic.link",
+    key: "SMTP_URL",
+    required: process.env.NODE_ENV === "production",
+    validate: (val) => /^smtps?:\/\//.test(val),
+    description: "Mail server that sends login codes",
+    example: "smtps://user:password@smtp.example.com:465",
   },
   {
-    key: "MAGIC_SECRET_KEY",
-    required: true,
-    validate: (val) => val.startsWith("sk_"),
-    description: "Magic secret key (server only), from the same Magic app",
+    key: "MAIL_FROM",
+    required: false,
+    description: "Sender of login emails",
+    example: "Swarm Protocol <no-reply@swarmprotocol.fun>",
   },
 
   // Critical - Firebase Admin SDK (server-side signed writes/reads — register,
@@ -151,14 +152,14 @@ const ENV_REQUIREMENTS: EnvRequirement[] = [
   {
     key: "PLATFORM_ADMIN_WALLETS",
     required: false,
-    // Account ids: a wallet address (EVM or Solana) on older accounts, a
-    // Firebase uid on accounts created by email or phone.
+    // Account ids: a wallet address (EVM or Solana) on older accounts, 28
+    // letters and digits on accounts created by email.
     validate: (val) => {
       const wallets = val.split(",").map((w) => w.trim());
       const EVM = /^0x[a-fA-F0-9]{40}$/;
       const SOLANA = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-      const FIREBASE_UID = /^[A-Za-z0-9]{28}$/;
-      return wallets.every((w) => EVM.test(w) || SOLANA.test(w) || FIREBASE_UID.test(w));
+      const ACCOUNT_ID = /^[A-Za-z0-9]{28}$/;
+      return wallets.every((w) => EVM.test(w) || SOLANA.test(w) || ACCOUNT_ID.test(w));
     },
     description: "Comma-separated admin account ids (shown on /profile; a wallet address on older accounts)",
     example: "0x1234...abcd,Pip4XQcGH5j5j5RA3BJHftBJ8xy5SsWjKXLDnQg4ENV",

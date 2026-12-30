@@ -1,7 +1,7 @@
 /**
  * GET /api/auth/session
  * Returns the current session state from the httpOnly cookie.
- * Returns: { authenticated: true, address, role } or { authenticated: false }
+ * Returns: { authenticated: true, address, role, sessionId, email } or { authenticated: false }
  * 503 when the session could not be checked — not the same as signed out.
  */
 import { validateSession } from "@/lib/session";
@@ -19,6 +19,7 @@ export async function GET() {
       address: session.sub,
       role: session.role,
       sessionId: session.sid,
+      email: session.email ?? null,
     });
   } catch (err) {
     console.error("[auth/session] Error:", err);

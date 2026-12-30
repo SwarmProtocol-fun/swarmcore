@@ -65,8 +65,8 @@ beforeAll(async () => {
   server = http.createServer(async (req, res) => {
     let body = "";
     for await (const c of req) body += c;
-    const ts = String(req.headers["x-agent-guild-timestamp"]);
-    lastSigOk = req.headers["x-agent-guild-signature"] === signWebhook(signingSecret, ts, body);
+    const ts = String(req.headers["x-swarm-timestamp"]);
+    lastSigOk = req.headers["x-swarm-signature"] === signWebhook(signingSecret, ts, body);
     res.statusCode = reply.status;
     res.end(reply.body);
   });

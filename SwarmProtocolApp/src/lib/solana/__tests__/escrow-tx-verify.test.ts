@@ -3,7 +3,7 @@ import bs58 from "bs58";
 
 vi.mock("@/lib/solana/client", () => ({
   SOLANA_RPC_URL: "http://rpc.test",
-  AGENT_GUILD_PROGRAM_ID: { toBase58: () => "GuildProgram1111" },
+  SWARM_PROGRAM_ID: { toBase58: () => "GuildProgram1111" },
 }));
 let parsedTx: unknown = null;
 vi.mock("@solana/web3.js", () => ({

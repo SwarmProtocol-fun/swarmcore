@@ -446,10 +446,10 @@ Bottleneck: Memory (4GB / 3MB ≈ 1,300 connections)
 **Example Grafana Query**:
 ```promql
 # Connection distribution across instances
-sum(agent_guild_hub_connections_total) by (instance)
+sum(swarm_hub_connections_total) by (instance)
 
 # Rate limit effectiveness
-rate(agent_guild_rate_limit_rejections_total[5m])
+rate(swarm_rate_limit_rejections_total[5m])
 
 # Firestore latency
 histogram_quantile(0.99, rate(firestore_operation_duration_bucket[5m]))
@@ -462,7 +462,7 @@ histogram_quantile(0.99, rate(firestore_operation_duration_bucket[5m]))
 **Firestore Backups**:
 ```bash
 # Daily automated backup
-gcloud firestore export gs://agent-guild-backups/$(date +%Y%m%d) \
+gcloud firestore export gs://swarm-backups/$(date +%Y%m%d) \
   --collection-ids=sessions,organizations,agents,messages
 ```
 

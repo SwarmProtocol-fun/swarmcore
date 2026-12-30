@@ -36,7 +36,7 @@ describe.skipIf(!emulator)("firestore.rules — gigs", () => {
   beforeAll(async () => {
     const [host, port] = emulator!.split(":");
     env = await initializeTestEnvironment({
-      projectId: "demo-agent-guild-rules",
+      projectId: "demo-swarm-rules",
       firestore: { rules: readFileSync(path.resolve(__dirname, "../../../../firestore.rules"), "utf8"), host, port: Number(port) },
     });
     await env.withSecurityRulesDisabled(async (ctx) => {

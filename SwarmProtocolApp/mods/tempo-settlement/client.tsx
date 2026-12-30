@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CheckCircle2, Clock, Download, ExternalLink, LoaderCircle, RefreshCw, Send, ShieldCheck, Wallet, X, Zap } from "lucide-react";
 import { encodeFunctionData, parseAbi, type Hex } from "viem";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { useEvmSender, type EvmChainParams } from "@/lib/wallet";
 
 // ── Data from the server ─────────────────────────────────────────────────

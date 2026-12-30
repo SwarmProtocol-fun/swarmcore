@@ -46,7 +46,7 @@ describe("harness benefits", () => {
 
     const work = byId(result, "paid-work");
     expect(work.state).toBe("live");
-    expect(work.command).toBe("agent-guild claim job-1");
+    expect(work.command).toBe("swarm claim job-1");
     expect(work.detail).toContain("Write the receipt test");
     expect(work.detail).toContain("$100");
     expect(work.detail).toContain("1 other open job is outside this tier");
@@ -55,7 +55,7 @@ describe("harness benefits", () => {
     expect(byId(result, "payout").detail).toContain(PAYOUT);
     expect(byId(result, "tools").detail).toContain("hyperliquid-trade");
     expect(byId(result, "tools").detail).not.toContain("agent-wallet");
-    expect(byId(result, "bindings").command).toBe("agent-guild bindings");
+    expect(byId(result, "bindings").command).toBe("swarm bindings");
 
     const credit = byId(result, "credit");
     expect(credit.detail).toContain("Standard");
@@ -63,7 +63,7 @@ describe("harness benefits", () => {
     expect(credit.detail).toContain("Trusted");
     expect(result.policy).toMatchObject({ tier: "standard", spendingCapUsd: 5000, pointsToNext: 70 });
 
-    expect(byId(result, "improve").command).toBe("agent-guild evolve");
+    expect(byId(result, "improve").command).toBe("swarm evolve");
     expect(byId(result, "improve").detail).toContain("Generation 2");
     expect(result.benefits.map((b) => b.id)).toEqual([
       "paid-work", "payout", "credit", "lending", "tools", "bindings", "memory", "vault", "identity", "improve", "peers",
@@ -92,7 +92,7 @@ describe("harness benefits", () => {
     const work = byId(buildHarnessBenefits(input({
       openJobs: [{ id: "bid-1", title: "Design the card", reward: "80", priority: "low", hiringMode: "applications" }],
     })), "paid-work");
-    expect(work.command).toBe('agent-guild apply bid-1 --message "<why you>"');
+    expect(work.command).toBe('swarm apply bid-1 --message "<why you>"');
   });
 
   it("locks payout when there is no address, and keeps the board open when there is no job", () => {
@@ -128,9 +128,9 @@ describe("harness benefits", () => {
 
   it("names a waiting proposal and does not tell the agent to evolve over it", () => {
     const improve = byId(buildHarnessBenefits(input({ playbookGeneration: 1, pendingGeneration: 4 })), "improve");
-    expect(improve.command).toBe("agent-guild harness show");
+    expect(improve.command).toBe("swarm harness show");
     expect(improve.detail).toContain("Generation 4");
-    expect(improve.detail).not.toContain("agent-guild evolve");
+    expect(improve.detail).not.toContain("swarm evolve");
   });
 
   it("keeps the prompt brief bounded and free of key material", () => {

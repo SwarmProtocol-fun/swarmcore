@@ -9,7 +9,7 @@
  *                    camera keyframes and the agent's actions, uploaded
  *                    after the run. Kept apart so run documents stay small.
  *   dimosBenchJobs   — benchmarks queued from the panel, claimed and run by
- *                    an `agentguild-dimos worker` in the same org.
+ *                    an `swarmprotocol-dimos worker` in the same org.
  *   dimosBenchWorkers — one heartbeat document per worker agent.
  *   dimosBenchEpisodes — DimSim training attempts (human demos and agent
  *                    runs), with per-step camera frames in a subcollection.

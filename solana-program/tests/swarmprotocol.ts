@@ -2,12 +2,12 @@ import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { PublicKey, Keypair, SystemProgram, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { assert } from "chai";
-import { AgentGuild } from "../target/types/agent_guild";
+import { SwarmProtocol } from "../target/types/swarm_protocol";
 
-describe("agent_guild", () => {
+describe("swarm_protocol", () => {
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
-  const program = anchor.workspace.AgentGuild as Program<AgentGuild>;
+  const program = anchor.workspace.SwarmProtocol as Program<SwarmProtocol>;
   const wallet = provider.wallet as anchor.Wallet;
 
   const [configPda] = PublicKey.findProgramAddressSync(

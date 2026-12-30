@@ -2,7 +2,7 @@
  * POST /api/v1/agent-invites
  *
  * Org-admin-only. Creates a single-use agent invite (7-day expiry): an 8-char code
- * that `agent-guild join --code <CODE>` resolves into org id, agent name,
+ * that `swarm join --code <CODE>` resolves into org id, agent name,
  * type, skills, and greeting — collapsing the old "copy this whole runbook
  * and edit --org/--name/--skills yourself" flow into one command.
  *
@@ -87,6 +87,6 @@ export async function POST(req: NextRequest) {
     return Response.json({
         id,
         code,
-        joinCommand: `agent-guild join --code ${code} --hub https://swarmprotocol.fun`,
+        joinCommand: `swarm join --code ${code} --hub https://swarmprotocol.fun`,
     });
 }

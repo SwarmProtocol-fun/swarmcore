@@ -1,32 +1,44 @@
 # Login
 
-People sign in with an email address or a phone number. There are no passwords and no wallets involved.
+People sign in with an email and password. No crypto wallet, phone number or outside login service is involved.
 
-[Magic](https://magic.link) emails or texts a 6-digit code, and typing it signs them in. People can write their phone number the way they normally do. If it has no `+` country code, a country picker appears, set to the browser's region.
+- **New account:** they choose a password, then enter a 6-digit code we email them.
+- **Forgotten password:** the same steps. Every other device is signed out.
 
-The browser then posts Magic's token to `/api/auth/verify`. The server checks it, finds or creates the Firebase user with that email or phone, and sets the session cookie. Firebase no longer sends anything, but its user ids are still the account ids, and Firestore rules depend on them. The code is in `SwarmProtocolApp/src/lib/auth/login.ts` (browser) and `magic-admin.ts` (server).
+Codes work for 10 minutes and allow 5 wrong tries. An address can be sent 10 codes a day.
 
-## Setup
+The code is in `SwarmProtocolApp/src/lib/auth/`. `accounts.ts` keeps accounts in the `logins` collection, with passwords hashed by scrypt. Browsers can't read that collection. Deploy `firestore.rules` before going live.
 
-1. In the [Magic dashboard](https://dashboard.magic.link), copy both keys of one app into `.env.local` and your host's settings:
-   - `NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY` (`pk_live_…`)
-   - `MAGIC_SECRET_KEY` (`sk_live_…`): server only. If Magic answers `LEGACY_SECRET_KEY_RETIRED`, roll the key in the dashboard and use the new one. Never commit it or prefix it with `NEXT_PUBLIC_`.
-2. Under **Settings → Allowed Origins & Redirects**, add your domain.
-3. For phone login, connect a Twilio account under **Settings → Custom Twilio Configuration**. Magic can't send texts without one. Email needs no extra setup.
-4. Under branding, set the app name. It may appear in the messages people get.
-5. In the Firebase console, open **Authentication** and click **Get started** if you haven't. Leave **Email/Password** and **Phone** off there: login doesn't use them, and they would be a second way in.
+## Setup: sending the emails
 
-## Accounts created with a wallet
+Set these on the server:
 
-Older accounts are keyed to a wallet address. To let their owner back in, attach an email or phone:
+```bash
+SMTP_URL=smtps://you%40example.com:password@smtp.example.com:465
+MAIL_FROM="Swarm Protocol <no-reply@swarmprotocol.fun>"
+```
+
+Any mailbox or mail service with SMTP works. Write special characters in the user name and password URL-encoded (`@` is `%40`). `MAIL_FROM` must be an address that mailbox is allowed to send from. In development you can leave `SMTP_URL` out, and codes are printed in the server console.
+
+Until this works in production, nobody can create an account or reset a password.
+
+## Firebase
+
+Firebase no longer handles login, but it is still the database. After login, the server gives the browser a token for reading the database, so Firebase Authentication must stay enabled in the project. No sign-in methods need to be turned on.
+
+## Accounts from before
+
+Accounts that signed in through Firebase with a confirmed email keep their data: "Forgot your password?" gives them a new password here.
+
+Accounts created with a wallet or phone number need an email attached:
 
 ```bash
 cd SwarmProtocolApp
-node --env-file=.env.local scripts/link-login.mjs <wallet address> <email | +phone>          # dry run
-node --env-file=.env.local scripts/link-login.mjs <wallet address> <email | +phone> --apply
+node --env-file=.env.local scripts/link-login.mjs <account id> <email>          # dry run
+node --env-file=.env.local scripts/link-login.mjs <account id> <email> --apply
 ```
 
-They keep their orgs, agents and admin role. Whoever controls that email or phone controls the account, so confirm who is asking first. Link before the person signs in with that email or phone: a first sign-in creates a new, separate account.
+The account id is the wallet address on wallet accounts. They then use "Forgot your password?" to choose a password, and keep their orgs, agents and admin role. Whoever controls that email controls the account, so confirm who is asking first. Link before the person signs up with that email: signing up first creates a new, separate account.
 
 ## Admins
 

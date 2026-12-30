@@ -1,4 +1,4 @@
-import { defineServerMod, type RouteContext } from "@agent-guild/sdk";
+import { defineServerMod, type RouteContext } from "@swarm/sdk";
 import { enqueueTask, getTask, newTaskId, recordCompletedTask } from "@/lib/gateway/store";
 import { settleOnChains, hashJobResult } from "@/lib/settlement/registry";
 import { encryptValue, decryptValue } from "@/lib/secrets";
@@ -1550,7 +1550,7 @@ async function noteMissedRound(strategy: Strategy, record: ReturnType<typeof rec
   if (missed < limit) {
     await touchStrategyRun(strategy.id, { ...params, openRequestId: null, missedRounds: missed });
     await record({
-      error: `The agent didn't answer this round in time (${missed} of ${limit} in a row; at ${limit} the bot closes its positions and pauses). Is it checking \`agent-guild inbox\` or running \`agent-guild daemon\`?`,
+      error: `The agent didn't answer this round in time (${missed} of ${limit} in a row; at ${limit} the bot closes its positions and pauses). Is it checking \`swarm inbox\` or running \`swarm daemon\`?`,
     });
     return "skipped";
   }

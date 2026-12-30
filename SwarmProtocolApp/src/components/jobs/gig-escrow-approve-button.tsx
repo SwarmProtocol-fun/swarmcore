@@ -10,7 +10,7 @@ import { useSolanaProgramWallet } from "@/lib/wallet";
 import { PublicKey } from "@solana/web3.js";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
-import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
+import { useSwarmProtocolWrite } from "@/hooks/useSwarmProtocolWrite";
 import type { GigEscrow } from "@/lib/firestore";
 
 interface GigEscrowApproveButtonProps {
@@ -21,7 +21,7 @@ interface GigEscrowApproveButtonProps {
 
 export function GigEscrowApproveButton({ escrow, onApproved, onError }: GigEscrowApproveButtonProps) {
   const { signer, connect } = useSolanaProgramWallet();
-  const { approveDelivery, state } = useAgentGuildWrite();
+  const { approveDelivery, state } = useSwarmProtocolWrite();
   const [approving, setApproving] = useState(false);
 
   const handleClick = async () => {

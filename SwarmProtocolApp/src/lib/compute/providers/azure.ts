@@ -6,6 +6,7 @@
  * Desktop access is via in-guest VNC + noVNC stack.
  */
 
+import { managedTag } from "@/lib/compute/tags";
 import type { ComputeProvider } from "../provider";
 import type {
   InstanceConfig,
@@ -51,7 +52,7 @@ export class AzureComputeProvider implements ComputeProvider {
 
     const location = config.providerRegion || this.resolveLocation(config.region);
     const vmSize = config.providerInstanceType || this.resolveVmSize(config.sizeKey);
-    const vmName = `agent-guild-${config.name}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64);
+    const vmName = `swarm-${config.name}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64);
 
     // Parse image reference (publisher:offer:sku:version)
     const imageRef = (config.providerImage || PROVIDER_BASE_IMAGES.azure).split(":");
@@ -75,7 +76,7 @@ export class AzureComputeProvider implements ComputeProvider {
           name: subnetName,
           addressPrefix: "10.0.0.0/24",
         }],
-        tags: { "agent-guild:managed": "true" },
+        tags: { "swarm:managed": "true" },
       });
     }
 
@@ -118,7 +119,7 @@ export class AzureComputeProvider implements ComputeProvider {
           direction: "Inbound",
         },
       ],
-      tags: { "agent-guild:managed": "true", "agent-guild:vm": vmName },
+      tags: { "swarm:managed": "true", "swarm:vm": vmName },
     });
 
     // 3. Create Public IP
@@ -130,7 +131,7 @@ export class AzureComputeProvider implements ComputeProvider {
         location,
         publicIPAllocationMethod: "Dynamic", // Static IPs require reserved IP addresses
         sku: { name: "Standard" },
-        tags: { "agent-guild:managed": "true", "agent-guild:vm": vmName },
+        tags: { "swarm:managed": "true", "swarm:vm": vmName },
       }
     );
 
@@ -153,7 +154,7 @@ export class AzureComputeProvider implements ComputeProvider {
         networkSecurityGroup: {
           id: `/subscriptions/${this.subscriptionId}/resourceGroups/${this.resourceGroup}/providers/Microsoft.Network/networkSecurityGroups/${nsgName}`,
         },
-        tags: { "agent-guild:managed": "true", "agent-guild:vm": vmName },
+        tags: { "swarm:managed": "true", "swarm:vm": vmName },
       }
     );
 
@@ -164,7 +165,7 @@ export class AzureComputeProvider implements ComputeProvider {
       hardwareProfile: { vmSize },
       osProfile: {
         computerName: vmName.slice(0, 15),
-        adminUsername: "agent-guild",
+        adminUsername: "swarm",
         adminPassword: generateAdminPassword(), // Auto-generated, access via Run Command
         customData: Buffer.from(this.buildCloudInit(config)).toString("base64"),
         linuxConfiguration: {
@@ -195,11 +196,11 @@ export class AzureComputeProvider implements ComputeProvider {
         bootDiagnostics: { enabled: true },
       },
       tags: {
-        "agent-guild:managed": "true",
-        "agent-guild:size": config.sizeKey,
-        "agent-guild:nic": nicName,
-        "agent-guild:nsg": nsgName,
-        "agent-guild:ip": publicIpName,
+        "swarm:managed": "true",
+        "swarm:size": config.sizeKey,
+        "swarm:nic": nicName,
+        "swarm:nsg": nsgName,
+        "swarm:ip": publicIpName,
       },
     });
 
@@ -252,9 +253,9 @@ export class AzureComputeProvider implements ComputeProvider {
 
     try {
       const vm = await computeClient.virtualMachines.get(this.resourceGroup, providerInstanceId);
-      nicName = vm.tags?.["agent-guild:nic"];
-      nsgName = vm.tags?.["agent-guild:nsg"];
-      publicIpName = vm.tags?.["agent-guild:ip"];
+      nicName = managedTag(vm.tags, "nic");
+      nsgName = managedTag(vm.tags, "nsg");
+      publicIpName = managedTag(vm.tags, "ip");
     } catch {
       // VM might already be deleted, continue with cleanup based on naming convention
       nicName = `${providerInstanceId}-nic`;
@@ -296,7 +297,7 @@ export class AzureComputeProvider implements ComputeProvider {
       try {
         const ip = await networkClient.publicIPAddresses.get(this.resourceGroup, publicIpName);
         // Only delete dynamic IPs or if explicitly tagged for deletion
-        if (ip.publicIPAllocationMethod === "Dynamic" || ip.tags?.["agent-guild:delete-with-vm"] === "true") {
+        if (ip.publicIPAllocationMethod === "Dynamic" || managedTag(ip.tags, "delete-with-vm") === "true") {
           await networkClient.publicIPAddresses.beginDeleteAndWait(this.resourceGroup, publicIpName);
         } else {
           console.log(`[azure] Preserving static IP ${publicIpName}`);
@@ -386,14 +387,14 @@ export class AzureComputeProvider implements ComputeProvider {
     const osDiskId = vm.storageProfile?.osDisk?.managedDisk?.id;
     if (!osDiskId) throw new Error("No OS disk found on VM");
 
-    const snapshotName = `agent-guild-${label}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 80);
+    const snapshotName = `swarm-${label}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 80);
     await client.snapshots.beginCreateOrUpdateAndWait(this.resourceGroup, snapshotName, {
       location: vm.location || "eastus",
       creationData: {
         createOption: "Copy",
         sourceResourceId: osDiskId,
       },
-      tags: { "agent-guild:managed": "true" },
+      tags: { "swarm:managed": "true" },
     });
 
     return snapshotName;
@@ -412,7 +413,7 @@ export class AzureComputeProvider implements ComputeProvider {
     const vmSize = sourceVm.hardwareProfile?.vmSize || "Standard_B2s";
 
     // Generate new VM name
-    const newVmName = `agent-guild-${newName}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64);
+    const newVmName = `swarm-${newName}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64);
 
     // Step 1: Create snapshot of source VM's OS disk
     console.log(`[azure] Creating snapshot for clone`);
@@ -464,7 +465,7 @@ export class AzureComputeProvider implements ComputeProvider {
           direction: "Inbound",
         },
       ],
-      tags: { "agent-guild:managed": "true", "agent-guild:vm": newVmName },
+      tags: { "swarm:managed": "true", "swarm:vm": newVmName },
     });
 
     // Create Public IP
@@ -476,7 +477,7 @@ export class AzureComputeProvider implements ComputeProvider {
         location,
         publicIPAllocationMethod: "Dynamic",
         sku: { name: "Standard" },
-        tags: { "agent-guild:managed": "true", "agent-guild:vm": newVmName },
+        tags: { "swarm:managed": "true", "swarm:vm": newVmName },
       }
     );
 
@@ -499,7 +500,7 @@ export class AzureComputeProvider implements ComputeProvider {
         networkSecurityGroup: {
           id: `/subscriptions/${this.subscriptionId}/resourceGroups/${this.resourceGroup}/providers/Microsoft.Network/networkSecurityGroups/${nsgName}`,
         },
-        tags: { "agent-guild:managed": "true", "agent-guild:vm": newVmName },
+        tags: { "swarm:managed": "true", "swarm:vm": newVmName },
       }
     );
 
@@ -515,7 +516,7 @@ export class AzureComputeProvider implements ComputeProvider {
         sourceResourceId: snapshot.id,
       },
       sku: { name: "Premium_LRS" },
-      tags: { "agent-guild:managed": "true", "agent-guild:vm": newVmName },
+      tags: { "swarm:managed": "true", "swarm:vm": newVmName },
     });
 
     // Step 4: Create new VM from the disk
@@ -525,7 +526,7 @@ export class AzureComputeProvider implements ComputeProvider {
       hardwareProfile: { vmSize },
       osProfile: {
         computerName: newVmName.slice(0, 15),
-        adminUsername: "agent-guild",
+        adminUsername: "swarm",
         adminPassword: generateAdminPassword(),
         linuxConfiguration: {
           disablePasswordAuthentication: false,
@@ -551,11 +552,11 @@ export class AzureComputeProvider implements ComputeProvider {
         bootDiagnostics: { enabled: true },
       },
       tags: {
-        "agent-guild:managed": "true",
-        "agent-guild:cloned-from": providerInstanceId,
-        "agent-guild:nic": nicName,
-        "agent-guild:nsg": nsgName,
-        "agent-guild:ip": publicIpName,
+        "swarm:managed": "true",
+        "swarm:cloned-from": providerInstanceId,
+        "swarm:nic": nicName,
+        "swarm:nsg": nsgName,
+        "swarm:ip": publicIpName,
       },
     });
 
@@ -629,7 +630,7 @@ set -e
 apt-get update -y
 DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-terminal tigervnc-standalone-server novnc websockify xdotool imagemagick
 mkdir -p /root/.vnc
-echo "agentguildvnc" | vncpasswd -f > /root/.vnc/passwd
+echo "swarmvnc" | vncpasswd -f > /root/.vnc/passwd
 chmod 600 /root/.vnc/passwd
 cat > /root/.vnc/xstartup << 'XSTARTUP'
 #!/bin/bash

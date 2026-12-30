@@ -4,10 +4,10 @@ pragma solidity ^0.8.24;
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
- * @title AgentGuildAgentRegistryLink
+ * @title SwarmProtocolAgentRegistryLink
  * @notice Agent registry on Ethereum Sepolia with ASN identity and credit scoring.
  */
-contract AgentGuildAgentRegistryLink is Ownable {
+contract SwarmProtocolAgentRegistryLink is Ownable {
     struct Agent {
         address agentAddress;
         string name;

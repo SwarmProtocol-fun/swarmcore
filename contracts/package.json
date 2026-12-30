@@ -1,5 +1,5 @@
 {
-  "name": "agent-guild-contracts-link",
+  "name": "swarm-contracts-link",
   "version": "1.0.0",
   "description": "Swarm Protocol smart contracts for Chainlink/LINK on Ethereum Sepolia",
   "scripts": {

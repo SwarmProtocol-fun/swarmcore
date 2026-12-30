@@ -170,7 +170,7 @@ VM: {vmName} (tagged with NIC, NSG, IP names)
 **Cleanup Flow:**
 ```
 DELETE /api/compute/computers/{id}
-  → Read VM tags (agent-guild:nic, agent-guild:nsg, agent-guild:ip)
+  → Read VM tags (swarm:nic, swarm:nsg, swarm:ip)
   → Delete VM
   → Delete NIC
   → Delete NSG

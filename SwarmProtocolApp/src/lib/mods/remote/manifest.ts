@@ -43,7 +43,7 @@ export interface RemoteManifest {
   name: string;
   version: string;
   description: string;
-  agentGuildApi: number;
+  swarmApi: number;
   baseUrl: string;
   permissions: RemotePermission[];
   tools: RemoteTool[];
@@ -109,7 +109,7 @@ export function parseRemoteManifest(input: unknown, opts: { allowInsecure?: bool
   const description = checkText(input.description, "description", 2000, errors);
   const version = typeof input.version === "string" ? input.version : "";
   if (!SEMVER_RE.test(version)) errors.push("version must look like 1.0.0");
-  if (input.agentGuildApi !== REMOTE_API_VERSION) errors.push(`agentGuildApi must be ${REMOTE_API_VERSION}`);
+  if (input.swarmApi !== REMOTE_API_VERSION) errors.push(`swarmApi must be ${REMOTE_API_VERSION}`);
 
   const urlError = baseUrlProblem(input.baseUrl, !!opts.allowInsecure);
   if (urlError) errors.push(urlError);
@@ -172,7 +172,7 @@ export function parseRemoteManifest(input: unknown, opts: { allowInsecure?: bool
   }
   if (!errors.length && !tools.length && !panels.length) errors.push("declare at least one tool or panel");
 
-  const manifest: RemoteManifest = { id, name, version, description, agentGuildApi: REMOTE_API_VERSION, baseUrl, permissions, tools, panels };
+  const manifest: RemoteManifest = { id, name, version, description, swarmApi: REMOTE_API_VERSION, baseUrl, permissions, tools, panels };
   if (!errors.length && canonicalJson(manifest).length > MAX_MANIFEST_BYTES) errors.push(`manifest is larger than ${MAX_MANIFEST_BYTES / 1000} KB`);
   return errors.length ? { ok: false, errors } : { ok: true, manifest };
 }

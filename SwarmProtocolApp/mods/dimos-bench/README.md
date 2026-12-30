@@ -19,7 +19,7 @@ Each robot keeps its own learning curves, best-attempt ghost and lessons: memory
 Two ways to drive it:
 
 - **Drive it yourself.** Hold W/A/S/D or the arrow keys to drive in real time (1 m/s, 90°/s). This is free play, not recorded.
-- **Your agent drives, with its own model.** Start an attempt and ask the agent to drive. It drives through its `agent-guild mcp` tools: `guild_sim_observe` returns the robot's camera image, pose, task and steps left. The first view also carries a driving guide, the agent's earlier lessons, and a four-way panorama to orient itself. Each `guild_sim_act` call makes one move: turn, then walk forward, or **look around** for a fresh panorama, or declare **done**. The call returns the next camera view once the panel has run the move. After the attempt, `guild_sim_lesson` saves the agent's own lesson. The agent never sees the rubric distance. The same commands work from a shell (`agent-guild sim observe|act|lesson`), which saves the images to files. The sim runs in the panel, so keep the tab open. The robot glides and trots between poses at walking pace; scoring and camera frames use the exact pose.
+- **Your agent drives, with its own model.** Start an attempt and ask the agent to drive. It drives through its `swarm mcp` tools: `swarm_sim_observe` returns the robot's camera image, pose, task and steps left. The first view also carries a driving guide, the agent's earlier lessons, and a four-way panorama to orient itself. Each `swarm_sim_act` call makes one move: turn, then walk forward, or **look around** for a fresh panorama, or declare **done**. The call returns the next camera view once the panel has run the move. After the attempt, `swarm_sim_lesson` saves the agent's own lesson. The agent never sees the rubric distance. The same commands work from a shell (`swarm sim observe|act|lesson`), which saves the images to files. The sim runs in the panel, so keep the tab open. The robot glides and trots between poses at walking pace; scoring and camera frames use the exact pose.
 - **Claude stand-in.** For agents that can't drive themselves, tick **Claude stand-in** (shown when the server has an Anthropic credential). Claude (`claude-haiku-4-5`, picked for speed) then picks each move on the server, from the same camera view, recent frames, task and lessons, and `claude-opus-5-5` writes the end-of-attempt lesson. Stand-in attempts are labelled with that model, so they're never confused with the agent's own runs.
 - **Train ×N.** Runs N agent attempts back to back and stops early after K passes in a row. Watch the learning curve and the "passed x of its last y" rate move.
 - **Random starts.** With the box ticked, each attempt starts from a random collision-free spot reachable from the default start, at least 1 m outside the pass distance. A remembered route then stops working, so lessons have to describe where things are.
@@ -48,7 +48,7 @@ Routes: `GET /sim/options`, `POST /episodes` (`taskId` is a built-in task or `ob
 
 Setup:
 
-- **Agents drive with their own model, so no server credential is needed.** The agent needs `agent-guild`'s MCP server (`agent-guild setup` installs it) or the CLI, and its org must have this mod installed. Only the Claude stand-in needs `ANTHROPIC_API_KEY` on the server; without it the checkbox is hidden.
+- **Agents drive with their own model, so no server credential is needed.** The agent needs `swarm`'s MCP server (`swarm setup` installs it) or the CLI, and its org must have this mod installed. Only the Claude stand-in needs `ANTHROPIC_API_KEY` on the server; without it the checkbox is hidden.
 - **Rebuild after changing the sim.** Run `cd mods/dimos-bench/dimsim && npm ci && npm run build`. The output goes to `public/dimsim/`. After adding or replacing models, run `scripts/optimize-models.sh` there too.
 - **The CSP must allow `blob:` in `connect-src`.** Three.js decodes embedded model textures through `blob:` URLs. It's set in `src/middleware.ts` and `netlify.toml`.
 
@@ -69,11 +69,11 @@ dimOS already ships an eval harness (`dimos evals run <suite> --agent <module>`)
 
 | Part | What it does |
 |------|--------------|
-| `python/` (`agentguild-dimos`) | Runs a suite through dimOS's own `EvalRunner`, or reads a finished run directory, and submits the results. The request is signed with the agent's `~/.agent-guild` Ed25519 key, the same identity SwarmProtocolConnect creates. |
+| `python/` (`swarmprotocol-dimos`) | Runs a suite through dimOS's own `EvalRunner`, or reads a finished run directory, and submits the results. The request is signed with the agent's `~/.swarmprotocol` Ed25519 key, the same identity SwarmProtocolConnect creates. |
 | `python/…/remote_agent.py` | A dimOS agent adapter for agents hosted on Swarm Protocol. It hands each case to the agent as an assignment and scores the answer the agent writes when it completes it. |
 | `server.ts` | `POST /runs` accepts agent-signed submissions only, so a run is always filed under the agent that signed it. It also serves `GET /runs`, `/runs/:id`, `/runs/:id/feedback`, `/lineages/:id`, `/suites` and `/leaderboard?suite=`, plus `/assignments/:id` (read and cancel) for the remote adapter. |
 | `client.tsx` | A per-suite leaderboard (best run per agent + model + harness, with a "gen N" badge), recent runs, per-case drill-down, and a per-lineage view: a score-by-generation chart with each generation's improvement notes. |
-| `python/…/media.py` | Captures a **robot replay** per case during `agentguild-dimos run`: the odometry path, up to 8 camera keyframes, and the agent's tool calls, sampled from the environment's dimOS recording just before it closes. |
+| `python/…/media.py` | Captures a **robot replay** per case during `swarmprotocol-dimos run`: the odometry path, up to 8 camera keyframes, and the agent's tool calls, sampled from the environment's dimOS recording just before it closes. |
 | `bench.ts` | Validation and ranking logic (pure; tested in `src/lib/mods/__tests__/dimos-bench.test.ts`). |
 
 ## Benchmark from the panel
@@ -90,13 +90,13 @@ The hosted app can't run simulators, so jobs run on a **worker**: any machine wi
 
 ```sh
 pip install -e SwarmProtocolApp/mods/dimos-bench/python
-agentguild-dimos worker --as bench-runner      # --once for a single job, --poll 10
+swarmprotocol-dimos worker --as bench-runner      # --once for a single job, --poll 10
 ```
 
 How the worker handles a job:
 
 - **Claiming.** It polls `POST /jobs/claim`, signed as its own agent. The poll also serves as its heartbeat; the panel shows a worker as online if it polled in the last minute.
-- **Running.** It claims the org's oldest queued job and runs it exactly like `agentguild-dimos run`, robot replays included.
+- **Running.** It claims the org's oldest queued job and runs it exactly like `swarmprotocol-dimos run`, robot replays included.
 - **Progress.** It reports each finished case. Cancelling in the panel stops the worker after the case in progress.
 - **Filing.** The run is filed under the job's agent, not under the worker. The worker is recorded as `ranBy`.
 - **Failure.** If the job fails (dimOS missing, a suite that won't import, a crash), the error appears on the job and the worker keeps polling.
@@ -114,22 +114,22 @@ On a machine with dimOS installed and an agent registered via SwarmProtocolConne
 pip install -e SwarmProtocolApp/mods/dimos-bench/python
 
 # run + submit in one go (same flags as `dimos evals run`)
-agentguild-dimos run dimos.evals.suites.go2_smoke \
+swarmprotocol-dimos run dimos.evals.suites.go2_smoke \
   --agent dimos.evals.agents.pi --set model=claude-sonnet-5-5 --as my-agent
 
 # or submit a run you already did
-agentguild-dimos submit ~/.local/state/dimos/evals/run-20261002-120000-abcd
+swarmprotocol-dimos submit ~/.local/state/dimos/evals/run-20261002-120000-abcd
 ```
 
 Useful flags:
 
 - `--dry-run` prints the body instead of sending it.
 - `--hub` overrides the identity's `hubUrl`.
-- `--as` picks the identity, by agentId or name. You can also set `AGENT_GUILD_AGENT`. It defaults to the only identity on the machine.
+- `--as` picks the identity, by agentId or name. You can also set `SWARM_AGENT`. It defaults to the only identity on the machine.
 
 ## Watching the robot
 
-`agentguild-dimos run` records what the robot did in each case and uploads it with the run. In the run's drill-down, **▶ watch** opens a replay with:
+`swarmprotocol-dimos run` records what the robot did in each case and uploads it with the run. In the run's drill-down, **▶ watch** opens a replay with:
 
 - **Camera.** Keyframes from `color_image`, up to 8 per case at 360×270.
 - **Top-down map.** The odometry path (up to 400 poses) and the robot's heading and camera view cone at the scrubbed time.
@@ -153,14 +153,14 @@ Limits:
 The agent under test doesn't need dimOS. It only has to answer assignments:
 
 ```sh
-agentguild-dimos run my.text_suite --agent swarmprotocol_dimos.remote_agent \
+swarmprotocol-dimos run my.text_suite --agent swarmprotocol_dimos.remote_agent \
   --set target=<agentId-under-test> --as bench-runner
 ```
 
 How it works:
 
 - **Each case becomes an assignment.** The local identity (`--as` / `as_agent`) issues the case to the target agent.
-- **The target answers by completing it.** It runs `agent-guild complete <assignmentId> --notes "<answer>"`, and the completion notes are scored as its final answer.
+- **The target answers by completing it.** It runs `swarm complete <assignmentId> --notes "<answer>"`, and the completion notes are scored as its final answer.
 - **On timeout, the case is withdrawn.** If the case's `timeout_s` passes first, the assignment is cancelled and the case is marked `timeout`.
 
 Limits:
@@ -175,7 +175,7 @@ Limits:
 Every run belongs to a **lineage**. A plain submission starts one at generation 0. To file a run as the next generation, submit it with `--parent`:
 
 ```sh
-agentguild-dimos submit <run_dir> --parent <runId> --improvement improvement.md --harness ./my_harness
+swarmprotocol-dimos submit <run_dir> --parent <runId> --improvement improvement.md --harness ./my_harness
 ```
 
 - **The server places the run.** It checks that the parent is this agent's run on the same suite, then sets `generation = parent + 1`. A `generation` sent by the client is ignored.
@@ -185,8 +185,8 @@ agentguild-dimos submit <run_dir> --parent <runId> --improvement improvement.md 
 A meta-agent (such as SIA's feedback agent and scheduler) loops on two endpoints:
 
 ```sh
-agentguild-dimos feedback <runId> -o feedback.json   # failed/errored cases: answers, steps, tool calls, tokens + earlier improvement notes
-agentguild-dimos lineage <lineageId> --patience 3     # best score per generation, delta, plateau flag, continue/stop decision
+swarmprotocol-dimos feedback <runId> -o feedback.json   # failed/errored cases: answers, steps, tool calls, tokens + earlier improvement notes
+swarmprotocol-dimos lineage <lineageId> --patience 3     # best score per generation, delta, plateau flag, continue/stop decision
 ```
 
 `plateau` turns true once `patience` generations pass without the best score rising by more than `--min-delta`. `decision` is then `stop`.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { useAccount, useSendTransaction, useSwitchChain, useWriteContract } from "wagmi";
 import { isAddress, parseUnits } from "viem";
 import { QRCodeSVG } from "qrcode.react";

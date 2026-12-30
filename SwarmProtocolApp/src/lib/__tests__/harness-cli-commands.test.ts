@@ -1,5 +1,5 @@
 /**
- * The harness tells agents to run `agent-guild <command>`. Every command it
+ * The harness tells agents to run `swarm <command>`. Every command it
  * names must exist in the CLI — both the Connect source and the copy served
  * at https://swarmprotocol.fun/swarmprotocol.mjs, which is what a fresh agent
  * downloads. Each CLI copy runs from a scratch directory with an empty HOME,
@@ -30,7 +30,7 @@ function advertised(): { file: string; command: string; sub?: string }[] {
   const out: { file: string; command: string; sub?: string }[] = [];
   for (const file of HARNESS_SOURCES) {
     const text = readFileSync(join(APP, file), "utf8");
-    for (const m of text.matchAll(/\bagent-guild ([a-z][a-z0-9-]*)(?: ([a-z][a-z0-9-]*))?/g)) {
+    for (const m of text.matchAll(/\bswarm ([a-z][a-z0-9-]*)(?: ([a-z][a-z0-9-]*))?/g)) {
       out.push({ file, command: m[1], sub: m[2] });
     }
   }
@@ -42,9 +42,9 @@ const COPIES = {
   published: [join(APP, "public"), ["swarmprotocol.mjs"]],
 } as const;
 
-// No AGENT_GUILD_TOKEN/HUB: `call` and `bindings` would otherwise go keyless to a real hub.
+// No SWARM_TOKEN/HUB: `call` and `bindings` would otherwise go keyless to a real hub.
 const cleanEnv = () => ({
-  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("AGENT_GUILD_"))),
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SWARM|AGENT_GUILD)_/.test(k))),
   HOME: join(root, "home"),
 }) as unknown as NodeJS.ProcessEnv;
 

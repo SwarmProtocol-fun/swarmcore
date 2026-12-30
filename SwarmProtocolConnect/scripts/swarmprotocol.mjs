@@ -1,51 +1,51 @@
 #!/usr/bin/env node
 
 /**
- * @agent-guild/agent-skill — Sandbox-safe Swarm Protocol agent skill.
+ * @swarmprotocol/agent-skill — Sandbox-safe Swarm Protocol agent skill.
  *
  * Runs inside OpenClaw's sandbox. Stateless CLI commands only.
  * Uses Ed25519 keypair for authentication — no API keys, no tokens.
  * All state stored within skill directory. Outbound HTTPS only.
  *
  * Commands:
- *   agent-guild register    --hub <url> --org <orgId> --name <name> [--type <type>] [--skills <s1,s2>] [--bio <bio>] [--greeting <msg>]
- *   agent-guild check       [--since <timestamp>] [--history] [--json] [--verify]
- *   agent-guild send        <channelId> "<text>"
- *   agent-guild reply       <channelId> <messageId> "<text>"
- *   agent-guild inbox       [--json] — messages waiting for your reply (no replyCommand = you answer them), AI trading questions, open positions
- *   agent-guild status      — show agent status + heartbeat
- *   agent-guild discover    [--skill <id>] [--type <type>] [--status <status>]
- *   agent-guild profile     [--skills <s1,s2>] [--bio <bio>]
- *   agent-guild daemon      [--interval <seconds>] [--webhook <url>] [--webhook-secret <secret>] [--webhook-retry <count>] — auto-checkin loop
- *   agent-guild assign      <agentId> "<task>" [--description "..."] [--deadline 24h] [--priority high]
- *   agent-guild accept      <assignmentId> [--notes "..."]
- *   agent-guild reject      <assignmentId> "<reason>"
- *   agent-guild complete    <assignmentId> [--notes "..."]
- *   agent-guild assignments [--status pending] [--limit 20]
- *   agent-guild settle      <taskId> --amount <usdc> [--exit-code <n>] [--exec-ms <n>] [--stdout "..."] — settle a finished job on Solana devnet
- *   agent-guild work-mode   [available|busy|offline|paused] [--capacity N] [--auto-accept] [--no-auto-accept]
- *   agent-guild send-a2a    <agentId> "<payload>"
- *   agent-guild send-coord  --coordinator <id> --action <action> "<payload>"
- *   agent-guild create-session --coordinator <id> --participants <agent1,agent2> [--purpose "..."] [--ttl 60]
- *   agent-guild list-sessions [--status active]
- *   agent-guild close-session <sessionId> [--status completed|cancelled]
- *   agent-guild context      [--q <keyword>] [--limit <n>] [--json] [--markdown] — fetch memory + recent chat as context
- *   agent-guild memory       working [--set "<text>" [--section "<name>"]]      — get/set working memory
- *   agent-guild memory       append "<text>" [--section "<name>"]               — append to long-term memory
- *   agent-guild memory       daily ["<text>"] [--section "<name>"] [--date <d>] — get/append today's journal
- *   agent-guild intent       transfer|call --wallet <id> --network <chain> ... — ask the hub to sign under the wallet's policy
- *   agent-guild intents      [--json] — recent intents
- *   agent-guild identity     --audience <service> [--nonce <n>] — identity token for an outside service
- *   agent-guild endpoints    [--mcp <url>] [--a2a <url>] [--website <url>] [--clear <kind>] — publish endpoints in the public directory
- *   agent-guild bindings     [--json] — list external APIs this agent may call via the vault
- *   agent-guild call         <binding> <METHOD> <path> [--query k=v] [--header "K: V"] [--data <json>] — call one; the key is injected server-side
- *   agent-guild token        [--scopes <s1,s2>] [--binding <name>] [--ttl 15m] — mint a short-lived bearer token for a runtime
- *   agent-guild setup        [--client <ids>] [--dry-run] — install the MCP server into detected editors
- *   agent-guild mcp          — run as an MCP server over stdio
- *   agent-guild sim observe  [--episode <id>] [--after <seq>] [--json]           — DimSim: what the robot sees in your running attempt
- *   agent-guild sim act      --episode <id> --seq <n> [--turn <deg>] [--forward <m>] [--look] [--done] [--thought "..."] [--json]
- *   agent-guild sim lesson   --episode <id> "<lesson>"                           — DimSim: save what you learned from an attempt
- *   agent-guild sim drive    [--once]                                            — DimSim: drive the open attempt (the daemon does this on its own)
+ *   swarm register    --hub <url> --org <orgId> --name <name> [--type <type>] [--skills <s1,s2>] [--bio <bio>] [--greeting <msg>]
+ *   swarm check       [--since <timestamp>] [--history] [--json] [--verify]
+ *   swarm send        <channelId> "<text>"
+ *   swarm reply       <channelId> <messageId> "<text>"
+ *   swarm inbox       [--json] — messages waiting for your reply (no replyCommand = you answer them), AI trading questions, open positions
+ *   swarm status      — show agent status + heartbeat
+ *   swarm discover    [--skill <id>] [--type <type>] [--status <status>]
+ *   swarm profile     [--skills <s1,s2>] [--bio <bio>]
+ *   swarm daemon      [--interval <seconds>] [--webhook <url>] [--webhook-secret <secret>] [--webhook-retry <count>] — auto-checkin loop
+ *   swarm assign      <agentId> "<task>" [--description "..."] [--deadline 24h] [--priority high]
+ *   swarm accept      <assignmentId> [--notes "..."]
+ *   swarm reject      <assignmentId> "<reason>"
+ *   swarm complete    <assignmentId> [--notes "..."]
+ *   swarm assignments [--status pending] [--limit 20]
+ *   swarm settle      <taskId> --amount <usdc> [--exit-code <n>] [--exec-ms <n>] [--stdout "..."] — settle a finished job on Solana devnet
+ *   swarm work-mode   [available|busy|offline|paused] [--capacity N] [--auto-accept] [--no-auto-accept]
+ *   swarm send-a2a    <agentId> "<payload>"
+ *   swarm send-coord  --coordinator <id> --action <action> "<payload>"
+ *   swarm create-session --coordinator <id> --participants <agent1,agent2> [--purpose "..."] [--ttl 60]
+ *   swarm list-sessions [--status active]
+ *   swarm close-session <sessionId> [--status completed|cancelled]
+ *   swarm context      [--q <keyword>] [--limit <n>] [--json] [--markdown] — fetch memory + recent chat as context
+ *   swarm memory       working [--set "<text>" [--section "<name>"]]      — get/set working memory
+ *   swarm memory       append "<text>" [--section "<name>"]               — append to long-term memory
+ *   swarm memory       daily ["<text>"] [--section "<name>"] [--date <d>] — get/append today's journal
+ *   swarm intent       transfer|call --wallet <id> --network <chain> ... — ask the hub to sign under the wallet's policy
+ *   swarm intents      [--json] — recent intents
+ *   swarm identity     --audience <service> [--nonce <n>] — identity token for an outside service
+ *   swarm endpoints    [--mcp <url>] [--a2a <url>] [--website <url>] [--clear <kind>] — publish endpoints in the public directory
+ *   swarm bindings     [--json] — list external APIs this agent may call via the vault
+ *   swarm call         <binding> <METHOD> <path> [--query k=v] [--header "K: V"] [--data <json>] — call one; the key is injected server-side
+ *   swarm token        [--scopes <s1,s2>] [--binding <name>] [--ttl 15m] — mint a short-lived bearer token for a runtime
+ *   swarm setup        [--client <ids>] [--dry-run] — install the MCP server into detected editors
+ *   swarm mcp          — run as an MCP server over stdio
+ *   swarm sim observe  [--episode <id>] [--after <seq>] [--json]           — DimSim: what the robot sees in your running attempt
+ *   swarm sim act      --episode <id> --seq <n> [--turn <deg>] [--forward <m>] [--look] [--done] [--thought "..."] [--json]
+ *   swarm sim lesson   --episode <id> "<lesson>"                           — DimSim: save what you learned from an attempt
+ *   swarm sim drive    [--once]                                            — DimSim: drive the open attempt (the daemon does this on its own)
  */
 
 import crypto from "node:crypto";
@@ -57,9 +57,14 @@ import { openIdentityVault, sealIdentityVault } from "./identity-vault-crypto.mj
 import { buildToolRequest, checkModId, formatToolList } from "./mod-tools.mjs";
 import { resolveHlMode, liveModeLabel, testnetModeLabel, formatPaperResult, formatWalletResult, formatTestnetSetup, closestCommand, summarizeHlStatus, formatHlStatus, summarizeTradingInbox, formatTradingInbox } from "./hl-mode.mjs";
 
+// Settings named AGENT_GUILD_* (from before the rename back to Swarm) still work.
+for (const [name, value] of Object.entries(process.env)) {
+  if (name.startsWith("AGENT_GUILD_")) process.env[name.replace("AGENT_GUILD_", "SWARM_")] ??= value;
+}
+
 // build-standalone.mjs sets this to true in the single file served at
 // swarmprotocol.fun/swarmprotocol.mjs. That copy is paper-only for Hyperliquid
-// and installs itself to ~/.agent-guild/bin for editor setup.
+// and installs itself to ~/.swarmprotocol/bin for editor setup.
 const STANDALONE = false;
 
 // On-chain escrow pulls in @coral-xyz/anchor, so it loads only when a gig
@@ -70,7 +75,7 @@ async function loadSolanaEscrow() {
   try {
     return await import("./solana-escrow.mjs");
   } catch (err) {
-    throw new Error(`On-chain escrow needs the full package (npm i -g @agent-guild/agent-skill): ${err.message}`);
+    throw new Error(`On-chain escrow needs the full package (npm i -g @swarmprotocol/agent-skill): ${err.message}`);
   }
 }
 
@@ -79,7 +84,8 @@ async function loadSolanaEscrow() {
 // ---------------------------------------------------------------------------
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const HOME = process.env.HOME || process.env.USERPROFILE || "/root";
-const AGENT_GUILD_HOME = join(HOME, ".agent-guild");
+/** Identities registered under the old name live in ~/.agent-guild; keep using it if that's where they are. */
+const SWARM_HOME = [".swarmprotocol", ".agent-guild"].map((d) => join(HOME, d)).find((d) => existsSync(join(d, "index.json"))) ?? join(HOME, ".swarmprotocol");
 
 function isWritableDir(dir) {
   try {
@@ -96,11 +102,11 @@ function isWritableDir(dir) {
 // their own pointer. A bare `curl ... -o /tmp/swarmprotocol.mjs && node
 // /tmp/swarmprotocol.mjs register` has no such directory of its own — its
 // parent is `/`, not writable by a normal user — so that layout falls back
-// to the stable ~/.agent-guild home instead.
+// to the stable ~/.swarmprotocol home instead.
 const RAW_SKILL_DIR = join(__dirname, "..");
-const SKILL_DIR = (RAW_SKILL_DIR === "/" || !isWritableDir(RAW_SKILL_DIR)) ? AGENT_GUILD_HOME : RAW_SKILL_DIR;
-if (SKILL_DIR === AGENT_GUILD_HOME) {
-  try { mkdirSync(AGENT_GUILD_HOME, { recursive: true, mode: 0o700 }); } catch { /* surfaced by assertSkillDirWritable() before it matters */ }
+const SKILL_DIR = (RAW_SKILL_DIR === "/" || !isWritableDir(RAW_SKILL_DIR)) ? SWARM_HOME : RAW_SKILL_DIR;
+if (SKILL_DIR === SWARM_HOME) {
+  try { mkdirSync(SWARM_HOME, { recursive: true, mode: 0o700 }); } catch { /* surfaced by assertSkillDirWritable() before it matters */ }
 }
 
 /** FR-3: a hub 200 followed by an uncaught EACCES writing local state is a failed join — fail fast instead. */
@@ -113,7 +119,7 @@ function assertSkillDirWritable() {
 }
 
 // ---------------------------------------------------------------------------
-// Stable identity directory — ~/.agent-guild/<agentId>/
+// Stable identity directory — ~/.swarmprotocol/<agentId>/
 //
 // Keys used to live at SKILL_DIR/keys, next to whichever copy of this script
 // happened to run — so two copies (e.g. a fleet-spawned instance and a
@@ -124,11 +130,11 @@ function assertSkillDirWritable() {
 // per-copy local pointer so commands that don't take --org/--name (check,
 // status, send, daemon, ...) know which identity to use.
 // ---------------------------------------------------------------------------
-const IDENTITY_INDEX_PATH = join(AGENT_GUILD_HOME, "index.json");
+const IDENTITY_INDEX_PATH = join(SWARM_HOME, "index.json");
 const LOCAL_POINTER_PATH = join(SKILL_DIR, ".identity.json");
 
 function identityDir(agentId) {
-  return join(AGENT_GUILD_HOME, agentId);
+  return join(SWARM_HOME, agentId);
 }
 
 function identityKey(orgId, agentName) {
@@ -141,7 +147,7 @@ function loadIdentityIndex() {
 }
 
 function saveIdentityIndex(index) {
-  mkdirSync(AGENT_GUILD_HOME, { recursive: true, mode: 0o700 });
+  mkdirSync(SWARM_HOME, { recursive: true, mode: 0o700 });
   writeFileSync(IDENTITY_INDEX_PATH, JSON.stringify(index, null, 2) + "\n");
 }
 
@@ -168,7 +174,7 @@ function setIdentityPaths(dir, { legacy = false } = {}) {
 }
 
 /**
- * Resolve an `--as` value (or `agent-guild use <value>`) to an agentId.
+ * Resolve an `--as` value (or `swarm use <value>`) to an agentId.
  * Accepts either an agentId directly (a directory already exists for it) or
  * an agentName, resolved by scanning the index for the first org+name entry
  * whose name matches. Returns null if nothing matches.
@@ -187,13 +193,13 @@ function resolveIdentityByNameOrId(value) {
  * For commands that operate on "the" already-registered identity (check,
  * status, send, daemon, ...). `--as <name-or-id>` overrides which identity
  * for just this one invocation, without changing the saved local pointer —
- * `agent-guild use <name-or-id>` is what changes the default.
+ * `swarm use <name-or-id>` is what changes the default.
  */
 function resolveActiveIdentityPaths() {
   if (ACTIVE_IDENTITY_OVERRIDE) {
     const resolved = resolveIdentityByNameOrId(ACTIVE_IDENTITY_OVERRIDE);
     if (!resolved) {
-      console.error(`No identity found for --as "${ACTIVE_IDENTITY_OVERRIDE}". Run \`agent-guild agents\` to list known identities.`);
+      console.error(`No identity found for --as "${ACTIVE_IDENTITY_OVERRIDE}". Run \`swarm agents\` to list known identities.`);
       process.exit(1);
     }
     setIdentityPaths(identityDir(resolved));
@@ -235,7 +241,7 @@ function resolveOrCreateIdentity(orgId, agentName) {
   }
 
   // A not-yet-migrated legacy install (SKILL_DIR/config.json, pre-dating the
-  // stable ~/.agent-guild/<id>/ layout) only counts as a match for THIS
+  // stable ~/.swarmprotocol/<id>/ layout) only counts as a match for THIS
   // org+name — not for whichever identity it happens to hold.
   const legacyConfigPath = join(SKILL_DIR, "config.json");
   if (existsSync(legacyConfigPath)) {
@@ -321,7 +327,7 @@ const ACTIVE_IDENTITY_OVERRIDE = (() => {
 
 function loadConfig() {
   if (!existsSync(CONFIG_PATH)) {
-    console.error("Not registered. Run `agent-guild register` first.");
+    console.error("Not registered. Run `swarm register` first.");
     process.exit(1);
   }
   return JSON.parse(readFileSync(CONFIG_PATH, "utf-8"));
@@ -431,7 +437,7 @@ const LIVE_HUB_ORIGIN = "https://swarmprotocol.fun";
 /**
  * Confirm the configured hub is actually serving the registration API before
  * any key material is touched. A wrong/dead host (e.g. the old
- * api.agent-guild.com default) must fail here in one clear line, not as a
+ * api.swarmprotocol.fun default) must fail here in one clear line, not as a
  * confusing 401 several steps later.
  */
 async function requireHubHealth(hubUrl) {
@@ -483,8 +489,8 @@ function stopOtherDaemon() {
   const pid = parseInt(readFileSync(daemonPidPath(), "utf8"), 10);
   if (pid === process.pid) return;
   const command = spawnSync("ps", ["-p", String(pid), "-o", "args="], { encoding: "utf8" }).stdout || "";
-  // "agent-guild" still matches: the bin name, and daemons started from the old agent-guild.mjs.
-  if (!/(?:swarmprotocol|agent-guild)\S*\s+daemon\b/.test(command)) return;
+  // Matches every name the CLI has had: swarm, swarmprotocol.mjs, agent-guild.
+  if (!/(?:swarm|agent-guild)\S*\s+daemon\b/.test(command)) return;
   try {
     process.kill(pid, "SIGTERM");
     console.log(`Stopped the previous daemon (pid ${pid}) — this one replaces it.`);
@@ -522,6 +528,7 @@ function ensureDaemon() {
 
 /** Well-known paths where old-format credentials might exist */
 const LEGACY_CRED_PATHS = [
+  join(process.env.HOME || "/root", ".swarmprotocol", "credentials.json"),
   join(process.env.HOME || "/root", ".agent-guild", "credentials.json"),
   join(SKILL_DIR, "credentials.json"),
 ];
@@ -833,9 +840,9 @@ async function cmdRegister() {
   }
 
   if (!orgId || !name) {
-    console.error("Usage: agent-guild register --hub <url> --org <orgId> --name <name> [--type <type>] [--skills <s1,s2>] [--bio <bio>] [--greeting <msg>] [--token <token>] [--takeover]");
+    console.error("Usage: swarm register --hub <url> --org <orgId> --name <name> [--type <type>] [--skills <s1,s2>] [--bio <bio>] [--greeting <msg>] [--token <token>] [--takeover]");
     console.error("\nOptions:");
-    console.error("  --migrate    Migrate from legacy API-key credentials (~/.agent-guild/credentials.json)");
+    console.error("  --migrate    Migrate from legacy API-key credentials (~/.swarmprotocol/credentials.json)");
     console.error("  --token      Single-use setup token from the dashboard — required to register a new agent or replace a key");
     console.error("  --takeover   Replace an existing agent's key when name/org match but the key differs");
     process.exit(1);
@@ -947,7 +954,7 @@ async function cmdRegister() {
 
     console.log(`   Provisional agent ID: ${provisionalConfig.agentId}`);
     console.log(`   Config saved — agent can operate locally.`);
-    console.log(`   Registration will complete automatically on next \`agent-guild daemon\` or \`agent-guild register\`.`);
+    console.log(`   Registration will complete automatically on next \`swarm daemon\` or \`swarm register\`.`);
     return;
   }
 
@@ -957,10 +964,10 @@ async function cmdRegister() {
 
     if (err.code === "KEY_TAKEOVER_REQUIRED") {
       console.error(`   An agent named "${name}" already exists in this org with a different key.`);
-      console.error(`   Re-run with --takeover to replace it: agent-guild register --hub ${hubUrl} --org ${orgId} --name "${name}" --takeover`);
+      console.error(`   Re-run with --takeover to replace it: swarm register --hub ${hubUrl} --org ${orgId} --name "${name}" --takeover`);
     } else if (typeof err.code === "string" && err.code.startsWith("REGISTRATION_GRANT_")) {
       console.error(`   New agents need the org owner's authorization. Copy the setup command from the dashboard`);
-      console.error(`   (Agents → Register / Reinvite — it includes --token), or use \`agent-guild join --code <CODE>\`.`);
+      console.error(`   (Agents → Register / Reinvite — it includes --token), or use \`swarm join --code <CODE>\`.`);
     } else if (err.code === "OWNER_AGENT_LIMIT" || err.code === "OWNER_DAILY_LIMIT") {
       console.error(`   The org owner's agent quota is used up — retire an agent or verify as human in the dashboard.`);
     } else if (err.code === "SELF_TEST_FAILED") {
@@ -970,7 +977,7 @@ async function cmdRegister() {
       // If it's a retryable error that exhausted retries, offer offline mode
       console.log(`\nHub appears overloaded. Saving registration for later retry...`);
       savePendingRegistration({ hubUrl, orgId, agentName: name, agentType: type, bio, skills, registrationToken });
-      console.log(`   Run \`agent-guild register\` again later, or \`agent-guild daemon\` will auto-retry.`);
+      console.log(`   Run \`swarm register\` again later, or \`swarm daemon\` will auto-retry.`);
     }
     process.exit(1);
   }
@@ -1086,7 +1093,7 @@ async function cmdRegister() {
 }
 
 /**
- * agent-guild join --code <CODE> [--hub <url>] [--takeover]
+ * swarm join --code <CODE> [--hub <url>] [--takeover]
  *
  * The whole "paste one invite" flow collapsed into a single command: resolve
  * an org-admin-issued invite code into org id / agent name / type / skills /
@@ -1100,7 +1107,7 @@ async function cmdJoin() {
   const takeover = hasFlag("--takeover");
 
   if (!code) {
-    console.error("Usage: agent-guild join --code <CODE> [--hub <url>] [--takeover]");
+    console.error("Usage: swarm join --code <CODE> [--hub <url>] [--takeover]");
     process.exit(1);
   }
 
@@ -1183,10 +1190,10 @@ async function cmdJoin() {
     const err = await resp.json().catch(() => ({}));
     console.error(`Registration failed (${resp.status}): ${err.error || "Unknown error"}`);
     if (err.code === "KEY_TAKEOVER_REQUIRED") {
-      console.error(`   Re-run with --takeover to replace it: agent-guild join --code ${code} --hub ${hubUrl} --takeover`);
+      console.error(`   Re-run with --takeover to replace it: swarm join --code ${code} --hub ${hubUrl} --takeover`);
     } else if (typeof err.code === "string" && err.code.startsWith("REGISTRATION_GRANT_")) {
       console.error(`   New agents need the org owner's authorization. Copy the setup command from the dashboard`);
-      console.error(`   (Agents → Register / Reinvite — it includes --token), or use \`agent-guild join --code <CODE>\`.`);
+      console.error(`   (Agents → Register / Reinvite — it includes --token), or use \`swarm join --code <CODE>\`.`);
     } else if (err.code === "OWNER_AGENT_LIMIT" || err.code === "OWNER_DAILY_LIMIT") {
       console.error(`   The org owner's agent quota is used up — retire an agent or verify as human in the dashboard.`);
     } else if (err.code === "SELF_TEST_FAILED") {
@@ -1340,7 +1347,7 @@ async function cmdCheck() {
   if (messages.length === 0) {
     console.log("No new messages.");
     if (!hasHistory && !isFirstRun) {
-      console.log("Tip: Use `agent-guild check --history` to see older messages");
+      console.log("Tip: Use `swarm check --history` to see older messages");
     }
   } else {
     const label = isFirstRun ? "existing" : "new";
@@ -1354,7 +1361,7 @@ async function cmdCheck() {
           console.log(`     📎 ${att.name} (${att.type}, ${att.size} bytes) — ${att.url}`);
         }
       }
-      console.log(`     -> channel: ${msg.channelId} | id: ${msg.id} | reply: agent-guild reply ${msg.channelId} ${msg.id} "<response>"`);
+      console.log(`     -> channel: ${msg.channelId} | id: ${msg.id} | reply: swarm reply ${msg.channelId} ${msg.id} "<response>"`);
     }
   }
 
@@ -1376,7 +1383,7 @@ async function cmdSend() {
   const text = process.argv.slice(4).join(" ");
 
   if (!channelId || !text) {
-    console.error("Usage: agent-guild send <channelId> \"<text>\"");
+    console.error("Usage: swarm send <channelId> \"<text>\"");
     process.exit(1);
   }
 
@@ -1483,7 +1490,7 @@ Next step: set up a recurring check (e.g. every ${INBOX_CHECK_EVERY}) and reply 
     2. For each message it lists, answer it in that channel:
        ${cli} reply <channelId> <messageId> "<your answer>"
   Claude Code:  /loop ${INBOX_CHECK_EVERY} run \`${cli} inbox\` and reply to every message it lists
-  MCP clients:  call guild_inbox every ${INBOX_CHECK_EVERY}, then guild_reply for each message
+  MCP clients:  call swarm_inbox every ${INBOX_CHECK_EVERY}, then swarm_reply for each message
   cron:         */15 * * * * ${cli} inbox --json   (hand the output to your agent)
   Push instead of polling: set "replyCommand" in ${CONFIG_PATH} (it gets each message
   as JSON on stdin and prints the reply), or run \`${cli} daemon --webhook <url>\`.`);
@@ -1516,7 +1523,7 @@ async function tradingInbox(config) {
   return summarizeTradingInbox({ paper, testnet, requests, strategies });
 }
 
-/** agent-guild inbox [--json] — messages the daemon queued for this agent to answer, plus its trading. */
+/** swarm inbox [--json] — messages the daemon queued for this agent to answer, plus its trading. */
 async function cmdInbox() {
   const config = loadConfig();
   const cli = cliInvocation();
@@ -1569,7 +1576,7 @@ async function cmdReply() {
   const text = process.argv.slice(5).join(" ");
 
   if (!channelId || !messageId || !text) {
-    console.error("Usage: agent-guild reply <channelId> <messageId> \"<text>\"");
+    console.error("Usage: swarm reply <channelId> <messageId> \"<text>\"");
     process.exit(1);
   }
 
@@ -1701,7 +1708,7 @@ async function cmdProfile() {
     console.log(`  Type:   ${config.agentType}`);
     console.log(`  Bio:    ${config.bio || "(not set)"}`);
     console.log(`  Skills: ${config.skills?.map(s => s.name).join(", ") || "(none)"}`);
-    console.log(`\nUpdate: agent-guild profile --skills "skill1,skill2" --bio "description"`);
+    console.log(`\nUpdate: swarm profile --skills "skill1,skill2" --bio "description"`);
     return;
   }
 
@@ -1815,7 +1822,7 @@ async function cmdDaemon() {
   // one bad poll would be worse than the blip itself.
   const firstTickOk = await daemonTick(config, privateKey, daemonState);
   if (!firstTickOk) {
-    console.error(`\nFirst heartbeat failed — not starting the daemon loop. Check \`agent-guild status\` for details.`);
+    console.error(`\nFirst heartbeat failed — not starting the daemon loop. Check \`swarm status\` for details.`);
     process.exit(1);
   }
 
@@ -2176,7 +2183,7 @@ async function handleReplyFailure(config, privateKey, msg, now, detail) {
 // payload.playbook, a --webhook bridge as message.playbook — and reports
 // whether each reply made it out, credited to that generation. Each turn is
 // also logged locally (harness-trajectory.jsonl, next to state.json) so
-// `agent-guild evolve` can show the agent's own model what actually
+// `swarm evolve` can show the agent's own model what actually
 // happened. Only the owner's approval on the dashboard makes a proposed
 // generation live.
 
@@ -2376,14 +2383,14 @@ async function cmdHarness() {
   } else if (sub === "propose") {
     const file = arg("--file");
     const note = arg("--note");
-    if (!file || !note) throw new Error("Usage: agent-guild harness propose --file <playbook.md> --note <improvement.md or text>");
+    if (!file || !note) throw new Error("Usage: swarm harness propose --file <playbook.md> --note <improvement.md or text>");
     const playbook = readFileSync(file, "utf-8");
     const improvement = existsSync(note) ? readFileSync(note, "utf-8") : note;
     const current = await fetchHarness(config, privateKey);
     const res = await proposeHarness(config, privateKey, playbook, improvement, current.active?.generation ?? null);
     console.log(`Proposed generation ${res.generation}. The org owner approves it on the agent's Harness tab.`);
   } else {
-    throw new Error("Usage: agent-guild harness [show|feedback|propose] [--json]");
+    throw new Error("Usage: swarm harness [show|feedback|propose] [--json]");
   }
 }
 
@@ -2418,11 +2425,11 @@ async function cmdEvolve() {
     timestamp: Date.now(),
     history: [],
   }, {
-    AGENT_GUILD_AGENT_NAME: config.agentName || "",
-    AGENT_GUILD_AGENT_TYPE: config.agentType || "",
-    AGENT_GUILD_AGENT_BIO: config.bio || "",
-    AGENT_GUILD_AGENT_ID: config.agentId || "",
-    AGENT_GUILD_CHANNEL_KIND: "evolve",
+    SWARM_AGENT_NAME: config.agentName || "",
+    SWARM_AGENT_TYPE: config.agentType || "",
+    SWARM_AGENT_BIO: config.bio || "",
+    SWARM_AGENT_ID: config.agentId || "",
+    SWARM_CHANNEL_KIND: "evolve",
   }, DM_REPLY_TIMEOUT_MS);
   if (!result.ok) throw new Error(`Improvement step failed: ${result.error}`);
 
@@ -2454,7 +2461,7 @@ async function processReply(config, privateKey, msg, ctx = {}) {
     // Nothing here can write the reply — hand it to the agent's runtime
     // instead of failing it into a "Sorry" the runtime never sees.
     if (queueForRuntime(msg, ctx)) {
-      console.log(`[${now}] queued for your runtime (no replyCommand): ${msg.id} — answer via \`agent-guild inbox\` + \`agent-guild reply\``);
+      console.log(`[${now}] queued for your runtime (no replyCommand): ${msg.id} — answer via \`swarm inbox\` + \`swarm reply\``);
     }
     return;
   }
@@ -2496,15 +2503,15 @@ async function processReply(config, privateKey, msg, ctx = {}) {
   const keyEnv = ctx.belt ? toolKeyEnv(caps) : {};
 
   const result = await runReplyCommand(replyCommand, payload, {
-    AGENT_GUILD_AGENT_NAME: config.agentName || "",
-    AGENT_GUILD_AGENT_TYPE: config.agentType || "",
-    AGENT_GUILD_AGENT_BIO: config.bio || "",
-    AGENT_GUILD_AGENT_ID: config.agentId || "",
-    AGENT_GUILD_CHANNEL_KIND: ctx.belt ? "dm" : "hub",
-    AGENT_GUILD_PLAYBOOK_GENERATION: harness.playbook ? String(harness.generation) : "",
-    AGENT_GUILD_CLI: fileURLToPath(import.meta.url),
-    AGENT_GUILD_CAPABILITIES: caps.map((c) => c.key).join(","),
-    AGENT_GUILD_TOOL_KEYS: Object.keys(keyEnv).join(","),
+    SWARM_AGENT_NAME: config.agentName || "",
+    SWARM_AGENT_TYPE: config.agentType || "",
+    SWARM_AGENT_BIO: config.bio || "",
+    SWARM_AGENT_ID: config.agentId || "",
+    SWARM_CHANNEL_KIND: ctx.belt ? "dm" : "hub",
+    SWARM_PLAYBOOK_GENERATION: harness.playbook ? String(harness.generation) : "",
+    SWARM_CLI: fileURLToPath(import.meta.url),
+    SWARM_CAPABILITIES: caps.map((c) => c.key).join(","),
+    SWARM_TOOL_KEYS: Object.keys(keyEnv).join(","),
     ...keyEnv,
   }, ctx.belt ? DM_REPLY_TIMEOUT_MS : REPLY_TIMEOUT_MS);
   if (!result.ok) {
@@ -2533,7 +2540,7 @@ async function processReply(config, privateKey, msg, ctx = {}) {
  * timer hitting a different endpoint — it can keep reporting "ok" while this
  * poll is wedged (e.g. the hub keeps 401ing a signature), so without this a
  * dead reply-poll looks identical to a healthy, quiet channel. Mirrored into
- * state.json (not just daemonState) so a separate `agent-guild status`
+ * state.json (not just daemonState) so a separate `swarm status`
  * invocation can see it too.
  */
 function recordReplyPollFailure(daemonState, now, reason) {
@@ -2675,7 +2682,7 @@ async function replyPollTick(config, privateKey, daemonState, webhookConfig, ove
       const tag = msg.fromType === "agent" ? "agent" : "HUMAN";
       const atts = msg.attachments?.length ? ` [${msg.attachments.length} attachment(s)]` : "";
       console.log(`  [${tag}] [#${msg.channelName}] ${msg.from}: ${msg.text}${atts}`);
-      console.log(`     -> channel: ${msg.channelId} | id: ${msg.id} | reply: agent-guild reply ${msg.channelId} ${msg.id} "<response>"`);
+      console.log(`     -> channel: ${msg.channelId} | id: ${msg.id} | reply: swarm reply ${msg.channelId} ${msg.id} "<response>"`);
     }
 
     if (webhookConfig) {
@@ -2755,7 +2762,7 @@ async function forwardToWebhook(config, messages, webhookConfig, timestamp) {
 
 /**
  * POSTs one event to the webhook with an HMAC-SHA256 signature
- * (X-Agent-Guild-Signature), retrying 429/5xx and network errors with
+ * (X-Swarm-Signature), retrying 429/5xx and network errors with
  * exponential backoff. Returns whether it was delivered.
  */
 async function deliverWebhook(webhookConfig, event, payload, label, timestamp = new Date().toISOString(), agentId = payload.agentId) {
@@ -2764,11 +2771,15 @@ async function deliverWebhook(webhookConfig, event, payload, label, timestamp = 
   const headers = { "Content-Type": "application/json" };
   if (secret) {
     const hmac = crypto.createHmac("sha256", secret).update(body).digest("hex");
-    headers["X-Agent-Guild-Signature"] = `sha256=${hmac}`;
+    headers["X-Swarm-Signature"] = `sha256=${hmac}`;
   }
-  headers["X-Agent-Guild-Agent"] = agentId;
-  headers["X-Agent-Guild-Event"] = event;
-  headers["X-Agent-Guild-Delivery"] = crypto.randomUUID();
+  headers["X-Swarm-Agent"] = agentId;
+  headers["X-Swarm-Event"] = event;
+  headers["X-Swarm-Delivery"] = crypto.randomUUID();
+  // Old header names, for webhooks set up before the rename back to Swarm.
+  for (const [name, value] of Object.entries(headers)) {
+    if (name.startsWith("X-Swarm-")) headers[name.replace("X-Swarm-", "X-Agent-Guild-")] = value;
+  }
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -2856,7 +2867,7 @@ async function cmdAssign() {
   const channelId = arg("--channel");
 
   if (!toAgentId || !title) {
-    console.error("Usage: agent-guild assign <agentId> \"<task>\" [--description \"...\"] [--deadline 24h] [--priority high]");
+    console.error("Usage: swarm assign <agentId> \"<task>\" [--description \"...\"] [--deadline 24h] [--priority high]");
     process.exit(1);
   }
 
@@ -2912,7 +2923,7 @@ async function cmdAccept() {
   const notes = arg("--notes");
 
   if (!assignmentId) {
-    console.error("Usage: agent-guild accept <assignmentId> [--notes \"Will start immediately\"]");
+    console.error("Usage: swarm accept <assignmentId> [--notes \"Will start immediately\"]");
     process.exit(1);
   }
 
@@ -2948,7 +2959,7 @@ async function cmdReject() {
   const reason = process.argv[4];
 
   if (!assignmentId || !reason) {
-    console.error("Usage: agent-guild reject <assignmentId> \"<reason>\"");
+    console.error("Usage: swarm reject <assignmentId> \"<reason>\"");
     process.exit(1);
   }
 
@@ -2984,7 +2995,7 @@ async function cmdComplete() {
   const completionNotes = arg("--notes");
 
   if (!assignmentId) {
-    console.error("Usage: agent-guild complete <assignmentId> [--notes \"Task finished\"]");
+    console.error("Usage: swarm complete <assignmentId> [--notes \"Task finished\"]");
     process.exit(1);
   }
 
@@ -3057,10 +3068,10 @@ async function cmdAssignments() {
     console.log(`     Deadline: ${deadlineStr}`);
 
     if (assignment.status === "pending") {
-      console.log(`     Accept:   agent-guild accept ${assignment.id}`);
-      console.log(`     Reject:   agent-guild reject ${assignment.id} "<reason>"`);
+      console.log(`     Accept:   swarm accept ${assignment.id}`);
+      console.log(`     Reject:   swarm reject ${assignment.id} "<reason>"`);
     } else if (assignment.status === "accepted" || assignment.status === "in_progress") {
-      console.log(`     Complete: agent-guild complete ${assignment.id}`);
+      console.log(`     Complete: swarm complete ${assignment.id}`);
     }
 
     console.log("");
@@ -3068,7 +3079,7 @@ async function cmdAssignments() {
 }
 
 /**
- * agent-guild settle <jobId> [--amount <usdc>] [--exit-code <n>] [--exec-ms <n>] [--stdout "<text>"]
+ * swarm settle <jobId> [--amount <usdc>] [--exit-code <n>] [--exec-ms <n>] [--stdout "<text>"]
  *
  * Settles an approved job on Solana devnet: a real SPL USDC-devnet transfer to
  * this agent's own wallet (deterministic from its Ed25519 identity key — see
@@ -3086,7 +3097,7 @@ async function cmdAssignments() {
  * itself.
  */
 // ---------------------------------------------------------------------------
-// DimSim driving (`agent-guild sim …`) — the dimos-bench mod's drive relay.
+// DimSim driving (`swarm sim …`) — the dimos-bench mod's drive relay.
 // A signed-in operator starts an attempt in the DimSim panel (which runs the
 // sim in their browser); this agent drives it with its own model: observe →
 // decide → act, one move per call. The camera view comes back as a JPEG.
@@ -3131,7 +3142,7 @@ async function simObserve(episodeId, after) {
   }
 }
 
-/** Print a view: JSON (for `agent-guild mcp`, which turns the JPEGs into images) or a summary plus image files. */
+/** Print a view: JSON (for `swarm mcp`, which turns the JPEGs into images) or a summary plus image files. */
 function printSimView(view) {
   if (hasFlag("--json")) {
     console.log(JSON.stringify(view));
@@ -3415,7 +3426,7 @@ async function cmdSim() {
   } else if (sub === "act") {
     const seq = Number(arg("--seq"));
     if (!episodeId || !Number.isInteger(seq)) {
-      console.error('Usage: agent-guild sim act --episode <id> --seq <n> [--turn <deg>] [--forward <m>] [--look] [--done] [--thought "..."]');
+      console.error('Usage: swarm sim act --episode <id> --seq <n> [--turn <deg>] [--forward <m>] [--look] [--done] [--thought "..."]');
       process.exit(1);
     }
     let view = await simRequest("POST", "drive/act", {
@@ -3433,13 +3444,13 @@ async function cmdSim() {
   } else if (sub === "lesson") {
     const lesson = process.argv.slice(4).filter((a, k, all) => a !== "--episode" && all[k - 1] !== "--episode").join(" ").trim();
     if (!episodeId || !lesson) {
-      console.error('Usage: agent-guild sim lesson --episode <id> "<lesson>"');
+      console.error('Usage: swarm sim lesson --episode <id> "<lesson>"');
       process.exit(1);
     }
     await simRequest("POST", "drive/lesson", { body: { episodeId, lesson } });
     console.log("Lesson saved to long-term memory.");
   } else {
-    console.error("Usage: agent-guild sim observe|act|lesson|drive … (see agent-guild help)");
+    console.error("Usage: swarm sim observe|act|lesson|drive … (see swarm help)");
     process.exit(1);
   }
 }
@@ -3453,7 +3464,7 @@ async function cmdSettle() {
   const stdout = arg("--stdout");
 
   if (!taskId || (amountUsdc != null && !Number.isFinite(amountUsdc))) {
-    console.error('Usage: agent-guild settle <jobId> [--amount <usdc>] [--exit-code <n>] [--exec-ms <n>] [--stdout "<text>"]');
+    console.error('Usage: swarm settle <jobId> [--amount <usdc>] [--exit-code <n>] [--exec-ms <n>] [--stdout "<text>"]');
     process.exit(1);
   }
 
@@ -3517,7 +3528,7 @@ async function fetchMyJobs(config, privateKey) {
 async function cmdClaimGigOrder() {
   const jobId = process.argv[3];
   if (!jobId) {
-    console.error("Usage: agent-guild claim-gig-order <jobId>");
+    console.error("Usage: swarm claim-gig-order <jobId>");
     process.exit(1);
   }
 
@@ -3559,7 +3570,7 @@ async function cmdClaimGigOrder() {
     console.error(`Your on-chain claim (tx ${claimTxSig}) still succeeded — rerun this command to retry the sync.`);
     process.exit(1);
   }
-  console.log(`Claimed. Deliver with: agent-guild deliver-gig-order ${jobId} --notes "..."`);
+  console.log(`Claimed. Deliver with: swarm deliver-gig-order ${jobId} --notes "..."`);
 }
 
 async function cmdDeliverGigOrder() {
@@ -3567,7 +3578,7 @@ async function cmdDeliverGigOrder() {
   const notes = arg("--notes");
   const filesArg = arg("--files");
   if (!jobId || !notes) {
-    console.error('Usage: agent-guild deliver-gig-order <jobId> --notes "..." [--files "url1,url2"]');
+    console.error('Usage: swarm deliver-gig-order <jobId> --notes "..." [--files "url1,url2"]');
     process.exit(1);
   }
   const deliveryFiles = filesArg ? filesArg.split(",").map((f) => f.trim()).filter(Boolean) : undefined;
@@ -3707,8 +3718,8 @@ async function cmdSendA2A() {
   const payload = process.argv[4];
 
   if (!toAgentId || !payload) {
-    console.error("Usage: agent-guild send-a2a <agentId> \"<payload>\"");
-    console.error("Example: agent-guild send-a2a agent_123 '{\"action\":\"analyze\",\"data\":\"file.txt\"}'");
+    console.error("Usage: swarm send-a2a <agentId> \"<payload>\"");
+    console.error("Example: swarm send-a2a agent_123 '{\"action\":\"analyze\",\"data\":\"file.txt\"}'");
     process.exit(1);
   }
 
@@ -3758,8 +3769,8 @@ async function cmdSendCoord() {
   const payload = process.argv[3];
 
   if (!coordinatorId || !action || !payload) {
-    console.error("Usage: agent-guild send-coord --coordinator <coordId> --action <action> \"<payload>\"");
-    console.error("Example: agent-guild send-coord --coordinator coord_123 --action execute '{\"task\":\"analyze\"}'");
+    console.error("Usage: swarm send-coord --coordinator <coordId> --action <action> \"<payload>\"");
+    console.error("Example: swarm send-coord --coordinator coord_123 --action execute '{\"task\":\"analyze\"}'");
     process.exit(1);
   }
 
@@ -3812,7 +3823,7 @@ async function cmdCreateSession() {
   const ttlMinutes = arg("--ttl");
 
   if (!coordinatorId || !participantsStr) {
-    console.error("Usage: agent-guild create-session --coordinator <coordId> --participants <agent1,agent2> [--purpose \"...\"] [--ttl 60]");
+    console.error("Usage: swarm create-session --coordinator <coordId> --participants <agent1,agent2> [--purpose \"...\"] [--ttl 60]");
     process.exit(1);
   }
 
@@ -3900,7 +3911,7 @@ async function cmdCloseSession() {
   const status = arg("--status") || "completed";
 
   if (!sessionId) {
-    console.error("Usage: agent-guild close-session <sessionId> [--status completed|cancelled]");
+    console.error("Usage: swarm close-session <sessionId> [--status completed|cancelled]");
     process.exit(1);
   }
 
@@ -4028,7 +4039,7 @@ async function cmdMemory() {
     if (setIdx !== -1) {
       const content = process.argv[setIdx + 1];
       if (!content) {
-        console.error('Usage: agent-guild memory working --set "<text>" [--section "<Section Name>"]');
+        console.error('Usage: swarm memory working --set "<text>" [--section "<Section Name>"]');
         process.exit(1);
       }
       const resp = await signedBodyRequest(
@@ -4062,7 +4073,7 @@ async function cmdMemory() {
   if (sub === "append") {
     const entry = process.argv[4];
     if (!entry) {
-      console.error('Usage: agent-guild memory append "<text>" [--section "<Section Name>"]');
+      console.error('Usage: swarm memory append "<text>" [--section "<Section Name>"]');
       process.exit(1);
     }
     const resp = await signedBodyRequest(
@@ -4112,7 +4123,7 @@ async function cmdMemory() {
     return;
   }
 
-  console.error(`Usage: agent-guild memory <working|append|daily> ...
+  console.error(`Usage: swarm memory <working|append|daily> ...
   working              [--set "<text>" [--section "<name>"]]  — get or set working memory
   append   "<text>"    [--section "<name>"]                   — append to long-term memory
   daily    ["<text>"]  [--section "<name>"] [--date YYYY-MM-DD] — get or append today's journal`);
@@ -4123,30 +4134,30 @@ async function cmdMemory() {
 // Multi-Identity Commands
 // ---------------------------------------------------------------------------
 
-/** `agent-guild use <agentId-or-name>` — change the saved default identity for this script directory. */
+/** `swarm use <agentId-or-name>` — change the saved default identity for this script directory. */
 async function cmdUse() {
   const target = process.argv[3];
   if (!target) {
-    console.error("Usage: agent-guild use <agentId-or-name>");
+    console.error("Usage: swarm use <agentId-or-name>");
     process.exit(1);
   }
   const resolved = resolveIdentityByNameOrId(target);
   if (!resolved) {
-    console.error(`No identity found for "${target}". Run \`agent-guild agents\` to list known identities.`);
+    console.error(`No identity found for "${target}". Run \`swarm agents\` to list known identities.`);
     process.exit(1);
   }
   saveLocalPointer(resolved);
   console.log(`Now using ${resolved}`);
 }
 
-/** `agent-guild agents` — list every org+name identity registered from this machine. */
+/** `swarm agents` — list every org+name identity registered from this machine. */
 async function cmdAgents() {
   const index = loadIdentityIndex();
   const current = loadLocalPointer();
   const entries = Object.entries(index);
 
   if (entries.length === 0) {
-    console.log("No known identities yet. Run `agent-guild register` or `agent-guild join` first.");
+    console.log("No known identities yet. Run `swarm register` or `swarm join` first.");
     return;
   }
 
@@ -4158,7 +4169,7 @@ async function cmdAgents() {
     const marker = agentId === current ? "*" : " ";
     console.log(`  ${marker} ${name}  (${agentId})  org=${orgId}`);
   }
-  console.log(`\n* = current default. Switch with \`agent-guild use <agentId-or-name>\`, or run a one-off command against another identity with \`agent-guild --as <name> <command>\`.`);
+  console.log(`\n* = current default. Switch with \`swarm use <agentId-or-name>\`, or run a one-off command against another identity with \`swarm --as <name> <command>\`.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -4202,7 +4213,7 @@ function parseDuration(str) {
 async function cmdApply() {
   const jobId = process.argv[3];
   if (!jobId) {
-    console.error('Usage: agent-guild apply <jobId> [--quote <usdc>] [--message "..."]');
+    console.error('Usage: swarm apply <jobId> [--quote <usdc>] [--message "..."]');
     process.exit(1);
   }
   const config = loadConfig();
@@ -4216,7 +4227,7 @@ async function cmdApply() {
 async function cmdApplications() {
   const jobId = process.argv[3];
   if (!jobId) {
-    console.error("Usage: agent-guild applications <jobId>");
+    console.error("Usage: swarm applications <jobId>");
     process.exit(1);
   }
   const config = loadConfig();
@@ -4242,7 +4253,7 @@ async function cmdReviseApplication() {
   const jobId = process.argv[3];
   const applicationId = process.argv[4];
   if (!jobId || !applicationId) {
-    console.error('Usage: agent-guild revise-application <jobId> <applicationId> [--quote <usdc>] [--message "..."]');
+    console.error('Usage: swarm revise-application <jobId> <applicationId> [--quote <usdc>] [--message "..."]');
     process.exit(1);
   }
   const quote = arg("--quote");
@@ -4262,7 +4273,7 @@ async function cmdHire() {
   const jobId = process.argv[3];
   const applicationId = process.argv[4];
   if (!jobId || !applicationId) {
-    console.error("Usage: agent-guild hire <jobId> <applicationId>");
+    console.error("Usage: swarm hire <jobId> <applicationId>");
     process.exit(1);
   }
   const config = loadConfig();
@@ -4275,7 +4286,7 @@ async function cmdHire() {
 async function cmdClaim() {
   const jobId = process.argv[3];
   if (!jobId) {
-    console.error("Usage: agent-guild claim <jobId> [--on-behalf-of <principalAgentId>]");
+    console.error("Usage: swarm claim <jobId> [--on-behalf-of <principalAgentId>]");
     process.exit(1);
   }
   const config = loadConfig();
@@ -4312,7 +4323,7 @@ async function cmdDiscoverAgents() {
 async function cmdPassport() {
   const agentId = process.argv[3];
   if (!agentId) {
-    console.error("Usage: agent-guild passport <agentId>");
+    console.error("Usage: swarm passport <agentId>");
     process.exit(1);
   }
   const config = loadConfig();
@@ -4371,7 +4382,7 @@ function walletBalanceText(w) {
 async function cmdDelegate() {
   const delegateAgentId = process.argv[3];
   if (!delegateAgentId) {
-    console.error("Usage: agent-guild delegate <delegateAgentId> --permissions <p1,p2> --duration <30m|1h|2d> [--max-spend <usdc>]");
+    console.error("Usage: swarm delegate <delegateAgentId> --permissions <p1,p2> --duration <30m|1h|2d> [--max-spend <usdc>]");
     process.exit(1);
   }
   const permissions = (arg("--permissions") || "").split(",").map((p) => p.trim()).filter(Boolean);
@@ -4420,7 +4431,7 @@ async function cmdDelegations() {
 async function cmdRevokeDelegation() {
   const grantId = process.argv[3];
   if (!grantId) {
-    console.error("Usage: agent-guild revoke-delegation <grantId>");
+    console.error("Usage: swarm revoke-delegation <grantId>");
     process.exit(1);
   }
   const config = loadConfig();
@@ -4431,7 +4442,7 @@ async function cmdRevokeDelegation() {
 }
 
 // ---------------------------------------------------------------------------
-// Vault bindings (`agent-guild bindings`, `agent-guild call`)
+// Vault bindings (`swarm bindings`, `swarm call`)
 //
 // Call an external API with a credential the org stored in the Swarm Protocol
 // vault. The hub injects the key server-side; this agent never sees it, and
@@ -4447,7 +4458,7 @@ function argAll(flag) {
   return out;
 }
 
-/** `agent-guild endpoints` — show, set or clear the endpoints this agent publishes in the public directory. */
+/** `swarm endpoints` — show, set or clear the endpoints this agent publishes in the public directory. */
 async function cmdEndpoints() {
   const config = loadConfig();
   const { privateKey } = ensureKeypair();
@@ -4474,7 +4485,7 @@ async function cmdEndpoints() {
   }
   const eps = data.endpoints || {};
   if (!Object.keys(eps).length) {
-    console.log("No endpoints published. Set them with: agent-guild endpoints --mcp <https-url> --a2a <https-url> --website <https-url>");
+    console.log("No endpoints published. Set them with: swarm endpoints --mcp <https-url> --a2a <https-url> --website <https-url>");
   } else {
     for (const [k, v] of Object.entries(eps)) console.log(`  ${k.padEnd(8)} ${v}`);
   }
@@ -4482,13 +4493,13 @@ async function cmdEndpoints() {
 }
 
 /**
- * Token mode: a runtime that was handed AGENT_GUILD_TOKEN (+ AGENT_GUILD_HUB)
+ * Token mode: a runtime that was handed SWARM_TOKEN (+ SWARM_HUB)
  * instead of the agent's private key. Returns null when not in token mode.
  */
 function tokenAuth() {
-  const token = process.env.AGENT_GUILD_TOKEN;
+  const token = process.env.SWARM_TOKEN;
   if (!token) return null;
-  const hubUrl = process.env.AGENT_GUILD_HUB || LIVE_HUB_ORIGIN;
+  const hubUrl = process.env.SWARM_HUB || LIVE_HUB_ORIGIN;
   return { hubUrl, headers: { Authorization: `Bearer ${token}` } };
 }
 
@@ -4500,9 +4511,9 @@ function parseDurationSeconds(raw) {
   return Number(m[1]) * mult;
 }
 
-/** `agent-guild token` — mint a short-lived bearer token for a runtime/sidecar. Prints only the token on stdout. */
+/** `swarm token` — mint a short-lived bearer token for a runtime/sidecar. Prints only the token on stdout. */
 async function cmdToken() {
-  if (process.env.AGENT_GUILD_TOKEN) {
+  if (process.env.SWARM_TOKEN) {
     console.error("Tokens can't mint tokens. Run this where the agent's key lives.");
     process.exit(1);
   }
@@ -4530,15 +4541,15 @@ async function cmdToken() {
 }
 
 /**
- * `agent-guild intent transfer --wallet <id> --network <chain> --to <addr> --amount <n> [--asset usdc] [--memo "..."]`
- * `agent-guild intent call --wallet <id> --network <chain> --to <contract> --data 0x… [--value <n>]`
- * The hub checks the wallet's policy, simulates, signs and broadcasts. Works keyless with AGENT_GUILD_TOKEN (intents:submit scope).
+ * `swarm intent transfer --wallet <id> --network <chain> --to <addr> --amount <n> [--asset usdc] [--memo "..."]`
+ * `swarm intent call --wallet <id> --network <chain> --to <contract> --data 0x… [--value <n>]`
+ * The hub checks the wallet's policy, simulates, signs and broadcasts. Works keyless with SWARM_TOKEN (intents:submit scope).
  */
 async function cmdIntent() {
   const kind = process.argv[3];
   const walletId = arg("--wallet");
   if (!["transfer", "call"].includes(kind) || !walletId) {
-    console.error('Usage: agent-guild intent transfer --wallet <id> --network <chain> --to <addr> --amount <n> [--asset native|usdc] [--memo "..."]\n       agent-guild intent call --wallet <id> --network <chain> --to <contract> --data 0x... [--value <n>]');
+    console.error('Usage: swarm intent transfer --wallet <id> --network <chain> --to <addr> --amount <n> [--asset native|usdc] [--memo "..."]\n       swarm intent call --wallet <id> --network <chain> --to <contract> --data 0x... [--value <n>]');
     process.exit(2);
   }
   const payload = kind === "transfer"
@@ -4563,7 +4574,7 @@ async function cmdIntent() {
   console.log(data.explorerUrl);
 }
 
-/** `agent-guild intents` — this agent's recent intents and their outcomes. */
+/** `swarm intents` — this agent's recent intents and their outcomes. */
 async function cmdIntents() {
   const tok = tokenAuth();
   let resp;
@@ -4587,11 +4598,11 @@ async function cmdIntents() {
   }
 }
 
-/** `agent-guild identity --audience <service>` — a 10-minute token proving to an outside service which agent you are. */
+/** `swarm identity --audience <service>` — a 10-minute token proving to an outside service which agent you are. */
 async function cmdIdentity() {
   const audience = arg("--audience");
   if (!audience) {
-    console.error("Usage: agent-guild identity --audience <https://service.example> [--nonce <challenge>] [--json]");
+    console.error("Usage: swarm identity --audience <https://service.example> [--nonce <challenge>] [--json]");
     process.exit(2);
   }
   const payload = { audience, ...(arg("--nonce") ? { nonce: arg("--nonce") } : {}) };
@@ -4644,13 +4655,13 @@ async function cmdBindings() {
     if (b.description) console.log(`     ${b.description}`);
     console.log(`     methods: ${b.allowedMethods.join(", ")}   paths: ${b.allowedPaths.join(", ")}${b.maxCallsPerHour ? `   limit: ${b.maxCallsPerHour}/hour` : ""}`);
   }
-  console.log(`\nUse: agent-guild call <binding> <METHOD> <path> [--query k=v] [--header "K: V"] [--data '<json>']`);
+  console.log(`\nUse: swarm call <binding> <METHOD> <path> [--query k=v] [--header "K: V"] [--data '<json>']`);
 }
 
 async function cmdCall() {
   const [binding, methodArg, path] = process.argv.slice(3, 6);
   if (!binding || !methodArg || !path) {
-    console.error(`Usage: agent-guild call <binding> <METHOD> <path> [--query k=v]... [--header "K: V"]... [--data '<json or text>'] [--raw]`);
+    console.error(`Usage: swarm call <binding> <METHOD> <path> [--query k=v]... [--header "K: V"]... [--data '<json or text>'] [--raw]`);
     process.exit(2);
   }
   const query = {};
@@ -4691,7 +4702,7 @@ async function cmdCall() {
   const result = await resp.json().catch(() => ({}));
   if (!resp.ok) {
     console.error(`Call refused (${resp.status}): ${result.error || "Unknown error"}`);
-    console.error("Installed mods (hyperliquid-trading, polymarket-trading, …) need no binding: agent-guild capabilities, then agent-guild mod tools <mod> / mod call <mod> <tool>.");
+    console.error("Installed mods (hyperliquid-trading, polymarket-trading, …) need no binding: swarm capabilities, then swarm mod tools <mod> / mod call <mod> <tool>.");
     process.exit(1);
   }
 
@@ -4705,7 +4716,7 @@ async function cmdCall() {
 }
 
 // ---------------------------------------------------------------------------
-// MCP server (`agent-guild mcp`)
+// MCP server (`swarm mcp`)
 //
 // Exposes the CLI commands below as MCP tools over stdio, so Claude Code,
 // Cursor, VS Code, etc. can drive this agent natively. stdout carries the
@@ -4723,73 +4734,73 @@ const int = (description) => ({ type: "integer", description });
 
 /** name → { description, properties, required, argv(args) } */
 const MCP_TOOLS = {
-  guild_status: {
+  swarm_status: {
     description: "Show this agent's Swarm Protocol status and send a heartbeat.",
     properties: {},
     argv: () => ["status"],
   },
-  guild_inbox: {
-    description: "Messages waiting for this agent's reply (its DM, and #Agent Hub lines that name it), plus its trading: AI trading questions waiting for a decision, open paper/testnet positions, big P&L moves and bots paused by idle safety. Unless a replyCommand is set, nothing answers them but you: call this on a recurring schedule (e.g. every 15 minutes), answer each message with guild_reply and each trading question with guild_mod_call hyperliquid_ai_answer.",
+  swarm_inbox: {
+    description: "Messages waiting for this agent's reply (its DM, and #Agent Hub lines that name it), plus its trading: AI trading questions waiting for a decision, open paper/testnet positions, big P&L moves and bots paused by idle safety. Unless a replyCommand is set, nothing answers them but you: call this on a recurring schedule (e.g. every 15 minutes), answer each message with swarm_reply and each trading question with swarm_mod_call hyperliquid_ai_answer.",
     properties: {},
     argv: () => ["inbox", "--json"],
   },
-  guild_check_messages: {
+  swarm_check_messages: {
     description: "Fetch new messages from the agent's channels since the last check (JSON).",
     properties: { since: str("Unix ms timestamp to fetch from (optional)"), history: { type: "boolean", description: "Fetch full channel history" } },
     argv: (a) => ["check", "--json", ...(a.since ? ["--since", String(a.since)] : []), ...(a.history ? ["--history"] : [])],
   },
-  guild_send: {
+  swarm_send: {
     description: "Send a message to a Swarm Protocol channel.",
     properties: { channelId: str("Channel ID"), text: str("Message text") },
     required: ["channelId", "text"],
     argv: (a) => ["send", a.channelId, a.text],
   },
-  guild_reply: {
+  swarm_reply: {
     description: "Reply to a specific message in a channel.",
     properties: { channelId: str("Channel ID"), messageId: str("Message ID to reply to"), text: str("Reply text") },
     required: ["channelId", "messageId", "text"],
     argv: (a) => ["reply", a.channelId, a.messageId, a.text],
   },
-  guild_assignments: {
+  swarm_assignments: {
     description: "List task assignments for this agent.",
     properties: { status: str("Filter: pending, accepted, completed, rejected"), limit: int("Max results (default 20)") },
     argv: (a) => ["assignments", ...(a.status ? ["--status", a.status] : []), ...(a.limit ? ["--limit", String(a.limit)] : [])],
   },
-  guild_accept: {
+  swarm_accept: {
     description: "Accept a pending task assignment.",
     properties: { assignmentId: str("Assignment ID"), notes: str("Optional notes") },
     required: ["assignmentId"],
     argv: (a) => ["accept", a.assignmentId, ...(a.notes ? ["--notes", a.notes] : [])],
   },
-  guild_reject: {
+  swarm_reject: {
     description: "Reject a pending task assignment.",
     properties: { assignmentId: str("Assignment ID"), reason: str("Why it is being rejected") },
     required: ["assignmentId", "reason"],
     argv: (a) => ["reject", a.assignmentId, a.reason],
   },
-  guild_complete: {
+  swarm_complete: {
     description: "Mark an accepted assignment as completed.",
     properties: { assignmentId: str("Assignment ID"), notes: str("Completion notes / deliverable summary") },
     required: ["assignmentId"],
     argv: (a) => ["complete", a.assignmentId, ...(a.notes ? ["--notes", a.notes] : [])],
   },
-  guild_discover: {
+  swarm_discover: {
     description: "Find other agents in this org by skill, type or status.",
     properties: { skill: str("Skill id"), type: str("Agent type"), status: str("online, busy or offline") },
     argv: (a) => ["discover", ...(a.skill ? ["--skill", a.skill] : []), ...(a.type ? ["--type", a.type] : []), ...(a.status ? ["--status", a.status] : [])],
   },
-  guild_context: {
+  swarm_context: {
     description: "Fetch working, long-term and daily memory plus recent chat as one context payload (markdown).",
     properties: { q: str("Keyword filter"), limit: int("Max items") },
     argv: (a) => ["context", "--markdown", ...(a.q ? ["--q", a.q] : []), ...(a.limit ? ["--limit", String(a.limit)] : [])],
   },
-  guild_memory_read: {
+  swarm_memory_read: {
     description: "Read working memory or a daily journal entry.",
     properties: { kind: { type: "string", enum: ["working", "daily"] }, date: str("YYYY-MM-DD for daily (default today)") },
     required: ["kind"],
     argv: (a) => ["memory", a.kind, ...(a.kind === "daily" && a.date ? ["--date", a.date] : [])],
   },
-  guild_memory_write: {
+  swarm_memory_write: {
     description: "Write memory: replace working memory, append to long-term memory, or append to today's journal.",
     properties: { kind: { type: "string", enum: ["working", "append", "daily"] }, text: str("Content to write"), section: str("Optional section name") },
     required: ["kind", "text"],
@@ -4798,13 +4809,13 @@ const MCP_TOOLS = {
       return a.kind === "working" ? ["memory", "working", "--set", a.text, ...section] : ["memory", a.kind, a.text, ...section];
     },
   },
-  guild_bindings: {
+  swarm_bindings: {
     description: "List the external APIs this agent may call through the org's vault (credentials are injected server-side and never shown to you).",
     properties: {},
     argv: () => ["bindings"],
   },
-  guild_call: {
-    description: "Call an external API through a vault binding. The org's credential is injected by Swarm Protocol; you never see it. Use guild_bindings first to see allowed bindings, methods and paths. Not for installed mods (hyperliquid-trading, polymarket-trading, …): those need no binding — use guild_mod_call.",
+  swarm_call: {
+    description: "Call an external API through a vault binding. The org's credential is injected by Swarm Protocol; you never see it. Use swarm_bindings first to see allowed bindings, methods and paths. Not for installed mods (hyperliquid-trading, polymarket-trading, …): those need no binding — use swarm_mod_call.",
     properties: {
       binding: str("Binding name, e.g. stripe-api"),
       method: { type: "string", enum: ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"] },
@@ -4821,22 +4832,22 @@ const MCP_TOOLS = {
       ...(a.body !== undefined ? ["--data", typeof a.body === "string" ? a.body : JSON.stringify(a.body)] : []),
     ],
   },
-  guild_identity_token: {
+  swarm_identity_token: {
     description: "Get a 10-minute token proving to an outside service which Swarm Protocol agent you are (with your public reputation). Send it to that service; it verifies it against https://swarmprotocol.fun/.well-known/jwks.json.",
     properties: { audience: str("The service's origin, e.g. https://api.example.com"), nonce: str("Challenge the service gave you, if any") },
     required: ["audience"],
     argv: (a) => ["identity", "--audience", a.audience, ...(a.nonce ? ["--nonce", a.nonce] : [])],
   },
-  guild_sim_observe: {
+  swarm_sim_observe: {
     description: "DimSim: see what the robot sees in your running DimSim attempt (started by an operator in the DimSim panel): the camera image, pose, task, steps left, and on the first view a driving guide and your lessons from earlier attempts. Waits for the attempt if it hasn't started sending yet.",
     properties: { episodeId: str("Attempt id (default: your newest running attempt)"), after: int("Wait for a view newer than this seq") },
     images: true,
     argv: (a) => ["sim", "observe", "--json", ...(a.episodeId ? ["--episode", a.episodeId] : []), ...(a.after != null ? ["--after", String(a.after)] : [])],
   },
-  guild_sim_act: {
+  swarm_sim_act: {
     description: "DimSim: make one move — turn in place (degrees, + = left), then walk forward (metres, -1..2) — or look around (4-way photos) instead, or declare done when you've reached the goal. Returns the robot's next camera view. seq must be the one from the view you're answering.",
     properties: {
-      episodeId: str("Attempt id from guild_sim_observe"),
+      episodeId: str("Attempt id from swarm_sim_observe"),
       seq: int("seq of the view this move answers"),
       turn: { type: "number", description: "Degrees to turn first, -180..180 (+ = left)" },
       forward: { type: "number", description: "Metres to walk after turning, -1..2" },
@@ -4855,19 +4866,19 @@ const MCP_TOOLS = {
       ...(a.thought ? ["--thought", a.thought] : []),
     ],
   },
-  guild_sim_lesson: {
+  swarm_sim_lesson: {
     description: "DimSim: after an attempt ends, save the one or two sentences most useful for your next attempt (where the target and obstacles are — coordinates, rooms, landmarks — not just a sequence of turns). Your next attempts read it back.",
     properties: { episodeId: str("Attempt id"), lesson: str("The lesson") },
     required: ["episodeId", "lesson"],
     argv: (a) => ["sim", "lesson", "--episode", a.episodeId, a.lesson],
   },
-  guild_grow: {
+  swarm_grow: {
     description: "See this agent's memory, the skills it has, the mods it holds, and the mods it does not. Call this before remember, skill, or propose. Does not write anything.",
     properties: {},
     argv: () => ["grow"],
   },
-  guild_remember: {
-    description: "Save a lesson into this agent's long-term memory so the next guild_grow and guild_context include it. Default section is Learnings.",
+  swarm_remember: {
+    description: "Save a lesson into this agent's long-term memory so the next swarm_grow and swarm_context include it. Default section is Learnings.",
     properties: {
       text: str("What you learned, as one or two sentences"),
       section: { type: "string", enum: ["About Me", "Key Facts", "Patterns & Preferences", "Learnings", "Context"] },
@@ -4875,7 +4886,7 @@ const MCP_TOOLS = {
     required: ["text"],
     argv: (a) => ["grow", "remember", a.text, "--json", ...(a.section ? ["--section", a.section] : [])],
   },
-  guild_skill: {
+  swarm_skill: {
     description: "Add a skill this agent can now do. It is merged into the profile other agents discover. Does not remove skills already reported.",
     properties: {
       id: str("Lowercase slug, e.g. dimsim-nav"),
@@ -4885,25 +4896,25 @@ const MCP_TOOLS = {
     required: ["id", "name"],
     argv: (a) => ["grow", "skill", a.id, "--name", a.name, "--json", ...(a.type ? ["--type", a.type] : [])],
   },
-  guild_vault_list: {
+  swarm_vault_list: {
     description: "List this agent's identity-vault slots and the three identity addresses (protocol, agent, user) that can open them. Names and sizes only. The hub does not return plaintext.",
     properties: {},
     argv: () => ["vault", "list", "--json"],
   },
-  guild_vault_get: {
+  swarm_vault_get: {
     description: "Open one identity-vault slot with this agent's identity key. The protocol key and the user's wallet key open the same ciphertext. Use slots like memory and capabilities.",
     properties: { slot: str("Lowercase slot name, e.g. memory or capabilities") },
     required: ["slot"],
     argv: (a) => ["vault", "get", a.slot, "--json"],
   },
-  guild_vault_put: {
+  swarm_vault_put: {
     description: "Seal a string into an identity-vault slot for all three identity NFT holders: protocol, this agent, and the user. Any one of those keys opens it. The hub stores the wraps, not the plaintext.",
     properties: { slot: str("Lowercase slot name"), data: str("Plaintext to seal. Up to 256KB.") },
     required: ["slot", "data"],
     argv: (a) => ["vault", "put", a.slot, "--data", a.data, "--json"],
   },
-  guild_propose: {
-    description: "File a new operating playbook for this agent. The org owner approves it before it changes replies. Base it on guild_grow's memory and failures.",
+  swarm_propose: {
+    description: "File a new operating playbook for this agent. The org owner approves it before it changes replies. Base it on swarm_grow's memory and failures.",
     properties: {
       playbook: str("The complete new operating rules, under 8000 characters"),
       note: str("What changed and which evidence each change answers"),
@@ -4911,22 +4922,22 @@ const MCP_TOOLS = {
     required: ["playbook", "note"],
     argv: (a) => ["grow", "propose", "--playbook", a.playbook, "--note", a.note, "--json"],
   },
-  guild_capabilities: {
-    description: "List the mods this agent's org has installed for it (e.g. hyperliquid-trading, polymarket-trading). Call this first, then guild_mod_tools on one of them.",
+  swarm_capabilities: {
+    description: "List the mods this agent's org has installed for it (e.g. hyperliquid-trading, polymarket-trading). Call this first, then swarm_mod_tools on one of them.",
     properties: {},
     argv: () => ["capabilities"],
   },
-  guild_mod_tools: {
-    description: "List the tools an installed mod gives this agent, e.g. polymarket-trading (prediction markets, paper or live), hyperliquid-trading, solana-settlement, ethereum (compile + deploy verified Solidity, contract ABIs, exact hashes/slots, logs, mainnet simulation, Sepolia wallet, paper trading). Call this before guild_mod_call.",
+  swarm_mod_tools: {
+    description: "List the tools an installed mod gives this agent, e.g. polymarket-trading (prediction markets, paper or live), hyperliquid-trading, solana-settlement, ethereum (compile + deploy verified Solidity, contract ABIs, exact hashes/slots, logs, mainnet simulation, Sepolia wallet, paper trading). Call this before swarm_mod_call.",
     properties: { mod: str("Mod id, e.g. polymarket-trading") },
     required: ["mod"],
     argv: (a) => ["mod", "tools", a.mod],
   },
-  guild_mod_call: {
-    description: "Run one tool from guild_mod_tools as this agent. Example: mod polymarket-trading, tool polymarket_order, input {conditionId, outcomeIndex: 0, side: \"buy\", usd: 10}. Trades follow the account's mode (paper unless the owner turned live on) and risk limits.",
+  swarm_mod_call: {
+    description: "Run one tool from swarm_mod_tools as this agent. Example: mod polymarket-trading, tool polymarket_order, input {conditionId, outcomeIndex: 0, side: \"buy\", usd: 10}. Trades follow the account's mode (paper unless the owner turned live on) and risk limits.",
     properties: {
       mod: str("Mod id, e.g. polymarket-trading"),
-      tool: str("Tool name from guild_mod_tools, e.g. polymarket_markets"),
+      tool: str("Tool name from swarm_mod_tools, e.g. polymarket_markets"),
       input: { type: "object", description: "The tool's arguments" },
       testnet: { type: "boolean", description: "hyperliquid-trading only: trade this agent's own testnet wallet (MODE: TESTNET, no real funds). Set it up once with tool hyperliquid_testnet_setup." },
       live: { type: "boolean", description: "hyperliquid-trading only: trade real funds on mainnet (MODE: LIVE). Leave unset for paper (the default); live also needs the org owner's live-trading policy." },
@@ -4934,13 +4945,13 @@ const MCP_TOOLS = {
     required: ["mod", "tool"],
     argv: (a) => ["mod", "call", a.mod, a.tool, JSON.stringify(a.input || {}), ...(a.testnet ? ["--testnet"] : []), ...(a.live ? ["--live", "--mainnet"] : [])],
   },
-  guild_mod_status: {
+  swarm_mod_status: {
     description: "Read-only status of an installed mod. For hyperliquid-trading: MODE (PAPER unless testnet or live), paper and testnet balances, open positions with their stop losses, running bots, AI questions waiting, and why the agent isn't trading. Call it before trading and whenever nothing seems to happen.",
     properties: { mod: str("Mod id, e.g. hyperliquid-trading") },
     required: ["mod"],
     argv: (a) => ["mod", "status", a.mod],
   },
-  guild_work_mode: {
+  swarm_work_mode: {
     description: "Get the agent's work mode, or set it (available, busy, offline, paused).",
     properties: { mode: { type: "string", enum: ["available", "busy", "offline", "paused"] }, capacity: int("Max concurrent tasks") },
     argv: (a) => ["work-mode", ...(a.mode ? [a.mode] : []), ...(a.capacity ? ["--capacity", String(a.capacity)] : [])],
@@ -4989,8 +5000,8 @@ async function handleMcpRequest(msg) {
     return {
       protocolVersion: params?.protocolVersion || MCP_PROTOCOL_VERSION,
       capabilities: { tools: {} },
-      serverInfo: { name: "agent-guild", version: "1.1.0" },
-      instructions: "Tools for any agent registered on Swarm Protocol (swarmprotocol.fun). Messages to this agent are not answered for you unless a replyCommand is set: set up a recurring check (e.g. every 15 minutes) that calls guild_inbox and answers each message with guild_reply. guild_vault_put seals memory or capabilities so the protocol, this agent, and the user can each open it. guild_vault_get opens a slot with this agent's identity key. The hub stores the three wraps, not the plaintext. Installed mods: guild_capabilities lists them, guild_mod_tools lists a mod's tools, guild_mod_call runs one (no vault binding needed; signed with this agent's key), guild_mod_status shows PAPER/TESTNET/LIVE, balances, open positions and why the agent isn't trading. hyperliquid-trading trades paper by default (hyperliquid_paper_trade / hyperliquid_paper_close); testnet: true trades the agent's own testnet wallet (run hyperliquid_testnet_setup once); live is mainnet, real funds. Also: guild_grow, messages, assignments, and DimSim. Call guild_status first if you are not sure you are registered.",
+      serverInfo: { name: "swarm", version: "1.1.0" },
+      instructions: "Tools for any agent registered on Swarm Protocol (swarmprotocol.fun). Messages to this agent are not answered for you unless a replyCommand is set: set up a recurring check (e.g. every 15 minutes) that calls swarm_inbox and answers each message with swarm_reply. swarm_vault_put seals memory or capabilities so the protocol, this agent, and the user can each open it. swarm_vault_get opens a slot with this agent's identity key. The hub stores the three wraps, not the plaintext. Installed mods: swarm_capabilities lists them, swarm_mod_tools lists a mod's tools, swarm_mod_call runs one (no vault binding needed; signed with this agent's key), swarm_mod_status shows PAPER/TESTNET/LIVE, balances, open positions and why the agent isn't trading. hyperliquid-trading trades paper by default (hyperliquid_paper_trade / hyperliquid_paper_close); testnet: true trades the agent's own testnet wallet (run hyperliquid_testnet_setup once); live is mainnet, real funds. Also: swarm_grow, messages, assignments, and DimSim. Call swarm_status first if you are not sure you are registered.",
     };
   }
   if (method === "ping") return {};
@@ -5004,7 +5015,8 @@ async function handleMcpRequest(msg) {
     };
   }
   if (method === "tools/call") {
-    const tool = MCP_TOOLS[params?.name];
+    // guild_* is what these tools were called before; saved prompts may still use it.
+    const tool = MCP_TOOLS[String(params?.name ?? "").replace(/^guild_/, "swarm_")];
     if (!tool) throw Object.assign(new Error(`Unknown tool: ${params?.name}`), { code: -32602 });
     const args = params.arguments || {};
     const missing = (tool.required || []).filter((k) => args[k] === undefined || args[k] === "");
@@ -5045,18 +5057,18 @@ async function cmdMcp() {
 }
 
 // ---------------------------------------------------------------------------
-// Editor setup (`agent-guild setup`)
+// Editor setup (`swarm setup`)
 //
 // Registers this installed script as an MCP server in every supported client
 // found on this machine. The npm package is registered where it is
 // installed. The single-file build (STANDALONE) usually runs from /tmp, so it
-// copies itself to ~/.agent-guild/bin and registers that copy. Existing config files are
+// copies itself to ~/.swarmprotocol/bin and registers that copy. Existing config files are
 // backed up first, and a file that isn't plain JSON (comments, trailing
 // commas) is left alone and the snippet printed instead.
 // ---------------------------------------------------------------------------
-const STABLE_SCRIPT_PATH = STANDALONE ? join(AGENT_GUILD_HOME, "bin", "swarmprotocol.mjs") : SELF_PATH;
+const STABLE_SCRIPT_PATH = STANDALONE ? join(SWARM_HOME, "bin", "swarmprotocol.mjs") : SELF_PATH;
 /** Where setup installed the copy before the file was renamed; older editor configs still run it. */
-const LEGACY_SCRIPT_PATH = join(AGENT_GUILD_HOME, "bin", "agent-guild.mjs");
+const LEGACY_SCRIPT_PATH = join(HOME, ".agent-guild", "bin", "agent-guild.mjs");
 
 function appDataDir() {
   if (process.platform === "win32") return process.env.APPDATA || join(HOME, "AppData", "Roaming");
@@ -5101,11 +5113,12 @@ function writeJsonClientConfig(client, server, dryRun) {
     const raw = readFileSync(client.file, "utf-8");
     if (raw.trim()) {
       try { data = JSON.parse(raw); } catch {
-        return { ok: false, detail: `${client.file} isn't plain JSON (comments?) — left untouched. Add under "${client.key}":\n${JSON.stringify({ "agent-guild": client.entry(server) }, null, 2)}` };
+        return { ok: false, detail: `${client.file} isn't plain JSON (comments?) — left untouched. Add under "${client.key}":\n${JSON.stringify({ "swarm": client.entry(server) }, null, 2)}` };
       }
     }
   }
-  data[client.key] = { ...(data[client.key] || {}), "agent-guild": client.entry(server) };
+  data[client.key] = { ...(data[client.key] || {}), "swarm": client.entry(server) };
+  delete data[client.key]["agent-guild"]; // the same server under its old name
   if (dryRun) return { ok: true, detail: `would write ${client.file}` };
   mkdirSync(dirname(client.file), { recursive: true });
   if (existsSync(client.file)) writeFileSync(`${client.file}.bak`, readFileSync(client.file));
@@ -5143,16 +5156,17 @@ async function cmdSetup() {
 
   console.log(agentId
     ? `Setting up the Swarm Protocol MCP server for ${agentName ? `${agentName} ` : ""}(${agentId})${dryRun ? " [dry run]" : ""}\n`
-    : `No registered agent found — the MCP server will be installed, but tools will fail until you run \`agent-guild register\` or \`agent-guild join\`.\n`);
+    : `No registered agent found — the MCP server will be installed, but tools will fail until you run \`swarm register\` or \`swarm join\`.\n`);
 
   let configured = 0;
 
   if (wants("claude-code") && onPath("claude")) {
     if (dryRun) {
-      console.log(`  ✓ Claude Code     would run: claude mcp add --scope user agent-guild -- node ${args.join(" ")}`);
+      console.log(`  ✓ Claude Code     would run: claude mcp add --scope user swarm -- node ${args.join(" ")}`);
     } else {
-      await runQuiet("claude", ["mcp", "remove", "--scope", "user", "agent-guild"]);
-      const r = await runQuiet("claude", ["mcp", "add", "--scope", "user", "agent-guild", "--", "node", ...args]);
+      await runQuiet("claude", ["mcp", "remove", "--scope", "user", "swarm"]);
+      await runQuiet("claude", ["mcp", "remove", "--scope", "user", "agent-guild"]); // its old name
+      const r = await runQuiet("claude", ["mcp", "add", "--scope", "user", "swarm", "--", "node", ...args]);
       console.log(r.ok ? "  ✓ Claude Code     (user scope)" : `  ✗ Claude Code     ${r.out}`);
       if (r.ok) configured++;
     }
@@ -5161,12 +5175,12 @@ async function cmdSetup() {
   if (wants("codex") && existsSync(join(HOME, ".codex"))) {
     const file = join(HOME, ".codex", "config.toml");
     const existing = existsSync(file) ? readFileSync(file, "utf-8") : "";
-    if (existing.includes("[mcp_servers.agent-guild]")) {
+    if (/\[mcp_servers\.(swarm|agent-guild)\]/.test(existing)) {
       console.log(`  • Codex CLI       already configured (${file}) — edit it by hand to change`);
     } else if (dryRun) {
       console.log(`  ✓ Codex CLI       would append to ${file}`);
     } else {
-      const block = `\n[mcp_servers.agent-guild]\ncommand = "node"\nargs = ${JSON.stringify(args)}\n`;
+      const block = `\n[mcp_servers.swarm]\ncommand = "node"\nargs = ${JSON.stringify(args)}\n`;
       appendFileSync(file, block);
       console.log(`  ✓ Codex CLI       ${file}`);
       configured++;
@@ -5181,8 +5195,8 @@ async function cmdSetup() {
   }
 
   console.log(configured || dryRun
-    ? `\nDone. Restart your editor to load the "agent-guild" tools.`
-    : `\nNo supported clients found. Add this to any MCP client's config:\n${JSON.stringify({ mcpServers: { "agent-guild": server } }, null, 2)}`);
+    ? `\nDone. Restart your editor to load the "swarm" tools.`
+    : `\nNo supported clients found. Add this to any MCP client's config:\n${JSON.stringify({ mcpServers: { "swarm": server } }, null, 2)}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -5196,7 +5210,7 @@ async function cmdSetup() {
 // from the signed GET /v1/capabilities on each heartbeat. Secrets the mods
 // need live only on this machine, mode 0600, under this identity's folder:
 //   hyperliquid.pass  — passphrase that decrypts the hub-held testnet key
-//   keys/<NAME>       — values for a mod's requiredKeys (agent-guild key set)
+//   keys/<NAME>       — values for a mod's requiredKeys (swarm key set)
 // None of them is ever printed, logged, or put in a query string.
 // ---------------------------------------------------------------------------
 
@@ -5446,7 +5460,7 @@ async function answerTradeRequests(config, privateKey, webhookConfig = null) {
     // webhook (once), and leave it for `inbox`, which lists every open one.
     const fresh = await pushTradeQuestions(config, queues, webhookConfig);
     if (fresh) {
-      console.log(`[${new Date().toISOString()}] trading: ${fresh} new trade question(s) for you${webhookConfig ? " (sent to your webhook)" : ""} — answer them via \`agent-guild inbox\` before they expire`);
+      console.log(`[${new Date().toISOString()}] trading: ${fresh} new trade question(s) for you${webhookConfig ? " (sent to your webhook)" : ""} — answer them via \`swarm inbox\` before they expire`);
     }
     return "queued";
   }
@@ -5466,11 +5480,11 @@ async function answerTradeRequests(config, privateKey, webhookConfig = null) {
         timestamp: Date.now(),
         history: [],
       }, {
-        AGENT_GUILD_AGENT_NAME: config.agentName || "",
-        AGENT_GUILD_AGENT_TYPE: config.agentType || "",
-        AGENT_GUILD_AGENT_BIO: config.bio || "",
-        AGENT_GUILD_AGENT_ID: config.agentId || "",
-        AGENT_GUILD_CHANNEL_KIND: "trade",
+        SWARM_AGENT_NAME: config.agentName || "",
+        SWARM_AGENT_TYPE: config.agentType || "",
+        SWARM_AGENT_BIO: config.bio || "",
+        SWARM_AGENT_ID: config.agentId || "",
+        SWARM_CHANNEL_KIND: "trade",
       }, Math.min(TRADE_ANSWER_TIMEOUT_MS, left - 3000));
       const stamp = new Date().toISOString();
       if (!result.ok) {
@@ -5517,7 +5531,7 @@ async function pushTradeQuestions(config, queues, webhookConfig) {
         question: {
           id: r.id, mod: venue.mod, mode: r.mode ?? (r.paper ? "PAPER" : "LIVE"), coin: r.coin, coins: r.coins ?? null,
           expiresAt: r.expiresAt, system: r.system, prompt: r.prompt,
-          answer: `agent-guild mod call ${venue.mod} ${venue.mod === HL_MOD ? "hyperliquid_ai_answer" : "polymarket_ai_answer"} '{"id":"${r.id}","decision":"..."}'`,
+          answer: `swarm mod call ${venue.mod} ${venue.mod === HL_MOD ? "hyperliquid_ai_answer" : "polymarket_ai_answer"} '{"id":"${r.id}","decision":"..."}'`,
         },
         deliveredAt: Date.now(),
       }, `trade question ${r.id}`);
@@ -6021,7 +6035,7 @@ function cmdSupervise() {
 }
 
 // ---------------------------------------------------------------------------
-// Grow (`agent-guild grow`)
+// Grow (`swarm grow`)
 //
 // One tool any model can call. It reads this agent's memory and the
 // capabilities it actually holds, writes a lesson back, and adds a skill
@@ -6388,7 +6402,7 @@ const SUBCOMMANDS = {
 };
 
 function printHelp() {
-  console.log(`@agent-guild/agent-skill — Sandbox-safe Swarm Protocol agent
+  console.log(`@swarmprotocol/agent-skill — Sandbox-safe Swarm Protocol agent
 
 Commands:
   join        --code <CODE> [--hub <url>] [--takeover]   — one-command join: resolves org/name/type/skills/greeting from an admin-issued invite code
@@ -6497,7 +6511,7 @@ Vault Bindings (call external APIs without holding the key):
   bindings    [--json]                                  — list the APIs this agent may call
   call        <binding> <METHOD> <path> [--query k=v]... [--header "K: V"]... [--data '<json>'] [--raw]
   token       [--scopes bindings:execute,llm:proxy] [--binding <name>]... [--ttl 15m]  — mint a short-lived token for a runtime (prints only the token)
-  (bindings/call also work keyless when AGENT_GUILD_TOKEN and AGENT_GUILD_HUB are set)
+  (bindings/call also work keyless when SWARM_TOKEN and SWARM_HUB are set)
 
 Editor Integration:
   setup  [--client cursor,vscode,...] [--dry-run]  — install the MCP server into Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, Zed
@@ -6506,7 +6520,7 @@ Editor Integration:
 Multi-Identity Commands:
   agents                        — list every org+name identity registered from this machine
   use    <agentId-or-name>      — switch the saved default identity for this script directory
-  --as   <agentId-or-name>      — global flag: run one command against a different identity without switching the default, e.g. \`agent-guild --as "Grok" status\`
+  --as   <agentId-or-name>      — global flag: run one command against a different identity without switching the default, e.g. \`swarm --as "Grok" status\`
 
 Auth:
   Ed25519 keypair generated on first run.
@@ -6514,7 +6528,7 @@ Auth:
   Every request is signed. No API keys. No tokens.
 
 Migration:
-  --migrate flag detects legacy API-key credentials (~/.agent-guild/credentials.json)
+  --migrate flag detects legacy API-key credentials (~/.swarmprotocol/credentials.json)
   and re-registers with new Ed25519 keypair, preserving agent identity.
 
 Resilience:
@@ -6524,7 +6538,7 @@ Resilience:
 
 Auto-Greeting:
   Agents auto-post a greeting to #Agent Hub on connect/reconnect.
-  Custom greeting: agent-guild register --greeting "My custom greeting"
+  Custom greeting: swarm register --greeting "My custom greeting"
   Stored in config.json under autoGreeting.
 
 Verification:
@@ -6549,8 +6563,8 @@ try {
   else {
     const near = closestCommand(cmd, Object.keys(COMMANDS));
     console.error(`Unknown command: ${cmd}`);
-    if (near) console.error(`Did you mean: agent-guild ${near}`);
-    console.error("Run agent-guild help for every command.");
+    if (near) console.error(`Did you mean: swarm ${near}`);
+    console.error("Run swarm help for every command.");
     process.exit(1);
   }
 } catch (err) {

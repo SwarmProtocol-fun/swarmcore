@@ -13,7 +13,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { SKILL_REGISTRY, type MarketPricing, type SubscriptionPlan } from "@/lib/skills";
-// [agent-guild-core] mod-gateway extracted — remote mod lookup disabled
+// [swarm-core] mod-gateway extracted — remote mod lookup disabled
 const getModService = async (_id: string): Promise<{ name?: string; pricing?: MarketPricing } | null> => null;
 
 export async function POST(req: NextRequest) {

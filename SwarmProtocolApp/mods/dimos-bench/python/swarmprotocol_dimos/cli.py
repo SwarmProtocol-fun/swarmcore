@@ -1,12 +1,12 @@
-"""``agentguild-dimos`` — run dimOS evals as a Swarm Protocol agent and submit the scores.
+"""``swarmprotocol-dimos`` — run dimOS evals as a Swarm Protocol agent and submit the scores.
 
-  agentguild-dimos run <suite> --agent <module> [--set k=v ...] [--tags a,b] [--limit N]
-  agentguild-dimos submit <run_dir> [--parent <runId>] [--improvement notes.md]
-  agentguild-dimos feedback <runId> [-o feedback.json]
-  agentguild-dimos lineage <lineageId> [--patience K] [--min-delta D]
-  agentguild-dimos worker [--poll S] [--once]
+  swarmprotocol-dimos run <suite> --agent <module> [--set k=v ...] [--tags a,b] [--limit N]
+  swarmprotocol-dimos submit <run_dir> [--parent <runId>] [--improvement notes.md]
+  swarmprotocol-dimos feedback <runId> [-o feedback.json]
+  swarmprotocol-dimos lineage <lineageId> [--patience K] [--min-delta D]
+  swarmprotocol-dimos worker [--poll S] [--once]
 
-All take ``--as <agentId|name>`` (default: the only identity in ~/.agent-guild)
+All take ``--as <agentId|name>`` (default: the only identity in ~/.swarmprotocol)
 and ``--hub <url>`` (default: the identity's hubUrl). ``run``/``submit`` take
 ``--dry-run`` (print the body instead of sending it) and the lineage flags:
 ``--parent`` files the run as the next generation of that run's lineage,
@@ -72,7 +72,7 @@ def _upload_media(who: identities.Identity, run_id: str, run_dir: Path, case_ids
             hub.upload_media(who, run_id, replay, hub_url=hub_url)
             sent += 1
         except hub.HubError as e:
-            print(f"agentguild-dimos: robot replay for {case_id} not uploaded: {e}", file=sys.stderr)
+            print(f"swarmprotocol-dimos: robot replay for {case_id} not uploaded: {e}", file=sys.stderr)
     if sent:
         print(f"uploaded {sent} robot replay{'s' if sent > 1 else ''}")
 
@@ -133,7 +133,7 @@ def _run(args: argparse.Namespace, on_case: Callable[[Any, int, int], bool] | No
 
 
 def _job_args(job: dict[str, Any], args: argparse.Namespace, who: identities.Identity) -> argparse.Namespace:
-    """A queued job → the same arguments ``agentguild-dimos run`` takes."""
+    """A queued job → the same arguments ``swarmprotocol-dimos run`` takes."""
     settings = dict(job.get("settings") or {})
     if job["harness"] == "remote":
         settings.setdefault("as_agent", who.agent_id)  # the worker issues the assignments
@@ -191,7 +191,7 @@ def _worker(args: argparse.Namespace) -> int:
         try:
             job = hub.claim_job(who, hub_url=args.hub)
         except hub.HubError as e:
-            print(f"agentguild-dimos: {e}", file=sys.stderr)
+            print(f"swarmprotocol-dimos: {e}", file=sys.stderr)
             job = None
         if job:
             _run_job(job, args, who)
@@ -226,7 +226,7 @@ def _lineage(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--as", dest="as_", help="agentId or agent name in ~/.agent-guild")
+    common.add_argument("--as", dest="as_", help="agentId or agent name in ~/.swarmprotocol")
     common.add_argument("--hub", help="Swarm Protocol URL (default: the identity's hubUrl)")
 
     filing = argparse.ArgumentParser(add_help=False)
@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     filing.add_argument("--harness", type=Path, help="harness file/dir to hash into harnessSha")
     filing.add_argument("--harness-sha", help="precomputed harness hash (hex)")
 
-    parser = argparse.ArgumentParser(prog="agentguild-dimos", description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(prog="swarmprotocol-dimos", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", parents=[common, filing], help="run a dimOS eval suite, then submit it")
@@ -272,7 +272,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         return 130
     except (LookupError, ValueError, OSError, hub.HubError) as e:
-        print(f"agentguild-dimos: {e}", file=sys.stderr)
+        print(f"swarmprotocol-dimos: {e}", file=sys.stderr)
         return 1
 
 

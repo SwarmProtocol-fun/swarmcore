@@ -191,7 +191,7 @@ GET /api/compute/computers/{id}/status
   "name": "dev-environment",
   "status": "starting",
   "provider": "azure",
-  "providerInstanceId": "agent-guild-dev-123",
+  "providerInstanceId": "swarm-dev-123",
 
   "timing": {
     "createdAt": "2026-03-23T10:00:00Z",
@@ -443,16 +443,16 @@ hub.on("computer_status_changed", (msg) => {
 
 ```typescript
 // Prometheus metrics
-agent_guild_computer_state_transitions_total{from="starting", to="running"} 145
-agent_guild_computer_state_transitions_total{from="starting", to="error"} 3
+swarm_computer_state_transitions_total{from="starting", to="running"} 145
+swarm_computer_state_transitions_total{from="starting", to="error"} 3
 
-agent_guild_computer_auto_recoveries_total 3
-agent_guild_computer_force_resets_total 1
+swarm_computer_auto_recoveries_total 3
+swarm_computer_force_resets_total 1
 
-agent_guild_computer_state_duration_seconds{state="starting"} 120 // P99
-agent_guild_computer_state_duration_seconds{state="stopping"} 30  // P99
+swarm_computer_state_duration_seconds{state="starting"} 120 // P99
+swarm_computer_state_duration_seconds{state="stopping"} 30  // P99
 
-agent_guild_computer_stuck_instances{state="starting"} 0 // Current count
+swarm_computer_stuck_instances{state="starting"} 0 // Current count
 ```
 
 ### Alerts
@@ -460,7 +460,7 @@ agent_guild_computer_stuck_instances{state="starting"} 0 // Current count
 ```yaml
 # Alert: Instance stuck > 15 minutes
 - alert: ComputerStuckLong
-  expr: time() - agent_guild_computer_status_updated_timestamp > 900
+  expr: time() - swarm_computer_status_updated_timestamp > 900
   labels:
     severity: critical
   annotations:
@@ -468,7 +468,7 @@ agent_guild_computer_stuck_instances{state="starting"} 0 // Current count
 
 # Alert: High auto-recovery rate
 - alert: HighAutoRecoveryRate
-  expr: rate(agent_guild_computer_auto_recoveries_total[5m]) > 0.1
+  expr: rate(swarm_computer_auto_recoveries_total[5m]) > 0.1
   labels:
     severity: warning
   annotations:

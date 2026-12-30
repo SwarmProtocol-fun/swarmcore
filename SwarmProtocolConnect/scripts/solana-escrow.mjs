@@ -1,5 +1,5 @@
 /**
- * On-chain signing bridge for the agent_guild Solana program's Task escrow
+ * On-chain signing bridge for the swarm Solana program's Task escrow
  * (claimTask / submitDelivery) — the gig-order counterpart to cmdSettle's
  * hub-mediated payout. Unlike cmdSettle, these two instructions require the
  * AGENT'S OWN keypair to sign (the program checks claimant == signer), so
@@ -23,8 +23,8 @@ import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const idl = JSON.parse(readFileSync(join(__dirname, "swarmprotocol-idl.json"), "utf-8"));
 
-export const AGENT_GUILD_PROGRAM_ID = new PublicKey(
-  process.env.AGENT_GUILD_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",
+export const SWARM_PROGRAM_ID = new PublicKey(
+  process.env.SWARM_SOLANA_PROGRAM_ID || process.env.AGENT_GUILD_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",
 );
 
 export const SOLANA_RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
@@ -60,7 +60,7 @@ export function taskPda(taskId) {
   const id = BN.isBN(taskId) ? taskId : new BN(taskId);
   return PublicKey.findProgramAddressSync(
     [Buffer.from("task"), id.toArrayLike(Buffer, "le", 8)],
-    AGENT_GUILD_PROGRAM_ID,
+    SWARM_PROGRAM_ID,
   )[0];
 }
 

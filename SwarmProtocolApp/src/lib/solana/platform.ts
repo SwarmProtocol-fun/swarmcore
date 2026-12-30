@@ -101,7 +101,7 @@ export async function updateCreditOnChain(
  * Mints a soulbound reputation token for an agent: a fresh supply-1/decimals-0
  * SPL mint, minted into the agent's associated token account, which is then
  * frozen — the standard non-transferable "frozen SPL token" pattern. Replaces
- * the Solidity `AgentGuildAgentIdentityNFT.mintAgentNFT` soulbound ERC-721.
+ * the Solidity `SwarmProtocolAgentIdentityNFT.mintAgentNFT` soulbound ERC-721.
  */
 export async function mintIdentityToken(agentAddr: string): Promise<{ mint?: string }> {
     const keypair = getPlatformKeypair();

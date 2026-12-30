@@ -8,7 +8,7 @@
  * Two forms, both single-use:
  *   - setup token  (`agr_…`, 24h): minted by the dashboard for the setup
  *     prompt; stored only as its SHA-256 in agentRegistrationGrants/{hash}.
- *   - invite code  (8 chars, 7d): agentInvites, for `agent-guild join --code`.
+ *   - invite code  (8 chars, 7d): agentInvites, for `swarm join --code`.
  *
  * Server-only (Admin SDK).
  */
@@ -119,7 +119,7 @@ export async function readGrantInTxn(
     } else {
         throw new GrantError(
             "REGISTRATION_GRANT_REQUIRED",
-            "Registering a new agent (or replacing an agent's key) needs the org owner's authorization: use the setup command from the dashboard (--token) or `agent-guild join --code <CODE>`.",
+            "Registering a new agent (or replacing an agent's key) needs the org owner's authorization: use the setup command from the dashboard (--token) or `swarm join --code <CODE>`.",
         );
     }
 

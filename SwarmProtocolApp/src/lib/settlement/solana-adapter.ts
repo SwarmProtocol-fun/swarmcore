@@ -21,7 +21,9 @@ import type { SettleJobParams, SettlementAdapter, SettlementReceipt, VerifyResul
 // Override with SOLANA_USDC_MINT for a different cluster/mint.
 const DEVNET_USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const USDC_DECIMALS = 6;
-const MEMO_PREFIX = "agent-guild:receipt:";
+const MEMO_PREFIX = "swarm:receipt:";
+/** Receipts already on-chain carry this prefix. */
+const LEGACY_MEMO_PREFIX = "agent-guild:receipt:";
 const MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 
 // Same SOLANA_PLATFORM_KEYPAIR (base58) that lib/solana/platform.ts, the
@@ -115,7 +117,7 @@ export class SolanaSettlementAdapter implements SettlementAdapter {
       return programId === MEMO_PROGRAM_ID;
     });
     const memoText = memoIx ? Buffer.from(memoIx.data).toString("utf8") : "";
-    const hashVerified = memoText === `${MEMO_PREFIX}${resultHash}`;
+    const hashVerified = memoText === `${MEMO_PREFIX}${resultHash}` || memoText === `${LEGACY_MEMO_PREFIX}${resultHash}`;
 
     return {
       found: true,

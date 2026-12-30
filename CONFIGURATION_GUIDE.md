@@ -216,7 +216,7 @@ PUBSUB_SUBSCRIPTION=agent-guild-broadcast-hub-us-west-1a
 
 1. Go to [Firebase Console](https://console.firebase.google.com/)
 2. Click "Add project"
-3. Enter project name (e.g., "agent-guild-production")
+3. Enter project name (e.g., "swarm-production")
 4. Disable Google Analytics (optional)
 5. Click "Create project"
 
@@ -322,22 +322,22 @@ gcloud firestore fields ttls update expiresAt \
 
 ```bash
 # Create service account
-gcloud iam service-accounts create agent-guild-hub \
+gcloud iam service-accounts create swarm-hub \
   --display-name="Swarm Protocol Hub Service Account" \
   --project=your-project-id
 
 # Grant Pub/Sub permissions
 gcloud projects add-iam-policy-binding your-project-id \
-  --member="serviceAccount:agent-guild-hub@your-project-id.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@your-project-id.iam.gserviceaccount.com" \
   --role="roles/pubsub.publisher"
 
 gcloud projects add-iam-policy-binding your-project-id \
-  --member="serviceAccount:agent-guild-hub@your-project-id.iam.gserviceaccount.com" \
+  --member="serviceAccount:swarm-hub@your-project-id.iam.gserviceaccount.com" \
   --role="roles/pubsub.subscriber"
 
 # Download service account key
-gcloud iam service-accounts keys create agent-guild-hub-key.json \
-  --iam-account=agent-guild-hub@your-project-id.iam.gserviceaccount.com
+gcloud iam service-accounts keys create swarm-hub-key.json \
+  --iam-account=swarm-hub@your-project-id.iam.gserviceaccount.com
 ```
 
 ### 2. Create Pub/Sub Topic
@@ -367,11 +367,11 @@ gcloud pubsub subscriptions create agent-guild-broadcast-hub-us-east-1b \
 
 ### 4. Deploy Service Account Key
 
-Store `agent-guild-hub-key.json` securely:
+Store `swarm-hub-key.json` securely:
 
 ```bash
 # Copy to server (use secrets manager in production)
-scp agent-guild-hub-key.json server:/app/service-account.json
+scp swarm-hub-key.json server:/app/service-account.json
 chmod 600 /app/service-account.json
 ```
 
@@ -429,13 +429,13 @@ Don't use production keys in development:
 
 **Development**:
 ```bash
-FIREBASE_PROJECT_ID=agent-guild-dev
+FIREBASE_PROJECT_ID=swarm-dev
 SESSION_SECRET=dev-secret-not-secure
 ```
 
 **Production**:
 ```bash
-FIREBASE_PROJECT_ID=agent-guild-production
+FIREBASE_PROJECT_ID=swarm-production
 SESSION_SECRET=$(openssl rand -hex 32)
 ```
 
@@ -482,7 +482,7 @@ printHubEnvSummary();
 📋 Hub Configuration:
   NODE_ENV: production
   PORT: 8400
-  FIREBASE_PROJECT_ID: agent-guild-production
+  FIREBASE_PROJECT_ID: swarm-production
   ALLOWED_ORIGINS: ✅ Set
   INSTANCE_ID: hub-12345 (auto)
   HUB_REGION: us-east (default)
@@ -500,7 +500,7 @@ Before deploying to production:
 ### Next.js App
 - [ ] `SESSION_SECRET` is 64 hex characters
 - [ ] All Firebase env vars set (6 total)
-- [ ] Magic keys set and your domain on its allowlist (see `docs/login.md`)
+- [ ] `SMTP_URL` and `MAIL_FROM` set, so login codes can be emailed (see `docs/login.md`)
 - [ ] `PLATFORM_ADMIN_WALLETS` set (if using admin features)
 - [ ] `.env.local` file in `.gitignore`
 - [ ] Run `requireValidEnv()` passes

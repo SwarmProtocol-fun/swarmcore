@@ -2,7 +2,7 @@
  * Next.js Middleware — Server-side session validation.
  *
  * Runs on every matched route BEFORE rendering.
- * Validates the `agent_guild_session` JWT cookie and injects session headers
+ * Validates the `swarm_session` JWT cookie and injects session headers
  * for downstream API routes and server components.
  *
  * Protected dashboard routes redirect to "/login" if no valid session.
@@ -16,7 +16,9 @@ import { getClientIp } from "@/lib/client-ip";
 import { isSessionRevoked } from "@/lib/session-revocation";
 import { isHiddenRoute } from "@/lib/hidden-features";
 
-const SESSION_COOKIE = "agent_guild_session";
+const SESSION_COOKIE = "swarm_session";
+/** Same as LEGACY_SESSION_COOKIE in lib/session.ts. */
+const LEGACY_SESSION_COOKIE = "agent_guild_session";
 
 // ── Rate limiting for /api/v1/* mutations ──────────────────
 // @upstash/ratelimit + @upstash/redis were installed as dependencies but
@@ -77,7 +79,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "img-src 'self' data: blob: https: http:",
     // blob: — DimSim's GLTFLoader decodes embedded model textures through blob: URLs (public/dimsim)
     "connect-src 'self' blob: https: wss:",
-    "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://accounts.google.com https://auth.magic.link",
+    "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://accounts.google.com",
     "media-src 'self' data: blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -136,7 +138,9 @@ const PROTECTED_API_PREFIXES = [
 
 /** API routes that should pass through without session check */
 const PUBLIC_API_PREFIXES = [
-  "/api/auth/verify",
+  "/api/auth/login",
+  "/api/auth/code",
+  "/api/auth/set-password",
   "/api/auth/logout",
   "/api/auth/session",
   "/api/webhooks",
@@ -236,7 +240,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // Read session cookie
-  const token = req.cookies.get(SESSION_COOKIE)?.value;
+  const token = (req.cookies.get(SESSION_COOKIE) ?? req.cookies.get(LEGACY_SESSION_COOKIE))?.value;
   const verified = token ? await verifyToken(token) : null;
   // A logged-out session's JWT still verifies until it expires.
   const session = verified && !(await isSessionRevoked(verified.sid)) ? verified : null;

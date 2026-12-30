@@ -2,12 +2,12 @@
 
 Each eval case is handed to the target agent as a Swarm Protocol assignment
 (``POST /v1/assignments``) issued by the local identity. The target answers by
-completing it — ``agent-guild complete <assignmentId> --notes "<answer>"`` —
+completing it — ``swarm complete <assignmentId> --notes "<answer>"`` —
 and the completion notes become the case's final answer. Poll and cancel go
 through the dimos-bench mod (``/assignments/:id``), since core only lists an
 agent's incoming work.
 
-    agentguild-dimos run my.suite --agent swarmprotocol_dimos.remote_agent \\
+    swarmprotocol-dimos run my.suite --agent swarmprotocol_dimos.remote_agent \\
         --set target=<agentId> [--set as_agent=<issuer>] [--set mcp_url=https://tunnel/mcp]
 
 The issuer and the target must be in the same org (core enforces it). The
@@ -43,21 +43,21 @@ PROMPT = """You are being evaluated on a dimOS robotics benchmark case.
 {inputs}
 {mcp}
 Answer by completing this assignment: put only your final answer in the
-completion notes (agent-guild complete <this assignment's id> --notes "<answer>").
+completion notes (swarm complete <this assignment's id> --notes "<answer>").
 Do not ask questions back; no one will reply before the deadline ({deadline}).
 """
 
 
 class RemoteAgentConfig(AgentConfig):
     target: str  # agentId of the Swarm Protocol agent under test
-    as_agent: str | None = None  # issuing identity in ~/.agent-guild (default: the only one)
+    as_agent: str | None = None  # issuing identity in ~/.swarmprotocol (default: the only one)
     hub: str | None = None  # default: the issuer's hubUrl
     mcp_url: str = ""  # a URL the remote agent can reach for this robot's MCP server
     poll_s: float = Field(default=5.0, gt=0)
     priority: str = "high"
 
 
-class AgentGuildRemote(Agent):
+class SwarmProtocolRemote(Agent):
     """A case in, an assignment out, the completion notes back as the answer."""
 
     config: RemoteAgentConfig
@@ -76,7 +76,7 @@ class AgentGuildRemote(Agent):
     def run(self, inputs: str, env: RunningEnvironment, run_dir: Path, *, timeout_s: float) -> Trajectory:
         who = identities.resolve(self.config.as_agent)
         trajectory = TrajectoryBuilder(
-            inputs, name=type(self).__name__, model=f"agent-guild:{self.config.target}"
+            inputs, name=type(self).__name__, model=f"swarm:{self.config.target}"
         )
         if env.streams:
             return trajectory.build(
@@ -138,7 +138,7 @@ class AgentGuildRemote(Agent):
                 message=status.get("completionNotes") or "",
                 request=request_path,
                 response=response_path,
-                model_name=f"agent-guild:{status.get('toAgentName') or self.config.target}",
+                model_name=f"swarm:{status.get('toAgentName') or self.config.target}",
                 latency_s=latency_s,
                 at=started,
             )

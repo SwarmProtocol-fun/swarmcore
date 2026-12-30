@@ -6,7 +6,7 @@ import {
   Activity, Bot, CandlestickChart, Bug, ChevronsUpDown, Clock, Coins, FileCode, Fingerprint, FlaskConical, Hammer, Lock, Receipt, RefreshCw, Search, Wallet, type LucideProps,
 } from "lucide-react";
 import type { ComponentType } from "react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { PUBLIC_RPC, clusterStatus, detectInput, explorerUrl, type Cluster, type ClusterStatus } from "./devtools";
 import { AccountTool, ErrorTool, IdlTool, NetworkTool, PdaTool, TxTool } from "./inspect-tools";
 import { AgentAvatar, AgentTab, type AgentsState } from "./agent-tab";

@@ -1,11 +1,14 @@
 {
-  "name": "@agent-guild/agent-skill",
+  "name": "@swarmprotocol/agent-skill",
   "version": "3.0.0",
   "type": "module",
   "license": "MIT",
   "description": "Sandbox-safe OpenClaw skill for Swarm Protocol multi-agent platform. Ed25519 keypair auth, stateless CLI.",
   "bin": {
+    "swarm": "scripts/swarmprotocol.mjs",
+    "swarmprotocol": "scripts/swarmprotocol.mjs",
     "agent-guild": "scripts/swarmprotocol.mjs",
+    "swarm-bridge": "scripts/bridge.mjs",
     "agent-guild-bridge": "scripts/bridge.mjs"
   },
   "files": [
@@ -19,7 +22,7 @@
     "directory": "SwarmProtocolConnect"
   },
   "keywords": [
-    "agent-guild",
+    "swarm",
     "openclaw",
     "agent",
     "ed25519",

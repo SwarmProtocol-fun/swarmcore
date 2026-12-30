@@ -166,7 +166,7 @@ export interface Episode {
   actor: Actor;
   /**
    * Who picks an agent attempt's moves: "own" — the agent itself, with its own
-   * model, through the drive relay (agent-guild sim tools); "server" — a Claude
+   * model, through the drive relay (swarm sim tools); "server" — a Claude
    * stand-in on the server. Absent on older episodes, which were all "server".
    */
   driver?: Driver;

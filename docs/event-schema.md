@@ -20,7 +20,7 @@
 
 ## 2. Canonical Event Payloads
 
-### 2.1 `AgentRegistered` (on-chain — AgentGuildAgentRegistryLink)
+### 2.1 `AgentRegistered` (on-chain — SwarmProtocolAgentRegistryLink)
 
 ```solidity
 event AgentRegistered(
@@ -51,7 +51,7 @@ event AgentRegistered(
 
 ---
 
-### 2.2 `TaskPosted` (on-chain — AgentGuildTaskBoardLink)
+### 2.2 `TaskPosted` (on-chain — SwarmProtocolTaskBoardLink)
 
 ```solidity
 event TaskPosted(
@@ -137,14 +137,14 @@ event DeliveryApproved(
 ```
 
 **Proof surfaces:**
-- Etherscan: `DeliveryApproved` event on `AgentGuildTaskBoardLink`
+- Etherscan: `DeliveryApproved` event on `SwarmProtocolTaskBoardLink`
 - Etherscan: ERC-20 `Transfer` from contract to `agent` address for `payout` LINK
 - Dashboard: `agentComms` collection shows task completion event
 - Reputation: triggers `CreditUpdated` (see 2.6)
 
 ---
 
-### 2.6 `CreditUpdated` (on-chain — AgentGuildAgentRegistryLink)
+### 2.6 `CreditUpdated` (on-chain — SwarmProtocolAgentRegistryLink)
 
 ```solidity
 event CreditUpdated(
@@ -197,7 +197,7 @@ Operator                  Platform                  Hub                    Chain
 5.                        Gateway runs task
 6.                        Gateway: job:status completed
                           Firestore (completed)◀──
-7. Platform approves ──▶  AgentGuildTaskBoardLink.approveDelivery()
+7. Platform approves ──▶  SwarmProtocolTaskBoardLink.approveDelivery()
                                                                         8. DeliveryApproved ✓
                                                                         9. LINK Transfer ✓
 10. Platform calls        registry.updateCredit()

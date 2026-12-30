@@ -17,11 +17,11 @@ declare_id!("4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci");
 /// Swarm Protocol on-chain program.
 ///
 /// Consolidates what used to be four separate Solidity contracts
-/// (AgentGuildAgentRegistryLink, AgentGuildASNRegistry, AgentGuildTaskBoardLink,
-/// AgentGuildTreasuryLink) into one Anchor program, using native SOL lamports
+/// (SwarmProtocolAgentRegistryLink, SwarmProtocolASNRegistry, SwarmProtocolTaskBoardLink,
+/// SwarmProtocolTreasuryLink) into one Anchor program, using native SOL lamports
 /// for escrow/treasury instead of the LINK ERC-20 token those contracts used.
 #[program]
-pub mod agent_guild {
+pub mod swarm_protocol {
     use super::*;
 
     // ── Registry ──────────────────────────────────────────────────

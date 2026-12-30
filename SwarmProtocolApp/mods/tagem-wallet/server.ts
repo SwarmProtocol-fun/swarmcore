@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 import { Connection, PublicKey } from "@solana/web3.js";
-import { defineServerMod } from "@agent-guild/sdk";
+import { defineServerMod } from "@swarm/sdk";
 import { ENABLED_CHAINS, getChain, type ChainConfig } from "@/lib/chains";
 import { getBalance as getSolanaSettlementBalance } from "@/lib/settlement/registry";
 

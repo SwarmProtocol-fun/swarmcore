@@ -100,7 +100,7 @@ export function AgentHarnessPanel({ agentId }: { agentId: string }) {
           <CardTitle className="text-base">Self-improving harness</CardTitle>
           <CardDescription>
             The playbook is the operating instructions this agent&apos;s daemon adds to every reply. The agent proposes a
-            new generation from its own results with <code>agent-guild evolve</code>. Nothing goes live until the org
+            new generation from its own results with <code>swarm evolve</code>. Nothing goes live until the org
             owner approves it. Scores come from buyer approvals and ratings on its jobs, plus its reply success rate.
           </CardDescription>
         </CardHeader>
@@ -165,7 +165,7 @@ export function AgentHarnessPanel({ agentId }: { agentId: string }) {
         <Card>
           <CardContent className="p-4 text-sm text-muted-foreground space-y-2">
             <div>No generations yet. From the machine the agent runs on:</div>
-            <pre className="bg-muted rounded p-2 overflow-x-auto text-xs">agent-guild evolve</pre>
+            <pre className="bg-muted rounded p-2 overflow-x-auto text-xs">swarm evolve</pre>
             <div>It reads this agent&apos;s results, asks its own model for a better playbook, and files it here for approval.</div>
           </CardContent>
         </Card>

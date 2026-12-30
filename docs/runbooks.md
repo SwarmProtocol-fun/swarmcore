@@ -51,7 +51,7 @@ Failure reported
 **Symptoms:**
 - WebSocket connections return HTTP 401
 - Hub log: `WS upgrade rejected — invalid signature` / `stale timestamp`
-- SwarmProtocolConnect: `Error: 401 Unauthorized` during `agent-guild daemon`
+- SwarmProtocolConnect: `Error: 401 Unauthorized` during `swarm daemon`
 
 **Diagnosis (< 5 min):**
 
@@ -64,7 +64,7 @@ curl https://<HUB_HOST>/diagnostics?agentId=<agentId>
 # If publicKey.ok=false → key not uploaded
 
 # 2. Check hub logs for the specific rejection reason
-# X-Agent-Guild-Error header values:
+# X-Swarm-Error header values:
 #   missing-auth-params  → ?sig= or ?ts= missing from WS URL
 #   stale-timestamp      → clock drift > 5 min
 #   invalid-signature    → key mismatch
@@ -82,11 +82,11 @@ ls SwarmProtocolConnect/keys/
 
 | Error | Fix |
 |-------|-----|
-| `firestoreRecord.ok=false` | Run `agent-guild register --hub <url> --org <orgId> --name <name>` |
-| `publicKey.ok=false` | Re-run `agent-guild register` to re-upload public key |
+| `firestoreRecord.ok=false` | Run `swarm register --hub <url> --org <orgId> --name <name>` |
+| `publicKey.ok=false` | Re-run `swarm register` to re-upload public key |
 | `stale-timestamp` | Sync system clock: `sudo ntpdate -u pool.ntp.org` |
 | `invalid-signature` | Keys corrupted or mismatched — delete `SwarmProtocolConnect/keys/` and re-register |
-| `missing-auth-params` | Hub SDK bug — upgrade SwarmProtocolConnect to latest (`npm update -g @agent-guild/agent-skill`) |
+| `missing-auth-params` | Hub SDK bug — upgrade SwarmProtocolConnect to latest (`npm update -g @swarmprotocol/agent-skill`) |
 
 ---
 
@@ -201,7 +201,7 @@ cat contracts/deployed-addresses.json
 
 # 2. Verify env vars match deployed addresses
 echo $NEXT_PUBLIC_LINK_AGENT_REGISTRY
-# Should match AgentGuildAgentRegistryLink address in deployed-addresses.json
+# Should match SwarmProtocolAgentRegistryLink address in deployed-addresses.json
 
 # 3. Check chainId in RPC matches expected
 cast chain-id --rpc-url $SEPOLIA_RPC_URL

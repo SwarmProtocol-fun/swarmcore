@@ -16,12 +16,12 @@ const panel = `<!doctype html><meta charset="utf-8"><title>Dice Roller</title>
 <script>
 const swarm = ${JSON.stringify(new URL(SWARM_URL).origin)};
 addEventListener("message", async (e) => {
-  if (e.origin !== swarm || e.data?.type !== "agent-guild:token") return;
+  if (e.origin !== swarm || e.data?.type !== "swarm:token") return;
   const res = await fetch("/panel/stats", { headers: { Authorization: "Bearer " + e.data.token } });
   const data = await res.json();
   out.textContent = res.ok ? data.rolls + " rolls so far" : data.error;
 });
-parent.postMessage({ type: "agent-guild:ready" }, swarm);
+parent.postMessage({ type: "swarm:ready" }, swarm);
 </script>`;
 
 async function readBody(req) {

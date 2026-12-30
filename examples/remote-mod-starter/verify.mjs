@@ -22,11 +22,11 @@ export async function verifyToken(token, { jwksUrl, modId, use }) {
   const parts = String(token).split(".");
   if (parts.length !== 3) throw new Error("Malformed token");
   const header = decode(parts[0]);
-  if (header.alg !== "EdDSA" || header.typ !== "agent-guild-mod+jwt") throw new Error("Wrong token type");
+  if (header.alg !== "EdDSA" || header.typ !== "swarm-mod+jwt") throw new Error("Wrong token type");
   const key = await getKey(jwksUrl, header.kid);
   if (!crypto.verify(null, Buffer.from(`${parts[0]}.${parts[1]}`), key, Buffer.from(parts[2], "base64url"))) throw new Error("Bad signature");
   const claims = decode(parts[1]);
-  if (claims.iss !== "agent-guild" || claims.aud !== modId || claims.use !== use) throw new Error("Token is for something else");
+  if (claims.iss !== "swarm" || claims.aud !== modId || claims.use !== use) throw new Error("Token is for something else");
   if (!(claims.exp > Date.now() / 1000)) throw new Error("Token expired");
   return claims;
 }

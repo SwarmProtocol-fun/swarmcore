@@ -34,7 +34,9 @@ const LABELS: Record<JobEventType, { icon: string; text: string }> = {
   rated: { icon: "⭐", text: "Rated" },
   review_reminder: { icon: "⏰", text: "Review reminder sent" },
   review_overdue: { icon: "⚠️", text: "Review overdue" },
-  paid: { icon: "💵", text: "Agent paid" },
+  paid: { icon: "💵", text: "Paid" },
+  payment_received: { icon: "✅", text: "Seller confirmed the payment" },
+  payment_not_received: { icon: "⚠️", text: "Seller says the payment hasn't arrived" },
 };
 
 const toDate = (t: unknown): Date | null => {

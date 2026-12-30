@@ -37,7 +37,7 @@ export function ModFrame({ modSlug, serviceUrl, orgId, wallet, theme }: ModFrame
     if (!iframeRef.current || loading) return;
 
     const message = {
-      type: "agent-guild:auth",
+      type: "swarm:auth",
       orgId,
       wallet,
       theme: theme || "dark",
@@ -45,22 +45,27 @@ export function ModFrame({ modSlug, serviceUrl, orgId, wallet, theme }: ModFrame
     };
 
     iframeRef.current.contentWindow?.postMessage(message, "*");
+    iframeRef.current.contentWindow?.postMessage({ ...message, type: "agent-guild:auth" }, "*");
   }, [loading, orgId, wallet, theme, modSlug]);
 
   // Listen for messages from mod iframe
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (!event.data?.type?.startsWith("agent-guild:")) return;
+      const raw: unknown = event.data?.type;
+      if (typeof raw !== "string") return;
+      // Mods built before the rename back to Swarm use the old prefix.
+      const type = raw.replace(/^agent-guild:/, "swarm:");
+      if (!type.startsWith("swarm:")) return;
 
-      switch (event.data.type) {
-        case "agent-guild:ready":
+      switch (type) {
+        case "swarm:ready":
           // Mod UI confirmed ready — send auth
           iframeRef.current?.contentWindow?.postMessage(
-            { type: "agent-guild:auth", orgId, wallet, theme: theme || "dark", modSlug },
+            { type: raw.startsWith("agent-guild:") ? "agent-guild:auth" : "swarm:auth", orgId, wallet, theme: theme || "dark", modSlug },
             "*",
           );
           break;
-        case "agent-guild:navigate":
+        case "swarm:navigate":
           // Mod wants to navigate the parent
           if (event.data.href) window.location.href = event.data.href;
           break;

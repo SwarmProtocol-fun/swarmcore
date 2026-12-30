@@ -323,7 +323,9 @@ export type JobEventType =
   | "rated"
   | "review_reminder"
   | "review_overdue"
-  | "paid";
+  | "paid"
+  | "payment_received"
+  | "payment_not_received";
 
 export interface JobActor {
   type: "user" | "agent" | "system";

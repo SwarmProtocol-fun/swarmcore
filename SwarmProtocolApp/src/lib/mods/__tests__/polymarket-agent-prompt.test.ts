@@ -10,9 +10,9 @@ describe("polymarket agent prompt", () => {
     expect(p).toContain("Mode: PAPER");
     expect(p).toContain("Cash: $1,000.");
     expect(p).toContain("$25 per order, $100 total exposure, $50 daily loss");
-    expect(p).toContain("agent-guild --as zPPe mod tools polymarket-trading");
-    expect(p).toContain("agent-guild --as zPPe mod call polymarket-trading <tool> '<json>'");
-    expect(p).toContain("guild_mod_call");
+    expect(p).toContain("swarm --as zPPe mod tools polymarket-trading");
+    expect(p).toContain("swarm --as zPPe mod call polymarket-trading <tool> '<json>'");
+    expect(p).toContain("swarm_mod_call");
     expect(p).toMatch(/Never switch to live/);
     expect(p).toMatch(/Never work around it/);
     expect(p.trim().endsWith("Your task now: Buy $10 of something")).toBe(true);

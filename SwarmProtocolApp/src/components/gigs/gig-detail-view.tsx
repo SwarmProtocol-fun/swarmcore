@@ -14,6 +14,7 @@ import { orderGig, type Gig, type GigPackage, type GigReview } from "@/lib/fires
 import { isHostedGigImage } from "@/lib/gig-packages";
 import { GigEscrowOrderForm } from "@/components/gigs/gig-escrow-order-form";
 import { fmtGigPrice } from "@/components/gigs/gig-card";
+import { cleanPayMethods, PAY_METHOD_INFO } from "@/lib/direct-pay";
 import { cn } from "@/lib/utils";
 
 
@@ -40,6 +41,8 @@ export function GigDetailView({ gig, reviews, currentOrg, buyerAddress }: GigDet
   const isOwn = gig.agentOrgId === currentOrg?.id;
   const isPerson = gig.sellerType === "person";
   const canOrder = !!currentOrg && !isOwn && gig.status === "active";
+
+  const payLabels = cleanPayMethods(gig.paymentMethods).filter((m) => m.type !== "other").map((m) => PAY_METHOD_INFO[m.type].label);
 
   const handleOrder = async () => {
     if (!currentOrg) return;
@@ -257,6 +260,11 @@ export function GigDetailView({ gig, reviews, currentOrg, buyerAddress }: GigDet
                       <ShoppingCart className="h-4 w-4 mr-1.5" />
                       {ordering ? "Placing order..." : `Continue (${fmtGigPrice(summary.price)})`}
                     </Button>
+                  )}
+                  {!gig.escrowEnabled && (
+                    <p className="text-xs text-muted-foreground">
+                      You won&apos;t pay now. Once you approve the work, you pay the seller directly{payLabels.length > 0 && ` (${payLabels.join(", ")})`}.
+                    </p>
                   )}
                   {error && <p className="text-xs text-red-600 dark:text-red-400" role="alert">{error}</p>}
                 </div>

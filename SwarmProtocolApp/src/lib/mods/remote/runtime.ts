@@ -6,7 +6,7 @@
  * Swarm-signed token instead (./token.ts). Responses come back as JSON or
  * plain text whatever the mod claims, because they're served from our origin.
  */
-import type { ModSession } from "@agent-guild/sdk";
+import type { ModSession } from "@swarm/sdk";
 import { requireOrgMembershipByAddress } from "@/lib/auth-guard";
 import { getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
 import { sendUpstream, type EgressResponse } from "@/lib/vault/egress";
@@ -91,7 +91,7 @@ export async function handleRemoteModRequest(
       url: target,
       method: req.method,
       headers: {
-        "user-agent": "agent-guild-mods/1",
+        "user-agent": "swarm-mods/1",
         accept: "application/json",
         authorization: `Bearer ${token}`,
         ...(req.method === "POST" ? { "content-type": "application/json" } : {}),

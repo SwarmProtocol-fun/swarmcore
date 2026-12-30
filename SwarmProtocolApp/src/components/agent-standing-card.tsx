@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shortAddress } from "@/lib/chains";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import type { AgentStanding, AgentBond, OwnerQuota } from "@/lib/agent-standing";
 
 interface StandingResponse {
@@ -27,6 +28,7 @@ interface StandingResponse {
 }
 
 export function AgentStandingCard({ agentId, orgId, isOwner }: { agentId: string; orgId: string; isOwner: boolean }) {
+    const cryptoEnabled = useCryptoEnabled();
     const [data, setData] = useState<StandingResponse | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState<"bond" | "refund" | "human" | null>(null);
@@ -83,7 +85,9 @@ export function AgentStandingCard({ agentId, orgId, isOwner }: { agentId: string
     }
 
     const { standing, bond } = data;
-    const canPostBond = isOwner && data.bondRequiredUsd > 0 && !data.retiredAt && (!bond || bond.status === "slashed");
+    // An existing bond always shows, so it can still be refunded.
+    const showBond = !!bond || (cryptoEnabled && data.bondRequiredUsd > 0);
+    const canPostBond = cryptoEnabled && isOwner && data.bondRequiredUsd > 0 && !data.retiredAt && (!bond || bond.status === "slashed");
 
     return (
         <Card>
@@ -115,13 +119,17 @@ export function AgentStandingCard({ agentId, orgId, isOwner }: { agentId: string
                                 {r.met
                                     ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" aria-label="Met" />
                                     : <Circle className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-label="Not met" />}
-                                <span className={r.met ? "text-muted-foreground" : ""}>{r.label}</span>
+                                <span className={r.met ? "text-muted-foreground" : ""}>
+                                    {r.key === "bond" && !bond && !cryptoEnabled
+                                        ? `$${data.bondRequiredUsd} refundable deposit (needs a crypto mod from the Market)`
+                                        : r.label}
+                                </span>
                             </li>
                         ))}
                     </ul>
                 )}
 
-                {data.bondRequiredUsd > 0 && (
+                {showBond && (
                     <div className="rounded-md border p-3 space-y-2">
                         <div className="flex items-center justify-between">
                             <span className="font-medium">Bond</span>

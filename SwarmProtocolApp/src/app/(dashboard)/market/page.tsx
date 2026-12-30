@@ -22,6 +22,7 @@ import { PersonaDetailDialog } from "@/components/market/persona-detail-dialog";
 import { ApplyPersonaDialog } from "@/components/market/apply-persona-dialog";
 import { SubscribeDialog } from "@/components/market/subscribe-dialog";
 import { RatingDialog } from "@/components/market/rating-dialog";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import { CryptoCheckoutDialog } from "@/components/marketplace/crypto-checkout-dialog";
 const trackMarketplaceEvent = (..._args: unknown[]) => {}; // posthog removed
 import type { Agent } from "@/lib/firestore";
@@ -43,6 +44,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 // ── Agent card (for "Your Agents" section) ──
 
 function AgentMarketCard({ agent }: { agent: Agent }) {
+    const cryptoEnabled = useCryptoEnabled();
     const statusColor = agent.status === "online"
         ? "bg-emerald-500" : agent.status === "busy"
             ? "bg-amber-500" : "bg-zinc-500";
@@ -88,7 +90,7 @@ function AgentMarketCard({ agent }: { agent: Agent }) {
                             <Shield className="h-2.5 w-2.5 mr-0.5" />Trust: {agent.trustScore}
                         </Badge>
                     )}
-                    {agent.onChainRegistered && (
+                    {cryptoEnabled && agent.onChainRegistered && (
                         <Badge variant="outline" className="text-[10px] border-purple-500/20 text-purple-400">
                             <Zap className="h-2.5 w-2.5 mr-0.5" />On-Chain
                         </Badge>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { parseOrder, describeOrder, type ParsedOrder } from "./orders";
 import { BacktestPanel, type BotSpec } from "./backtest-panel";
 import { ScannerPanel } from "./scanner-panel";
@@ -2041,8 +2041,8 @@ function TradingPanel({ api }: PanelProps) {
   const connectSnippet = [
     `# 1. Mint a token for the agent (signed with its Ed25519 key or API key):`,
     `#    POST /api/v1/tokens  body: {"scopes":["mods:call"],"ttlSeconds":86400}`,
-    `export AGENT_GUILD_URL=${typeof window !== "undefined" ? window.location.origin : "https://swarmprotocol.fun"}`,
-    `export AGENT_GUILD_TOKEN=agt_...        # or AGENT_GUILD_AGENT_ID=${agentId || "<agentId>"} + AGENT_GUILD_API_KEY=...`,
+    `export SWARM_URL=${typeof window !== "undefined" ? window.location.origin : "https://swarmprotocol.fun"}`,
+    `export SWARM_TOKEN=agt_...        # or SWARM_AGENT_ID=${agentId || "<agentId>"} + SWARM_API_KEY=...`,
     ...(instant ? [] : [`export HL_MASTER_SECRET=...            # the wallet passphrase (not needed with instant trading)`]),
     ``,
     `# 2. Check it's plugged in, then let it trade:`,
@@ -2051,7 +2051,7 @@ function TradingPanel({ api }: PanelProps) {
     ...(instant ? [] : [`node mods/hyperliquid-trading/agent/hl-agent.mjs daemon   # fires DCA/grid/sniper signals`]),
     ``,
     `# AI Trader bots ask YOUR agent each round — answered on its own model by:`,
-    `agent-guild daemon                      # polls ai/requests, runs your replyCommand, posts the decision`,
+    `swarm daemon                      # polls ai/requests, runs your replyCommand, posts the decision`,
     `#   (or any runtime: GET ai/requests, then POST ai/requests/{id}/answer {"decision":"LONG","reasoning":"..."})`,
     ``,
     `# Or inside your agent: import { connect } from ".../hl-agent.mjs"`,
@@ -3395,7 +3395,7 @@ function TradingPanel({ api }: PanelProps) {
                     <p className={`text-[11px] ${mutedClass}`}>
                       Each round {selectedAgent?.name ?? "your agent"} gets the last 72 bars, RSI, moving averages, bid/ask, funding and
                       open interest — never your balance — and answers LONG, SHORT, CLOSE or NOTHING with its own model, through its
-                      daemon (<span className={monoClass}>agent-guild daemon</span>). No outside inference. Orders use the leverage on
+                      daemon (<span className={monoClass}>swarm daemon</span>). No outside inference. Orders use the leverage on
                       the ticket ({leverage}x) and this agent&apos;s risk limits. It stops for good if equity falls {aiMaxDrawdown}% below
                       where it started. Try it in Backtest first.
                     </p>

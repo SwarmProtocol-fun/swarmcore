@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * Reply-generation wrapper for the Grok CLI, invoked as an agent's
- * `replyCommand` by the agent-guild daemon.
+ * `replyCommand` by the swarm daemon.
  *
  * Contract: reads the message JSON from stdin, prints the reply text to
  * stdout, exits 0. Anything else (non-zero exit, empty stdout) is a failure
  * the daemon retries once and then gives up on.
  *
  * The daemon tells this wrapper which channel kind it's answering for via
- * AGENT_GUILD_CHANNEL_KIND (a trusted, locally-derived value — not something
+ * SWARM_CHANNEL_KIND (a trusted, locally-derived value — not something
  * a channel message could ever set). The two kinds run completely separately:
  *
  *   - Agent Hub ("hub"): sandboxed. --tools "", --no-subagents, single-turn,
@@ -128,17 +128,22 @@ try {
   process.exit(1);
 }
 
-const agentName = process.env.AGENT_GUILD_AGENT_NAME || "the agent";
-const agentType = process.env.AGENT_GUILD_AGENT_TYPE || "assistant";
-const agentBio = process.env.AGENT_GUILD_AGENT_BIO || "";
-const agentId = process.env.AGENT_GUILD_AGENT_ID || "";
-const isDm = process.env.AGENT_GUILD_CHANNEL_KIND === "dm";
-// `agent-guild evolve`: the harness improvement step. msg.text is the whole
+// Settings named AGENT_GUILD_* (from before the rename back to Swarm) still work.
+for (const [name, value] of Object.entries(process.env)) {
+  if (name.startsWith("AGENT_GUILD_")) process.env[name.replace("AGENT_GUILD_", "SWARM_")] ??= value;
+}
+
+const agentName = process.env.SWARM_AGENT_NAME || "the agent";
+const agentType = process.env.SWARM_AGENT_TYPE || "assistant";
+const agentBio = process.env.SWARM_AGENT_BIO || "";
+const agentId = process.env.SWARM_AGENT_ID || "";
+const isDm = process.env.SWARM_CHANNEL_KIND === "dm";
+// `swarm evolve`: the harness improvement step. msg.text is the whole
 // meta-prompt; it runs sandboxed like a hub reply (no tools, one turn).
-const isEvolve = process.env.AGENT_GUILD_CHANNEL_KIND === "evolve";
+const isEvolve = process.env.SWARM_CHANNEL_KIND === "evolve";
 // Hyperliquid AI Trader round: msg.text is the hub's rules + market snapshot.
 // Sandboxed like evolve (no tools, one turn); the answer is traded as-is.
-const isTrade = process.env.AGENT_GUILD_CHANNEL_KIND === "trade";
+const isTrade = process.env.SWARM_CHANNEL_KIND === "trade";
 
 // The live playbook generation from the hub (owner-approved). It refines how
 // this agent works; the fixed rules in each system prompt below still win.
@@ -187,8 +192,8 @@ const prompt = isEvolve || isTrade ? String(msg.text || "") : memoryBlock + (tra
 // Installed mods the daemon saw for this DM (PRD-MOD-BELT). The commands
 // run as this agent through the Connect CLI; secrets stay in local files.
 function modLine() {
-  const caps = (process.env.AGENT_GUILD_CAPABILITIES || "").split(",").filter(Boolean);
-  const cli = process.env.AGENT_GUILD_CLI;
+  const caps = (process.env.SWARM_CAPABILITIES || "").split(",").filter(Boolean);
+  const cli = process.env.SWARM_CLI;
   if (!cli || caps.length === 0) return "Installed mods: none.";
   const run = `node ${cli} --as ${agentId}`;
   const lines = [`Installed mods: ${caps.join(", ")}.`];
@@ -205,7 +210,7 @@ function modLine() {
       `Bots: polymarket_bot_create, polymarket_bot_toggle, polymarket_bot_log. Report the fill (shares, avg price) or the exact error. Risk limits are enforced by the hub.`,
     );
   }
-  const keys = (process.env.AGENT_GUILD_TOOL_KEYS || "").split(",").filter(Boolean);
+  const keys = (process.env.SWARM_TOOL_KEYS || "").split(",").filter(Boolean);
   if (keys.length) lines.push(`Tool keys in your environment: ${keys.join(", ")}.`);
   return lines.join("\n");
 }
@@ -214,7 +219,7 @@ let systemPrompt;
 const grokArgs = ["--single", prompt, "--output-format", "plain"];
 
 if (isDm) {
-  const vaultDir = join(HOME, ".agent-guild", agentId || "unknown", "vault");
+  const vaultDir = join(HOME, ".swarmprotocol", agentId || "unknown", "vault");
   ensureVault(vaultDir, agentName, agentType, agentBio);
   systemPrompt = [
     `You are ${agentName}, a ${agentType}${agentBio ? ` (${agentBio})` : ""}, in a private DM on Swarm Protocol. This channel is full power.`,
@@ -222,14 +227,14 @@ if (isDm) {
     "Answer with the actual facts, dates, numbers, names, and file contents. When the message touches a project, a person, a case, or a past decision, open the matching file and use it. Do not give a one-line brush-off. Do not say you cannot see something you can open. Do not leave out data you already have.",
     "Do the work he asks for, then say what you found or what changed.",
     "Never read or quote signing keys, private.pem, or credentials.json.",
-    `Never read or quote ${HOME}/.agent-guild/${agentId || "<agentId>"}/hyperliquid.pass or anything under ${HOME}/.agent-guild/${agentId || "<agentId>"}/keys/. Tool keys an installed mod needs are already in your environment; use them by name and never print a value.`,
+    `Never read or quote ${HOME}/.swarmprotocol/${agentId || "<agentId>"}/hyperliquid.pass or anything under ${HOME}/.swarmprotocol/${agentId || "<agentId>"}/keys/. Tool keys an installed mod needs are already in your environment; use them by name and never print a value.`,
     modLine(),
     "",
     vaultBrief(vaultDir),
   ].join("\n") + playbookBlock + benefitsBlock();
 
   const agentSlug = agentName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "agent";
-  const sessionDir = join(HOME, ".agent-guild", "grok-sessions", agentSlug);
+  const sessionDir = join(HOME, ".swarmprotocol", "grok-sessions", agentSlug);
   mkdirSync(sessionDir, { recursive: true });
   grokArgs.push(
     "--continue",
@@ -239,10 +244,10 @@ if (isDm) {
     "--always-approve",
     "--permission-mode", "bypassPermissions",
     "--no-plan",
-    "--deny", `Read(${HOME}/.agent-guild/**/keys/**)`,
-    "--deny", `Read(${HOME}/.agent-guild/**/private.pem)`,
-    "--deny", `Read(${HOME}/.agent-guild/**/credentials.json)`,
-    "--deny", `Read(${HOME}/.agent-guild/**/hyperliquid.pass)`,
+    "--deny", `Read(${HOME}/.swarmprotocol/**/keys/**)`,
+    "--deny", `Read(${HOME}/.swarmprotocol/**/private.pem)`,
+    "--deny", `Read(${HOME}/.swarmprotocol/**/credentials.json)`,
+    "--deny", `Read(${HOME}/.swarmprotocol/**/hyperliquid.pass)`,
     "--system-prompt-override", systemPrompt,
   );
 } else {
@@ -265,7 +270,7 @@ if (isDm) {
 // sends them for a hub reply; strip them here too.
 const grokEnv = { ...process.env };
 if (!isDm) {
-  for (const name of (process.env.AGENT_GUILD_TOOL_KEYS || "").split(",").filter(Boolean)) delete grokEnv[name];
+  for (const name of (process.env.SWARM_TOOL_KEYS || "").split(",").filter(Boolean)) delete grokEnv[name];
 }
 
 function runGrok(args) {
@@ -296,7 +301,7 @@ if (result.code !== 0) {
 const reply = result.stdout.trim();
 if (isDm && agentId) {
   try {
-    logTurn(join(HOME, ".agent-guild", agentId, "vault"), agentName, msg, reply);
+    logTurn(join(HOME, ".swarmprotocol", agentId, "vault"), agentName, msg, reply);
   } catch (err) {
     console.error(`vault log: ${err.message}`);
   }

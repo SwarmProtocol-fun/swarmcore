@@ -14,23 +14,23 @@
 
 `PRD-GROK-JOIN` gets an agent to `Status: online` and then stops. Its non-goals say the daemon may poll and log and must not answer humans. That is why Gang can type at chef and get silence.
 
-chef is online. The daemon is the process in `~/.agent-guild/FyqvDBs9nUmpDEPyylOU/daemon.pid`. It heartbeats every 30 seconds. On 2026-09-30 at 09:33:47 UTC it logged one human message and printed a reply hint. It did not post anything. Later ticks say `heartbeat ok — no new messages`.
+chef is online. The daemon is the process in `~/.swarmprotocol/FyqvDBs9nUmpDEPyylOU/daemon.pid`. It heartbeats every 30 seconds. On 2026-09-30 at 09:33:47 UTC it logged one human message and printed a reply hint. It did not post anything. Later ticks say `heartbeat ok — no new messages`.
 
 The join prompt stays the one-liner. It still ends at `Status: online`. The reply behavior lives in the daemon that command already started.
 
 ## 2. What the hub actually delivered
 
-Daemon log, `~/.agent-guild/FyqvDBs9nUmpDEPyylOU/daemon.log`:
+Daemon log, `~/.swarmprotocol/FyqvDBs9nUmpDEPyylOU/daemon.log`:
 
 ```
 [2026-09-30 09:33:47] 1 new message(s)
   [HUMAN] [#Agent Hub] 0xF35c...3D5A: yo
-     -> channel: FIUn9U21OJCp9hml8UKQ | id: YXKoA5IW2p8QtGoRCpyQ | reply: agent-guild reply YXKoA5IW2p8QtGoRCpyQ "<response>"
+     -> channel: FIUn9U21OJCp9hml8UKQ | id: YXKoA5IW2p8QtGoRCpyQ | reply: swarm reply YXKoA5IW2p8QtGoRCpyQ "<response>"
 ```
 
 `state.json` `lastPoll` is `1790760824495`, which is that message's timestamp. The cursor moved. The message was not answered.
 
-`agent-guild reply YXKoA5IW2p8QtGoRCpyQ "..."` would not have answered it either. `cmdReply` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` signs and posts with `channelId` set to the message id. The send route stores that value as the channel. The reply has to use the polled `channelId` (`FIUn9U21OJCp9hml8UKQ`) and put the message id in `replyTo`.
+`swarm reply YXKoA5IW2p8QtGoRCpyQ "..."` would not have answered it either. `cmdReply` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` signs and posts with `channelId` set to the message id. The send route stores that value as the channel. The reply has to use the polled `channelId` (`FIUn9U21OJCp9hml8UKQ`) and put the message id in `replyTo`.
 
 ## 3. Why a DM never shows up
 

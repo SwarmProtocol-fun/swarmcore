@@ -20,8 +20,9 @@ import {
 } from "@/components/ui/select";
 import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react";
 import { type MarketItemType, type PricingModel, type MarketPricing, AGENT_CATEGORIES } from "@/lib/skills";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 const trackMarketplaceEvent = (..._args: unknown[]) => {}; // posthog removed
-// [agent-guild-core] Storacha removed — artifact uploads disabled in core
+// [swarm-core] Storacha removed — artifact uploads disabled in core
 const uploadArtifact = async (..._args: unknown[]) => ({ cid: "", url: "" });
 
 interface UploadedScreenshot {
@@ -54,7 +55,10 @@ export function SubmitMarketItemDialog({
     const [tagsInput, setTagsInput] = useState("");
     const [requiredKeysInput, setRequiredKeysInput] = useState("");
     const [pricingModel, setPricingModel] = useState<PricingModel>("free");
-    const [pricingCurrency, setPricingCurrency] = useState<"USD" | "SOL">("SOL");
+    const cryptoEnabled = useCryptoEnabled();
+    const [chosenCurrency, setPricingCurrency] = useState<"USD" | "SOL">("USD");
+    // SOL is only on offer with a crypto mod, so a choice made before one was removed doesn't count.
+    const pricingCurrency = cryptoEnabled ? chosenCurrency : "USD";
     const [monthlyPrice, setMonthlyPrice] = useState("");
     const [yearlyPrice, setYearlyPrice] = useState("");
     const [lifetimePrice, setLifetimePrice] = useState("");
@@ -114,7 +118,7 @@ export function SubmitMarketItemDialog({
         setTagsInput("");
         setRequiredKeysInput("");
         setPricingModel("free");
-        setPricingCurrency("SOL");
+        setPricingCurrency("USD");
         setMonthlyPrice("");
         setYearlyPrice("");
         setLifetimePrice("");
@@ -495,15 +499,17 @@ export function SubmitMarketItemDialog({
                             {/* Agent pricing */}
                             <div className="flex items-center justify-between mt-2">
                                 <p className="text-xs font-medium text-cyan-400">Distribution Pricing</p>
-                                <Select value={pricingCurrency} onValueChange={(v: "USD" | "SOL") => setPricingCurrency(v)}>
-                                    <SelectTrigger className="h-6 text-[10px] w-20 border-cyan-500/30 text-cyan-500 bg-cyan-500/10">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="SOL">SOL (◎)</SelectItem>
-                                        <SelectItem value="USD">USD ($)</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                {cryptoEnabled && (
+                                    <Select value={pricingCurrency} onValueChange={(v: "USD" | "SOL") => setPricingCurrency(v)}>
+                                        <SelectTrigger className="h-6 text-[10px] w-20 border-cyan-500/30 text-cyan-500 bg-cyan-500/10">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="SOL">SOL (◎)</SelectItem>
+                                            <SelectItem value="USD">USD ($)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                )}
                             </div>
                             <div className="grid grid-cols-2 gap-2">
                                 <div>
@@ -739,7 +745,7 @@ export function SubmitMarketItemDialog({
                                 <p className="text-[11px] text-muted-foreground mb-1">For a mod that runs on your own server. Its tools and panels come from this file, so you can skip the fields below.</p>
                                 <Textarea
                                     id="remote-manifest"
-                                    placeholder='{ "id": "x-my-mod", "agentGuildApi": 1, "baseUrl": "https://…", … }'
+                                    placeholder='{ "id": "x-my-mod", "swarmApi": 1, "baseUrl": "https://…", … }'
                                     value={remoteManifest}
                                     onChange={(e) => setRemoteManifest(e.target.value)}
                                     rows={5}
@@ -910,7 +916,7 @@ export function SubmitMarketItemDialog({
                                         <SelectItem value="subscription">Subscription (Paid)</SelectItem>
                                     </SelectContent>
                                 </Select>
-                                {pricingModel !== "free" && (
+                                {cryptoEnabled && pricingModel !== "free" && (
                                     <Select value={pricingCurrency} onValueChange={(v: "USD" | "SOL") => setPricingCurrency(v)}>
                                         <SelectTrigger className="w-[100px] shrink-0 border-amber-500/30 text-amber-500 bg-amber-500/10">
                                             <SelectValue />

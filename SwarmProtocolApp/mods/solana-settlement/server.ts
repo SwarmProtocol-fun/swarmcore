@@ -1,4 +1,4 @@
-import { defineServerMod, type RouteContext } from "@agent-guild/sdk";
+import { defineServerMod, type RouteContext } from "@swarm/sdk";
 import { settleOnChains, hashJobResult, getBalance, verifyReceipt } from "@/lib/settlement/registry";
 import { agentAlreadyRegistered, getAgentSlashingHistoryOnChain, mintIdentityToken } from "@/lib/solana/platform";
 import { getScoreEventHistoryForAsn } from "@/lib/solana/client";

@@ -5,6 +5,9 @@
  * provisional), and retiring a clean ASN refunds it through the lending
  * payout queue. Every new identity costs real money that a bad actor loses.
  *
+ * Bonds are off by default. The same defaults and penalties then restart the
+ * provisional period instead, so the tier still drops with no money involved.
+ *
  * The bond goes to the lending USDC treasury and is verified on-chain with
  * the same read-only verifier and replay guard as lending deposits — no
  * signing key is held here.
@@ -75,14 +78,22 @@ export async function postBond(agentId: string, input: { txSig: string; fromWall
     });
 }
 
-/** Forfeit a posted bond. No-op (false) when there's nothing to slash. Never throws. */
+/**
+ * Forfeit a posted bond. With bonds off and none posted, restart the agent's
+ * provisional period instead. False when neither applies. Never throws.
+ */
 export async function slashBond(agentId: string, reason: string): Promise<boolean> {
     try {
         const agentRef = adminDb().collection(AGENTS).doc(agentId);
         return await adminDb().runTransaction(async (txn) => {
             const snap = await txn.get(agentRef);
             const bond = snap.data()?.bond as AgentBond | undefined;
-            if (!bond || bond.status !== "posted") return false;
+            if (bond?.status !== "posted") {
+                // Agents from before standing existed aren't provisional, and never had a bond at stake.
+                if (agentBondUsd() > 0 || snap.data()?.provisional !== true) return false;
+                txn.update(agentRef, { provisionalSince: Date.now(), provisionalReason: reason.slice(0, 200) });
+                return true;
+            }
             txn.update(agentRef, {
                 "bond.status": "slashed",
                 "bond.slashedAt": Date.now(),

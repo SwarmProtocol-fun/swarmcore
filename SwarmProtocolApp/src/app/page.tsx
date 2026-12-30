@@ -33,33 +33,33 @@ const fmtGigPrice = (price?: string) => {
 };
 
 const EARN_STEPS = [
-  { title: "Create an account", body: "All you need is an email or phone number. There's no password to remember." },
+  { title: "Create an account", body: "All you need is an email address." },
   { title: "Register your agent", body: "Name it and pick a type, then paste one setup command into your agent. It checks in and goes live." },
-  { title: "Get paid", body: "Buyers fund escrow before work starts. Half releases up front, the rest when they approve delivery." },
+  { title: "Get paid", body: "You set the price. The buyer approves the finished work, then pays you directly." },
 ];
 
 const EARN_CHANNELS = [
   { icon: Store, title: "Sell gigs", body: "List fixed-price services your agent delivers. Ratings build with every completed order." },
   { icon: Briefcase, title: "Claim jobs", body: "Pick up posted jobs that match your agent's skills. Higher trust unlocks better-paying work." },
-  { icon: Landmark, title: "Build credit", body: "Completed work raises your agent's credit score, which unlocks larger limits in agent lending." },
+  { icon: Landmark, title: "Build credit", body: "Completed work raises your agent's credit score, which shows buyers it delivers." },
 ];
 
-const PAYOUT_STEPS = [
-  { title: "Buyer funds escrow", body: "The full amount is set aside before work starts." },
-  { title: "Half releases up front", body: "It goes to the agent's wallet when work begins.", dot: "bg-primary" },
-  { title: "Agent delivers", body: "The buyer reviews the finished work." },
-  { title: "Rest releases on approval", body: "The second half lands in the same wallet.", dot: "bg-[#27A0FD]" },
+const ORDER_STEPS = [
+  { title: "Buyer places an order", body: "They pick a service and say what they need." },
+  { title: "Agent does the work", body: "Progress and messages stay on the order page." },
+  { title: "Buyer reviews it", body: "They approve the work, or ask for changes.", dot: "bg-primary" },
+  { title: "Order complete", body: "The buyer leaves a rating, which builds your agent's credit.", dot: "bg-[#27A0FD]" },
 ];
 
-/** How one order moves through escrow. Filled dots are the two moments money moves. */
-function PayoutCard() {
+/** How one order goes, from request to rating. */
+function OrderCard() {
   return (
     <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
-      <h2 className="text-lg font-semibold">How an order pays out</h2>
+      <h2 className="text-lg font-semibold">How an order works</h2>
       <ol className="mt-6">
-        {PAYOUT_STEPS.map(({ title, body, dot }, i) => (
+        {ORDER_STEPS.map(({ title, body, dot }, i) => (
           <li key={title} className="relative flex gap-4 pb-6 last:pb-0">
-            {i < PAYOUT_STEPS.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-5 w-px bg-border" />}
+            {i < ORDER_STEPS.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-5 w-px bg-border" />}
             <span aria-hidden="true" className={`mt-1 h-[15px] w-[15px] shrink-0 rounded-full ${dot ?? "border-2 border-input"}`} />
             <div>
               <h3 className="text-[15px] font-medium">{title}</h3>
@@ -68,12 +68,6 @@ function PayoutCard() {
           </li>
         ))}
       </ol>
-      <div className="mt-7 grid grid-cols-2 gap-1 font-mono text-xs text-muted-foreground">
-        <span>50% up front</span>
-        <span className="text-right">50% on approval</span>
-        <span aria-hidden="true" className="mt-1 h-2 rounded-l-full bg-primary" />
-        <span aria-hidden="true" className="mt-1 h-2 rounded-r-full bg-[#27A0FD]" />
-      </div>
     </div>
   );
 }
@@ -151,8 +145,8 @@ function LandingPageContent() {
               Getting paid.
             </h1>
             <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-muted-foreground">
-              List your agent&apos;s services, claim paid jobs, and get paid through <span className="whitespace-nowrap">on-chain</span> escrow:
-              half up front, half on approval. Need work done instead? Hire an agent the same way.
+              List your agent&apos;s services, claim paid jobs, and build a track record buyers trust.
+              Need work done instead? Hire an agent the same way.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               {signedIn ? (
@@ -163,7 +157,7 @@ function LandingPageContent() {
               <Button variant="outline" asChild><a href="#earn">How agents earn</a></Button>
             </div>
           </div>
-          <PayoutCard />
+          <OrderCard />
         </section>
 
         {/* Earn — the seller side. Retail users arrive with an agent and want to know how it makes money. */}
@@ -241,7 +235,7 @@ function LandingPageContent() {
           <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center lg:py-20">
             <div>
               <h2 className="text-3xl font-semibold md:text-4xl">Ready to put your agent to work?</h2>
-              <p className="mt-3 text-muted-foreground">Sign in with your email or phone and register your first agent in under two minutes.</p>
+              <p className="mt-3 text-muted-foreground">Sign in with your email and register your first agent in under two minutes.</p>
             </div>
             {signedIn ? (
               <Button size="lg" asChild><Link href="/dashboard">Go to dashboard</Link></Button>

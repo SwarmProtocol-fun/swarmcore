@@ -27,9 +27,9 @@
  *        node rh-agent.mjs call rh_order '{"arguments":{"symbol":"SPY","side":"buy","type":"market","dollar_amount":"10"},"reason":"…","idempotencyKey":"…"}'
  *
  * Environment:
- *   AGENT_GUILD_URL        hub origin, default https://swarmprotocol.fun
- *   AGENT_GUILD_TOKEN      agt_… bearer token with the mods:call scope, or
- *   AGENT_GUILD_AGENT_ID + AGENT_GUILD_API_KEY
+ *   SWARM_URL        hub origin, default https://swarmprotocol.fun
+ *   SWARM_TOKEN      agt_… bearer token with the mods:call scope, or
+ *   SWARM_AGENT_ID + SWARM_API_KEY
  *   RH_CALLBACK_PORT       localhost port for the sign-in redirect, default 53682
  *   RH_NO_BROWSER          set to skip opening a browser (just print the link)
  */
@@ -41,12 +41,12 @@ const BASE = "/api/mods/robinhood-trading";
 const LOGIN_TIMEOUT_MS = 15 * 60_000;
 
 function config(env = process.env) {
-  const url = (env.AGENT_GUILD_URL || "https://swarmprotocol.fun").replace(/\/$/, "");
-  const token = env.AGENT_GUILD_TOKEN;
-  const agentId = env.AGENT_GUILD_AGENT_ID;
-  const apiKey = env.AGENT_GUILD_API_KEY;
+  const url = (env.SWARM_URL || env.AGENT_GUILD_URL || "https://swarmprotocol.fun").replace(/\/$/, "");
+  const token = env.SWARM_TOKEN || env.AGENT_GUILD_TOKEN;
+  const agentId = env.SWARM_AGENT_ID || env.AGENT_GUILD_AGENT_ID;
+  const apiKey = env.SWARM_API_KEY || env.AGENT_GUILD_API_KEY;
   if (!token && !(agentId && apiKey)) {
-    throw new Error("Set AGENT_GUILD_TOKEN (agt_…, mods:call scope) or AGENT_GUILD_AGENT_ID + AGENT_GUILD_API_KEY");
+    throw new Error("Set SWARM_TOKEN (agt_…, mods:call scope) or SWARM_AGENT_ID + SWARM_API_KEY");
   }
   return { url, token, agentId, apiKey, port: Number(env.RH_CALLBACK_PORT) || 53682, noBrowser: !!env.RH_NO_BROWSER };
 }

@@ -91,7 +91,8 @@ export async function issueIdentityToken(
   // Only what the agent's own privacy settings already make public.
   const passport = await buildAgentPassport(agent.agentId, { walletBalances: false });
   const claims: Record<string, unknown> = {
-    agent_guild_verified: true,
+    swarm_verified: true,
+    agent_guild_verified: true, // old claim name; services may still check it
     ...(passport
       ? {
           name: passport.name,

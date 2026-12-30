@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{transfer, Transfer};
 
-use crate::errors::AgentGuildError;
+use crate::errors::SwarmProtocolError;
 use crate::state::{GuildConfig, TreasuryAccount};
 
 pub const COMPUTE_BPS: u64 = 5_000;
@@ -17,7 +17,7 @@ pub struct InitializeTreasury<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == payer.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == payer.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(
@@ -50,7 +50,7 @@ pub struct SetAgentAddress<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == authority.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == authority.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(mut, seeds = [b"treasury"], bump = treasury.bump)]
@@ -74,7 +74,7 @@ pub struct DepositRevenue<'info> {
 }
 
 pub fn deposit_revenue(ctx: Context<DepositRevenue>, amount: u64) -> Result<()> {
-    require!(amount > 0, AgentGuildError::InvalidDepositAmount);
+    require!(amount > 0, SwarmProtocolError::InvalidDepositAmount);
 
     transfer(
         CpiContext::new(
@@ -101,15 +101,15 @@ pub fn deposit_revenue(ctx: Context<DepositRevenue>, amount: u64) -> Result<()> 
     treasury.compute_balance = treasury
         .compute_balance
         .checked_add(compute_share)
-        .ok_or(AgentGuildError::Overflow)?;
+        .ok_or(SwarmProtocolError::Overflow)?;
     treasury.growth_balance = treasury
         .growth_balance
         .checked_add(growth_share)
-        .ok_or(AgentGuildError::Overflow)?;
+        .ok_or(SwarmProtocolError::Overflow)?;
     treasury.reserve_balance = treasury
         .reserve_balance
         .checked_add(reserve_share)
-        .ok_or(AgentGuildError::Overflow)?;
+        .ok_or(SwarmProtocolError::Overflow)?;
 
     Ok(())
 }
@@ -122,7 +122,7 @@ pub struct WithdrawTreasury<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == authority.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == authority.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(mut, seeds = [b"treasury"], bump = treasury.bump)]
@@ -135,7 +135,7 @@ pub struct WithdrawTreasury<'info> {
 pub fn withdraw(ctx: Context<WithdrawTreasury>, amount: u64) -> Result<()> {
     let treasury = &mut ctx.accounts.treasury;
     let total = treasury.compute_balance + treasury.growth_balance + treasury.reserve_balance;
-    require!(amount <= total, AgentGuildError::InsufficientTreasuryBalance);
+    require!(amount <= total, SwarmProtocolError::InsufficientTreasuryBalance);
 
     // Draw down deterministically: reserve first, then growth, then compute.
     let mut remaining = amount;
@@ -148,7 +148,7 @@ pub fn withdraw(ctx: Context<WithdrawTreasury>, amount: u64) -> Result<()> {
     let from_compute = remaining.min(treasury.compute_balance);
     treasury.compute_balance -= from_compute;
     remaining -= from_compute;
-    require!(remaining == 0, AgentGuildError::InsufficientTreasuryBalance);
+    require!(remaining == 0, SwarmProtocolError::InsufficientTreasuryBalance);
 
     **ctx.accounts.treasury.to_account_info().try_borrow_mut_lamports()? -= amount;
     **ctx.accounts.to.to_account_info().try_borrow_mut_lamports()? += amount;

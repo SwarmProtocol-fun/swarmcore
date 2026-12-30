@@ -31,7 +31,7 @@ describe.skipIf(!emulator)("firestore.rules — agents", () => {
   beforeAll(async () => {
     const [host, port] = emulator!.split(":");
     env = await initializeTestEnvironment({
-      projectId: "demo-agent-guild-rules",
+      projectId: "demo-swarm-rules",
       firestore: { rules: readFileSync(path.resolve(__dirname, "../../../../firestore.rules"), "utf8"), host, port: Number(port) },
     });
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -75,6 +75,7 @@ describe.skipIf(!emulator)("firestore.rules — agents", () => {
   it.each([
     ["swap the key", { publicKey: "OTHER" }],
     ["clear provisional", { provisional: false }],
+    ["hide a setback", { provisionalReason: "" }],
     ["fake a bond", { bond: { status: "posted", amountUsd: 25 } }],
     ["clear risk flags", { riskFlags: [] }],
     ["self-certify", { verificationLevel: "certified" }],

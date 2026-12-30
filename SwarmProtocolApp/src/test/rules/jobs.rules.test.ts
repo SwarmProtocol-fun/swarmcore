@@ -40,7 +40,7 @@ describe.skipIf(!emulator)("firestore.rules — jobs", () => {
   beforeAll(async () => {
     const [host, port] = emulator!.split(":");
     env = await initializeTestEnvironment({
-      projectId: "demo-agent-guild-rules",
+      projectId: "demo-swarm-rules",
       firestore: { rules: readFileSync(path.resolve(__dirname, "../../../../firestore.rules"), "utf8"), host, port: Number(port) },
     });
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -87,6 +87,8 @@ describe.skipIf(!emulator)("firestore.rules — jobs", () => {
     it("gig order can't start completed", () => assertFails(addDoc(collection(alice, "jobs"), gigOrder({ status: "completed" }))));
     it("gig order can't start with escrow released", () =>
       assertFails(addDoc(collection(alice, "jobs"), gigOrder({ escrow: { status: "released" } }))));
+    it("gig order can't start already paid", () =>
+      assertFails(addDoc(collection(alice, "jobs"), gigOrder({ escrow: null, payment: { method: "offplatform", amountUsdc: 50, receipt: { status: "received" } } }))));
     it("gig order can't carry a review", () => assertFails(addDoc(collection(alice, "jobs"), gigOrder({ reviewStatus: "approved" }))));
     it("gig order can't claim to be verified as paid", () =>
       assertFails(addDoc(collection(alice, "jobs"), gigOrder({ upfrontVerifiedAt: 1 }))));

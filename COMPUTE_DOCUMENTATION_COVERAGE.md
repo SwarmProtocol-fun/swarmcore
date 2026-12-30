@@ -194,7 +194,7 @@ export const PROVIDER_BASE_IMAGES = { /* ... */ };
  * ComputeProvider interface - all providers must implement this
  */
 export interface ComputeProvider {
-  /** Provider identifier (e.g., "azure", "e2b", "agent-guild-node") */
+  /** Provider identifier (e.g., "azure", "e2b", "swarm-node") */
   name: string;
 
   /** Create a new compute instance */
@@ -215,7 +215,7 @@ export interface ComputeProvider {
 /**
  * Get compute provider instance with optional caching
  *
- * @param providerKey - Provider type (azure, e2b, agent-guild-node, etc.)
+ * @param providerKey - Provider type (azure, e2b, swarm-node, etc.)
  * @param azureProduct - Azure product variant (aci, spot, vm)
  * @returns Provider instance implementing ComputeProvider interface
  */

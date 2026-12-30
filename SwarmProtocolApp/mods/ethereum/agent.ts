@@ -11,7 +11,7 @@
  */
 import { createPublicClient, createWalletClient, erc20Abi, formatEther, hashMessage, hashTypedData, http, type Hex, type PublicClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import type { RouteContext } from "@agent-guild/sdk";
+import type { RouteContext } from "@swarm/sdk";
 // Server-side capability reads must use the admin SDK (see the Solana mod's agent.ts).
 import { enableModCapabilities, getAgent, getAgentCapabilities } from "@/lib/firestore-admin";
 import { adminDb } from "@/lib/firebase-admin";

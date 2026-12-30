@@ -23,7 +23,7 @@ import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Agent } from "@/lib/firestore";
 import type { WorkflowDefinition } from "@/lib/workflow/types";
-import { AgentGuildCanvas } from "@/components/swarmprotocol-workflow/swarmprotocol-canvas";
+import { SwarmProtocolCanvas } from "@/components/swarmprotocol-workflow/swarmprotocol-canvas";
 import { WorkflowRunsTab } from "@/components/swarmprotocol-workflow/workflow-runs-tab";
 
 export default function WorkflowDetailPage() {
@@ -206,7 +206,7 @@ export default function WorkflowDetailPage() {
         </TabsList>
 
         <TabsContent value="builder">
-          <AgentGuildCanvas
+          <SwarmProtocolCanvas
             agents={agents}
             orgId={currentOrg?.id}
             workflowId={isNew ? undefined : workflowId}

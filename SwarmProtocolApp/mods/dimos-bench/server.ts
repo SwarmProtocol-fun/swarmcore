@@ -1,4 +1,4 @@
-import { defineServerMod } from "@agent-guild/sdk";
+import { defineServerMod } from "@swarm/sdk";
 import type { Timestamp } from "firebase-admin/firestore";
 import { cancelAssignment, getAssignment, AssignmentError, assignmentErrorStatus } from "@/lib/assignments";
 import { addMemoryEntry, getAgent, getAgentsByOrg, getMemoryEntries, getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
@@ -90,11 +90,11 @@ async function drivePayload(relay: DriveRelay, ep: Episode, first: boolean) {
       ...base, ended: relay.ended,
       next: relay.ended === "stopped"
         ? "The attempt was stopped from the panel."
-        : `The attempt ended: ${relay.ended}. Optionally save what you learned for next time with guild_sim_lesson (episodeId ${ep.id}).`,
+        : `The attempt ended: ${relay.ended}. Optionally save what you learned for next time with swarm_sim_lesson (episodeId ${ep.id}).`,
     };
   }
   const obs = relay.obs;
-  if (!obs) return { ...base, waiting: true, next: "The panel hasn't sent the first camera view yet; call guild_sim_observe again." };
+  if (!obs) return { ...base, waiting: true, next: "The panel hasn't sent the first camera view yet; call swarm_sim_observe again." };
   return {
     ...base,
     seq: obs.seq,
@@ -104,7 +104,7 @@ async function drivePayload(relay: DriveRelay, ep: Episode, first: boolean) {
     panorama: obs.panorama,
     robot: episodeRobot(ep),
     ...(first && task ? { guide: driveGuide(ep), lessons: await lessonsFor(ep, task) } : {}),
-    next: `Choose a move with guild_sim_act (episodeId ${ep.id}, seq ${obs.seq}).`,
+    next: `Choose a move with swarm_sim_act (episodeId ${ep.id}, seq ${obs.seq}).`,
   };
 }
 
@@ -120,9 +120,9 @@ async function agentRelay(agentId: string, episodeId: string | null): Promise<{ 
 }
 
 /**
- * What GET /agent/tools serves, so `guild_mod_tools dimos-bench` /
+ * What GET /agent/tools serves, so `swarm_mod_tools dimos-bench` /
  * `mod call dimos-bench …` work like every other mod's tools — not only the
- * dedicated guild_sim_* MCP tools. Paths are relative to /api/mods/dimos-bench.
+ * dedicated swarm_sim_* MCP tools. Paths are relative to /api/mods/dimos-bench.
  */
 const AGENT_TOOLS = [
   {
@@ -224,7 +224,7 @@ export default defineServerMod({
      * (agent/sig/ts over "POST:/mods/dimos-bench/runs:<ts>"): the run is
      * attributed to ctx.agent, never to an agentId in the body, so a run
      * can't be filed under someone else's agent. The python client in
-     * ./python does the signing with the agent's ~/.agent-guild key.
+     * ./python does the signing with the agent's ~/.swarmprotocol key.
      *
      * Body: { suite, agentModule, model?, tags?, code?: { git_sha, dirty },
      *         results: dimos EvalResult[] (results.jsonl rows),
@@ -748,7 +748,7 @@ export default defineServerMod({
       return { episode: { ...ep, ...done } };
     },
 
-    // ── The agent's side of the drive relay (agent-signed: agent-guild sim …) ──
+    // ── The agent's side of the drive relay (agent-signed: swarm sim …) ──
 
     /**
      * GET /drive?episodeId=&after= — what the robot sees in this agent's
@@ -781,7 +781,7 @@ export default defineServerMod({
       const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
       const seq = Number(b.seq);
       if (typeof b.episodeId !== "string" || !Number.isInteger(seq)) {
-        return Response.json({ error: "episodeId and seq (from guild_sim_observe) are required" }, { status: 400 });
+        return Response.json({ error: "episodeId and seq (from swarm_sim_observe) are required" }, { status: 400 });
       }
       const found = await agentRelay(agent.agentId, b.episodeId);
       if (found instanceof Response) return found;
@@ -792,7 +792,7 @@ export default defineServerMod({
       const relay = (await waitForRelay(b.episodeId, (r) => r.ended != null || (r.obs?.seq ?? 0) > seq, RELAY_WAIT_MS)) ?? found.relay;
       const ep = (await getEpisode(b.episodeId)) ?? found.ep;
       if (!relay.ended && (relay.obs?.seq ?? 0) <= seq) {
-        return { episodeId: ep.id, waiting: true, next: `The move is queued; the panel hasn't run it yet. Call guild_sim_observe (after ${seq}).` };
+        return { episodeId: ep.id, waiting: true, next: `The move is queued; the panel hasn't run it yet. Call swarm_sim_observe (after ${seq}).` };
       }
       return drivePayload(relay, ep, false);
     },

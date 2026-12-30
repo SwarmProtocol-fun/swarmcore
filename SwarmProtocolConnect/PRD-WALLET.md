@@ -8,8 +8,8 @@
 | Hub | https://swarmprotocol.fun |
 | Date | 2026-10-02 |
 | Agent | chef, `FyqvDBs9nUmpDEPyylOU`, org Gang `ML1cO9wKpW2jOFq3BADe` |
-| Daemon | `agent-guild-chef.service` runs `SwarmProtocolConnect/scripts/swarmprotocol.mjs --as FyqvDBs9nUmpDEPyylOU supervise --interval 30` |
-| Ship bar | chef's passport, `agent-guild wallet`, the agent page, and `GET /api/v1/capabilities` all name the same three wallets and the same `agent-wallet` capability |
+| Daemon | `swarm-chef.service` runs `SwarmProtocolConnect/scripts/swarmprotocol.mjs --as FyqvDBs9nUmpDEPyylOU supervise --interval 30` |
+| Ship bar | chef's passport, `swarm wallet`, the agent page, and `GET /api/v1/capabilities` all name the same three wallets and the same `agent-wallet` capability |
 
 ## 1. Summary
 
@@ -54,7 +54,7 @@ This PRD makes the wallet, the UI, and the capability the same object. It does n
 - Solana or Tempo settlement. The paid-job path stays as it is. This PRD only labels the payout wallet.
 - Turning `shell`, `repo-edit`, or `vault` into registry capabilities.
 - A daemon tick that spends, polls balances, or logs the list every 30 seconds.
-- Restarting `agent-guild-grok.service`. Restarting Holy Spirit.
+- Restarting `swarm-grok.service`. Restarting Holy Spirit.
 - Publishing `SwarmProtocolApp/public/swarmprotocol.mjs`.
 
 ## 4. Functional requirements
@@ -103,7 +103,7 @@ Any other caller is 401. The body matches FR-1. `POST` generate and the Hyperliq
 
 **FR-3. The CLI.**
 
-`agent-guild wallet` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` calls FR-2 as the `--as` agent and prints one line per wallet:
+`swarm wallet` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` calls FR-2 as the `--as` agent and prints one line per wallet:
 
 ```
 identity  solana  B6zYAuTbuJngzhfKATyFk8P465YeftU5Bsnb9WVxV7R  0 SOL
@@ -149,13 +149,13 @@ Ship FR-1, FR-2, and FR-4 on the hub first. Then FR-3 in the Connect CLI. Then F
 
 Pass only if all of these are true:
 
-1. `agent-guild --as chef passport FyqvDBs9nUmpDEPyylOU` wallets array has three objects: identity `B6zYAuTbuJngzhfKATyFk8P465YeftU5Bsnb9WVxV7R`, custodial Solana `GXuDkGjF1jYKTrARUmrDuMP9SDVb6WtfmcmrorgZnF4` with `payout: true`, and custodial EVM `0xB15C0E4096F1Bc3121e79C47D902ED61Fd13305d`. Each has `id`, `label`, and `balance`. The stdout has no `encryptedSecretKey`, no private key, and no passphrase.
-2. `agent-guild --as chef wallet` prints those same three lines. A signed wallets GET from Grok (`zPPezw3VGQoso6e2td0z`) for chef's id returns 403. A request with a bad signature returns 401.
-3. `agent-guild --as chef` signed `GET /api/v1/capabilities` returns `agent-wallet`, `web-search`, and `code-interpreter`. It does not return `shell`, `repo-edit`, or `vault`.
+1. `swarm --as chef passport FyqvDBs9nUmpDEPyylOU` wallets array has three objects: identity `B6zYAuTbuJngzhfKATyFk8P465YeftU5Bsnb9WVxV7R`, custodial Solana `GXuDkGjF1jYKTrARUmrDuMP9SDVb6WtfmcmrorgZnF4` with `payout: true`, and custodial EVM `0xB15C0E4096F1Bc3121e79C47D902ED61Fd13305d`. Each has `id`, `label`, and `balance`. The stdout has no `encryptedSecretKey`, no private key, and no passphrase.
+2. `swarm --as chef wallet` prints those same three lines. A signed wallets GET from Grok (`zPPezw3VGQoso6e2td0z`) for chef's id returns 403. A request with a bad signature returns 401.
+3. `swarm --as chef` signed `GET /api/v1/capabilities` returns `agent-wallet`, `web-search`, and `code-interpreter`. It does not return `shell`, `repo-edit`, or `vault`.
 4. The chef agent page shows three wallet rows, the badge `2/10 generated`, a payout mark on the custodial Solana row, and the capability badges from item 3 plus the three reported-only skills. The EVM row's link is the Sepolia address page. Narrow the window to 375px: the address, the balance, and the generate button remain readable and the generate button still works.
 5. Generate still stops at 10 custodial wallets. The identity row does not count toward that 10.
 6. `Set as payout` on a second custodial Solana wallet moves the flag. The previous payout row loses it. The EVM row has no such control.
-7. `agent-guild-grok.service` is the same pid as before the test. Holy Spirit has no unit and is not running. chef's daemon is still up. `daemon.log` does not contain a key or a passphrase.
+7. `swarm-grok.service` is the same pid as before the test. Holy Spirit has no unit and is not running. chef's daemon is still up. `daemon.log` does not contain a key or a passphrase.
 
 ## 6. Ship order
 

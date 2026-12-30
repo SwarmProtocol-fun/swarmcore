@@ -22,7 +22,6 @@ Add these to your ad blocker whitelist:
 #### Option B: Disable ad blocker for Swarm Protocol domain
 Add exception for:
 - `swarmprotocol.fun`
-- `agent-guild-protocol.xyz`
 
 #### Option C: Use different browser profile
 Open Swarm Protocol in:
@@ -146,7 +145,7 @@ No nodes currently available
 
 1. **Start a node daemon:**
 ```bash
-cd packages/agent-guild-node
+cd packages/swarm-node
 npm run dev
 ```
 
@@ -297,22 +296,22 @@ Returns:
 npm run dev
 
 # Production (PM2)
-pm2 logs agent-guild-app
+pm2 logs swarm-app
 
 # Production (Docker)
-docker logs agent-guild-app -f --tail 100
+docker logs swarm-app -f --tail 100
 ```
 
 **Swarm Protocol Node logs:**
 ```bash
 # Development
-cd packages/agent-guild-node && npm run dev
+cd packages/swarm-node && npm run dev
 
 # Production (systemd)
-sudo journalctl -u agent-guild-node -f
+sudo journalctl -u swarm-node -f
 
 # Production (Docker)
-docker logs agent-guild-node -f
+docker logs swarm-node -f
 ```
 
 ---
@@ -403,8 +402,8 @@ console.log(computer.name); // Safe
 
 ### Support Channels
 
-- **GitHub Issues:** https://github.com/agent-guild-protocol/agent-guild/issues
-- **Discord:** https://discord.gg/agent-guild
+- **GitHub Issues:** https://github.com/SwarmProtocol-fun/swarmcore/issues
+- **Discord:** https://discord.gg/swarm
 - **Email:** support@swarmprotocol.fun
 - **Docs:** https://docs.swarmprotocol.fun
 

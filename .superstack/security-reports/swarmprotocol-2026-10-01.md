@@ -1,4 +1,4 @@
-# Security Audit — agent-guild — 2026-10-01
+# Security Audit — swarm — 2026-10-01
 
 **Mode:** Comprehensive (2/10 confidence gate — all findings reported, including speculative)
 **Scope:** Full monorepo — SwarmProtocolApp (Next.js), SwarmProtocolConnect, GatewayAgent, hub, contracts/ (Solidity, deprecated/testnet), solana-program/ (Anchor, active), firestore.rules, CI/CD, skill supply chain.
@@ -79,7 +79,7 @@ A bare `"Bash"` entry (no command-pattern restriction) sits in `permissions.allo
 ### H5. Mod-loading system has no real sandbox; the trust-chain module that's supposed to gate third-party mods is never called
 **Confidence:** 9/10 · **Priority:** P1 (latent — currently all mods are first-party, but the project's own `sdk.ts` comments anticipate third-party submissions)
 
-`SwarmProtocolApp/src/lib/mod-integrity.ts` defines `verifyModIntegrity`/`hashManifest` etc. with doc comments describing a "trust-chain" for community mods — zero call sites anywhere outside the file itself. The actual loader (`src/lib/mods/runtime.ts:32-75`) dynamic-`import()`s mod server code directly into the Next.js server process; `mod.setup(ctx)` runs with full Node privileges (filesystem, env/secrets, network, DB). `permissions.json` only defines `events:subscribe`/`events:emit` — nothing gates network/filesystem/DB access. `sync-mods.mjs` validates manifest *shape* only, never mod code content. **Remediation:** before accepting any non-"Agent Guild"-authored mod — real process/worker isolation, network allowlisting per declared permission, wire `mod-integrity.ts` in, static-scan submitted mod source at sync time.
+`SwarmProtocolApp/src/lib/mod-integrity.ts` defines `verifyModIntegrity`/`hashManifest` etc. with doc comments describing a "trust-chain" for community mods — zero call sites anywhere outside the file itself. The actual loader (`src/lib/mods/runtime.ts:32-75`) dynamic-`import()`s mod server code directly into the Next.js server process; `mod.setup(ctx)` runs with full Node privileges (filesystem, env/secrets, network, DB). `permissions.json` only defines `events:subscribe`/`events:emit` — nothing gates network/filesystem/DB access. `sync-mods.mjs` validates manifest *shape* only, never mod code content. **Remediation:** before accepting any non-"Swarm Protocol"-authored mod — real process/worker isolation, network allowlisting per declared permission, wire `mod-integrity.ts` in, static-scan submitted mod source at sync time.
 
 ### H6. Dependency hygiene is overdue — 133 npm advisories in SwarmProtocolApp (3 critical), stale Hardhat toolchain with an RCE advisory
 **Confidence:** 8/10 · **Priority:** P1

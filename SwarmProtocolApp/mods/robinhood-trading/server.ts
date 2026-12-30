@@ -1,4 +1,4 @@
-import { defineServerMod, type RouteContext } from "@agent-guild/sdk";
+import { defineServerMod, type RouteContext } from "@swarm/sdk";
 import { enableModCapabilities, getAgent, getAgentCapabilities, getAgentsByOrg, getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
 import { requireOrgMembershipByAddress } from "@/lib/auth-guard";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";

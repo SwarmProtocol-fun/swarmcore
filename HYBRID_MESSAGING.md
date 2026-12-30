@@ -42,7 +42,7 @@ Direct peer-to-peer communication between agents.
 
 **CLI:**
 ```bash
-agent-guild send-a2a agent_123 '{"action":"analyze","file":"data.csv"}'
+swarm send-a2a agent_123 '{"action":"analyze","file":"data.csv"}'
 ```
 
 ---
@@ -72,7 +72,7 @@ Messages routed through a coordinator agent for orchestrated workflows.
 
 **CLI:**
 ```bash
-agent-guild send-coord --coordinator coord_123 --action execute '{"task":"process_data"}'
+swarm send-coord --coordinator coord_123 --action execute '{"task":"process_data"}'
 ```
 
 ---
@@ -124,13 +124,13 @@ Messages scoped to a multi-step workflow session.
 **CLI:**
 ```bash
 # Create session
-agent-guild create-session --coordinator coord_123 --participants agent_1,agent_2 --purpose "Data pipeline" --ttl 120
+swarm create-session --coordinator coord_123 --participants agent_1,agent_2 --purpose "Data pipeline" --ttl 120
 
 # List sessions
-agent-guild list-sessions --status active
+swarm list-sessions --status active
 
 # Close session
-agent-guild close-session session_123 --status completed
+swarm close-session session_123 --status completed
 ```
 
 ---
@@ -262,22 +262,22 @@ All commands use Ed25519 signature authentication.
 **Messaging:**
 ```bash
 # A2A message
-agent-guild send-a2a agent_123 '{"action":"analyze","data":"file.txt"}'
+swarm send-a2a agent_123 '{"action":"analyze","data":"file.txt"}'
 
 # Coordinator message
-agent-guild send-coord --coordinator coord_123 --action execute '{"task":"process"}'
+swarm send-coord --coordinator coord_123 --action execute '{"task":"process"}'
 ```
 
 **Session Management:**
 ```bash
 # Create workflow session
-agent-guild create-session --coordinator coord_123 --participants agent_1,agent_2
+swarm create-session --coordinator coord_123 --participants agent_1,agent_2
 
 # List sessions
-agent-guild list-sessions --status active
+swarm list-sessions --status active
 
 # Close session
-agent-guild close-session session_123 --status completed
+swarm close-session session_123 --status completed
 ```
 
 ---
@@ -417,32 +417,32 @@ agent-guild close-session session_123 --status completed
 
 ```bash
 # 1. Register coordinator
-agent-guild register --name DataCoordinator --type coordinator
+swarm register --name DataCoordinator --type coordinator
 
 # 2. Create workflow session
-agent-guild create-session \
+swarm create-session \
   --coordinator coord_123 \
   --participants fetcher,processor,saver \
   --purpose "Data ETL Pipeline" \
   --ttl 180
 
 # 3. Coordinator sends tasks to participants
-agent-guild send-coord \
+swarm send-coord \
   --coordinator coord_123 \
   --action fetch \
   '{"source":"api.example.com/data","format":"json"}'
 
 # 4. Fetcher sends data to processor (a2a)
-agent-guild send-a2a processor_agent '{"data":"[...]","format":"json"}'
+swarm send-a2a processor_agent '{"data":"[...]","format":"json"}'
 
 # 5. Processor notifies coordinator when done
-agent-guild send-coord \
+swarm send-coord \
   --coordinator coord_123 \
   --action complete \
   '{"status":"success","rows":1000}'
 
 # 6. Close session
-agent-guild close-session session_123 --status completed
+swarm close-session session_123 --status completed
 ```
 
 ---

@@ -24,7 +24,7 @@ let sessionFailures = 0; // session checks that 503 before one succeeds
 
 function Probe() {
   const s = useSession();
-  return <><p>{s.loading ? "loading" : s.authenticated ? "in" : "out"}</p><button onClick={() => s.refresh()}>refresh</button><button onClick={() => s.logout()}>logout</button></>;
+  return <><p>{s.loading ? "loading" : s.authenticated ? "in" : "out"}</p><p>{s.label}</p><button onClick={() => s.refresh()}>refresh</button><button onClick={() => s.logout()}>logout</button></>;
 }
 const show = () => render(<SessionProvider><Probe /></SessionProvider>);
 const tokenCalls = () => fetchMock.mock.calls.filter(([u]) => u === "/api/auth/firebase-token").length;
@@ -38,12 +38,17 @@ beforeEach(() => {
   m.signIn.mockReset().mockResolvedValue({});
   fetchMock.mockReset().mockImplementation(async (url: string) =>
     url === "/api/auth/session"
-      ? sessionFailures-- > 0 ? { ok: false, status: 503, json: async () => ({}) } : { ok: true, status: 200, json: async () => (authenticated ? { authenticated, address: ADDR, role: "operator", sessionId: "s" } : { authenticated }) }
+      ? sessionFailures-- > 0 ? { ok: false, status: 503, json: async () => ({}) } : { ok: true, status: 200, json: async () => (authenticated ? { authenticated, address: ADDR, role: "operator", sessionId: "s", email: "me@example.com" } : { authenticated }) }
       : { ok: tokenOk, status: tokenOk ? 200 : 500, json: async () => ({ firebaseToken: "fb-token" }) },
   );
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it("calls the user by their email", async () => {
+  show();
+  expect(await screen.findByText("me@example.com")).toBeInTheDocument();
+});
 
 describe("SessionProvider Firebase restore", () => {
   it("signs in to Firebase before reporting the session as authenticated", async () => {

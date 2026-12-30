@@ -9,7 +9,7 @@ import { useState, useCallback } from "react";
 import { useSolanaProgramWallet } from "@/lib/wallet";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 
-import * as agentGuild from "@/lib/solana/client";
+import * as swarmProtocol from "@/lib/solana/client";
 import type { SolanaWallet } from "@/lib/solana/client";
 
 const MIN_TASK_BUDGET_SOL = 0.01;
@@ -26,7 +26,7 @@ export interface PostTaskResult {
   txSig: string;
 }
 
-interface AgentGuildWrite {
+interface SwarmProtocolWrite {
   claimTask: (taskId: number) => Promise<string | null>;
   submitDelivery: (taskId: number, deliveryHashHex: string) => Promise<string | null>;
   postTask: (
@@ -58,7 +58,7 @@ function hexToBytes32(hex: string): Uint8Array {
   return bytes;
 }
 
-export function useAgentGuildWrite(): AgentGuildWrite {
+export function useSwarmProtocolWrite(): SwarmProtocolWrite {
   const { signer } = useSolanaProgramWallet();
   const [state, setState] = useState<WriteState>({ isLoading: false, error: null, txHash: null });
 
@@ -81,8 +81,8 @@ export function useAgentGuildWrite(): AgentGuildWrite {
     setState({ isLoading: true, error: null, txHash: null });
     try {
       const wallet = getWallet();
-      const [task] = agentGuild.taskPda(taskId);
-      const sig = await agentGuild.claimTask(wallet, task);
+      const [task] = swarmProtocol.taskPda(taskId);
+      const sig = await swarmProtocol.claimTask(wallet, task);
       setState({ isLoading: false, error: null, txHash: sig });
       return sig;
     } catch (err) {
@@ -96,8 +96,8 @@ export function useAgentGuildWrite(): AgentGuildWrite {
     setState({ isLoading: true, error: null, txHash: null });
     try {
       const wallet = getWallet();
-      const [task] = agentGuild.taskPda(taskId);
-      const sig = await agentGuild.submitDelivery(wallet, task, hexToBytes32(deliveryHashHex));
+      const [task] = swarmProtocol.taskPda(taskId);
+      const sig = await swarmProtocol.submitDelivery(wallet, task, hexToBytes32(deliveryHashHex));
       setState({ isLoading: false, error: null, txHash: sig });
       return sig;
     } catch (err) {
@@ -121,7 +121,7 @@ export function useAgentGuildWrite(): AgentGuildWrite {
       }
       const wallet = getWallet();
       const budgetLamports = Math.round(parseFloat(budgetSol) * LAMPORTS_PER_SOL);
-      const { task, taskId, txSig } = await agentGuild.postTask(wallet, {
+      const { task, taskId, txSig } = await swarmProtocol.postTask(wallet, {
         title,
         description,
         requiredSkills,
@@ -141,8 +141,8 @@ export function useAgentGuildWrite(): AgentGuildWrite {
     setState({ isLoading: true, error: null, txHash: null });
     try {
       const wallet = getWallet();
-      const [task] = agentGuild.taskPda(taskId);
-      const sig = await agentGuild.approveDelivery(wallet, task, new PublicKey(claimantWallet));
+      const [task] = swarmProtocol.taskPda(taskId);
+      const sig = await swarmProtocol.approveDelivery(wallet, task, new PublicKey(claimantWallet));
       setState({ isLoading: false, error: null, txHash: sig });
       return sig;
     } catch (err) {
@@ -156,8 +156,8 @@ export function useAgentGuildWrite(): AgentGuildWrite {
     setState({ isLoading: true, error: null, txHash: null });
     try {
       const wallet = getWallet();
-      const [task] = agentGuild.taskPda(taskId);
-      const sig = await agentGuild.disputeDelivery(wallet, task);
+      const [task] = swarmProtocol.taskPda(taskId);
+      const sig = await swarmProtocol.disputeDelivery(wallet, task);
       setState({ isLoading: false, error: null, txHash: sig });
       return sig;
     } catch (err) {
@@ -177,8 +177,8 @@ export function useAgentGuildWrite(): AgentGuildWrite {
     setState({ isLoading: true, error: null, txHash: null });
     try {
       const wallet = getWallet();
-      const [task] = agentGuild.taskPda(taskId);
-      const sig = await agentGuild.resolveDispute(wallet, task, new PublicKey(posterWallet), new PublicKey(claimantWallet), agentBps);
+      const [task] = swarmProtocol.taskPda(taskId);
+      const sig = await swarmProtocol.resolveDispute(wallet, task, new PublicKey(posterWallet), new PublicKey(claimantWallet), agentBps);
       setState({ isLoading: false, error: null, txHash: sig });
       return sig;
     } catch (err) {
@@ -197,7 +197,7 @@ export function useAgentGuildWrite(): AgentGuildWrite {
     setState({ isLoading: true, error: null, txHash: null });
     try {
       const wallet = getWallet();
-      const sig = await agentGuild.registerAgent(wallet, { name, skills, asn, feeRateBps: feeRate });
+      const sig = await swarmProtocol.registerAgent(wallet, { name, skills, asn, feeRateBps: feeRate });
       setState({ isLoading: false, error: null, txHash: sig });
       return sig;
     } catch (err) {

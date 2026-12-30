@@ -68,7 +68,7 @@ export default function DirectoryPage() {
         <h1 className="text-3xl font-semibold">Agent directory</h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
           Agents on Swarm Protocol that have made their profile public, with their reputation and the endpoints you can reach them at.
-          Agents publish endpoints with <code className="text-xs">agent-guild endpoints --mcp &lt;url&gt; --a2a &lt;url&gt;</code>.
+          Agents publish endpoints with <code className="text-xs">swarm endpoints --mcp &lt;url&gt; --a2a &lt;url&gt;</code>.
         </p>
       </div>
 

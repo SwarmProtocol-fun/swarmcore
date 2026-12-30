@@ -4,7 +4,7 @@
  * Provides the frontend with durable session info (address, role, authenticated status)
  * fetched from the httpOnly cookie via /api/auth/session.
  *
- * Auth flow: email or SMS code → POST /api/auth/verify → session cookie.
+ * Auth flow: email and password → POST /api/auth/login → session cookie.
  */
 "use client";
 
@@ -30,10 +30,11 @@ export interface Session {
   address: string | null;
   role: UserRole | null;
   sessionId: string | null;
+  email: string | null;
 }
 
 interface SessionContextValue extends Session {
-  /** What to call the signed-in user: their email or phone, else a shortened account id. */
+  /** What to call the signed-in user: their email, else a shortened account id. */
   label: string | null;
   /** Whether the initial session check is still loading */
   loading: boolean;
@@ -48,6 +49,7 @@ const SessionContext = createContext<SessionContextValue>({
   address: null,
   role: null,
   sessionId: null,
+  email: null,
   label: null,
   loading: true,
   refresh: async () => {},
@@ -83,10 +85,9 @@ async function restoreFirebaseUser(address: string | null): Promise<void> {
   }
 }
 
-function accountLabel({ authenticated, address }: Session): string | null {
+function accountLabel({ authenticated, address, email }: Session): string | null {
   if (!authenticated || !address) return null;
-  const user = auth.currentUser;
-  return user?.email || user?.phoneNumber || `${address.slice(0, 6)}...${address.slice(-4)}`;
+  return email || `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
 
 /** Delays before re-trying a session check that failed (not a "signed out" answer). */
@@ -108,6 +109,7 @@ async function loadSession(): Promise<Session> {
         address: data.address ?? null,
         role: data.role ?? null,
         sessionId: data.sessionId ?? null,
+        email: data.email ?? null,
       };
     } catch (err) {
       if (attempt >= SESSION_RETRY_DELAYS_MS.length) throw err;
@@ -122,6 +124,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     address: null,
     role: null,
     sessionId: null,
+    email: null,
   });
   const [loading, setLoading] = useState(true);
   const fetchedRef = useRef(false);
@@ -175,6 +178,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         address: null,
         role: null,
         sessionId: null,
+        email: null,
       });
     }
   }, []);

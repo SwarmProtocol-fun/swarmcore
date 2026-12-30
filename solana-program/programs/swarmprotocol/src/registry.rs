@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::bpf_loader_upgradeable;
 
-use crate::errors::AgentGuildError;
+use crate::errors::SwarmProtocolError;
 use crate::state::{AgentAccount, AsnRecord, GuildConfig, MAX_ASN_LEN, MAX_NAME_LEN, MAX_SKILLS_LEN};
 
 const DEFAULT_CREDIT_SCORE: u16 = 680;
@@ -12,10 +12,10 @@ const MAX_CREDIT_SCORE: u16 = 900;
 const MAX_TRUST_SCORE: u8 = 100;
 
 fn validate_registration_inputs(name: &str, skills: &str, asn: &str, fee_rate_bps: u16) -> Result<()> {
-    require!(name.len() <= MAX_NAME_LEN, AgentGuildError::NameTooLong);
-    require!(skills.len() <= MAX_SKILLS_LEN, AgentGuildError::SkillsTooLong);
-    require!(asn.len() <= MAX_ASN_LEN, AgentGuildError::AsnTooLong);
-    require!(fee_rate_bps <= MAX_FEE_RATE_BPS, AgentGuildError::FeeRateTooHigh);
+    require!(name.len() <= MAX_NAME_LEN, SwarmProtocolError::NameTooLong);
+    require!(skills.len() <= MAX_SKILLS_LEN, SwarmProtocolError::SkillsTooLong);
+    require!(asn.len() <= MAX_ASN_LEN, SwarmProtocolError::AsnTooLong);
+    require!(fee_rate_bps <= MAX_FEE_RATE_BPS, SwarmProtocolError::FeeRateTooHigh);
     Ok(())
 }
 
@@ -45,7 +45,7 @@ pub struct Initialize<'info> {
         seeds = [crate::ID.as_ref()],
         bump,
         seeds::program = bpf_loader_upgradeable::ID,
-        constraint = program_data.upgrade_authority_address == Some(payer.key()) @ AgentGuildError::Unauthorized,
+        constraint = program_data.upgrade_authority_address == Some(payer.key()) @ SwarmProtocolError::Unauthorized,
     )]
     pub program_data: Account<'info, ProgramData>,
     pub system_program: Program<'info, System>,
@@ -128,7 +128,7 @@ pub struct RegisterAgentFor<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == payer.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == payer.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(
@@ -197,7 +197,7 @@ pub struct UpdateSkills<'info> {
 }
 
 pub fn update_skills(ctx: Context<UpdateSkills>, new_skills: String) -> Result<()> {
-    require!(new_skills.len() <= MAX_SKILLS_LEN, AgentGuildError::SkillsTooLong);
+    require!(new_skills.len() <= MAX_SKILLS_LEN, SwarmProtocolError::SkillsTooLong);
     let agent = &mut ctx.accounts.agent_account;
     agent.skills = new_skills;
     agent.last_updated = Clock::get()?.unix_timestamp;
@@ -243,7 +243,7 @@ pub struct UpdateCredit<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == authority.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == authority.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(mut)]
@@ -258,9 +258,9 @@ pub fn update_credit(ctx: Context<UpdateCredit>, credit_score: u16, trust_score:
     // reputation-tier logic.
     require!(
         credit_score >= MIN_CREDIT_SCORE && credit_score <= MAX_CREDIT_SCORE,
-        AgentGuildError::InvalidCreditScore
+        SwarmProtocolError::InvalidCreditScore
     );
-    require!(trust_score <= MAX_TRUST_SCORE, AgentGuildError::InvalidTrustScore);
+    require!(trust_score <= MAX_TRUST_SCORE, SwarmProtocolError::InvalidTrustScore);
 
     let agent = &mut ctx.accounts.agent_account;
     agent.credit_score = credit_score;

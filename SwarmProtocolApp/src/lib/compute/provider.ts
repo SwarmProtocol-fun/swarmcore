@@ -49,7 +49,7 @@ export function checkProviderAvailability(providerKey: string): ProviderAvailabi
     azure: "Microsoft Azure",
     aws: "AWS EC2",
     gcp: "GCP Compute Engine",
-    "agent-guild-node": "Swarm Protocol Node",
+    "swarm-node": "Swarm Protocol Node",
     stub: "Development (Stub)",
   };
 
@@ -85,7 +85,7 @@ export function checkProviderAvailability(providerKey: string): ProviderAvailabi
  * Check availability for all known providers.
  */
 export function getAllProviderAvailability(): ProviderAvailability[] {
-  return ["e2b", "azure", "aws", "gcp", "agent-guild-node", "stub"].map(checkProviderAvailability);
+  return ["e2b", "azure", "aws", "gcp", "swarm-node", "stub"].map(checkProviderAvailability);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -468,10 +468,10 @@ export function getComputeProvider(providerKey?: ProviderKey | string, azureProd
       }
       break;
     }
-    case "agent-guild-node": {
+    case "swarm-node": {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { AgentGuildNodeProvider } = require("./providers/swarmprotocol-node");
-      provider = new AgentGuildNodeProvider();
+      const { SwarmProtocolNodeProvider } = require("./providers/swarmprotocol-node");
+      provider = new SwarmProtocolNodeProvider();
       break;
     }
     default:

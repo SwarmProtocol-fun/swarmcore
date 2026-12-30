@@ -3,7 +3,7 @@
  *
  * Secrets are write-only from here (no reveal). A binding says which agents
  * may call which API with which secret; agents call it with
- * `agent-guild call <binding> …` or the guild_call MCP tool, and the hub
+ * `swarm call <binding> …` or the swarm_call MCP tool, and the hub
  * injects the credential server-side. Every call lands in the hash-chained
  * audit log below. Writes are org-owner only (enforced by /api/vault/*).
  */
@@ -22,6 +22,7 @@ import { KeyRound, Link2, ScrollText, ShieldCheck, ShieldAlert, Plus, RotateCw, 
 import { useOrg } from "@/contexts/OrgContext";
 import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import { getAgentsByOrg, type Agent } from "@/lib/firestore";
 
 interface SecretRow {
@@ -178,6 +179,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export default function VaultPage() {
+  const cryptoEnabled = useCryptoEnabled();
   const { currentOrg } = useOrg();
   const account = useSessionAccount();
   const orgId = currentOrg?.id;
@@ -292,7 +294,7 @@ export default function VaultPage() {
           <TabsTrigger value="secrets"><KeyRound className="h-4 w-4 mr-1.5" />Secrets ({secrets.length})</TabsTrigger>
           <TabsTrigger value="runtimes"><Server className="h-4 w-4 mr-1.5" />Runtimes ({runtimes.filter((r) => !r.revoked).length})</TabsTrigger>
           <TabsTrigger value="shroud"><ShieldHalf className="h-4 w-4 mr-1.5" />LLM proxy</TabsTrigger>
-          <TabsTrigger value="wallets"><WalletIcon className="h-4 w-4 mr-1.5" />Wallets</TabsTrigger>
+          {cryptoEnabled && <TabsTrigger value="wallets"><WalletIcon className="h-4 w-4 mr-1.5" />Wallets</TabsTrigger>}
           <TabsTrigger value="tokens"><Ticket className="h-4 w-4 mr-1.5" />Agent tokens</TabsTrigger>
           <TabsTrigger value="audit"><ScrollText className="h-4 w-4 mr-1.5" />Audit log</TabsTrigger>
         </TabsList>
@@ -301,7 +303,7 @@ export default function VaultPage() {
         <TabsContent value="bindings" className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              Agents use these with <code className="text-xs">agent-guild call &lt;binding&gt; GET /path</code> or the <code className="text-xs">guild_call</code> MCP tool.
+              Agents use these with <code className="text-xs">swarm call &lt;binding&gt; GET /path</code> or the <code className="text-xs">swarm_call</code> MCP tool.
             </p>
             {isOwner && (
               <Button size="sm" onClick={() => setShowBinding(true)} disabled={!secrets.length} title={secrets.length ? undefined : "Add a secret first"}>
@@ -437,7 +439,7 @@ export default function VaultPage() {
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground max-w-3xl">
               Give a compute machine vault access as one of your agents. The machine gets a revocable credential that it swaps for 1-hour
-              tokens; no raw keys or private keys are copied onto it. On the machine, <code className="text-xs">agent-guild call &lt;binding&gt; GET /path</code> just works.
+              tokens; no raw keys or private keys are copied onto it. On the machine, <code className="text-xs">swarm call &lt;binding&gt; GET /path</code> just works.
             </p>
             {isOwner && <Button size="sm" onClick={() => setShowRuntime(true)} disabled={!computers.length || !agents.length}><Plus className="h-4 w-4 mr-1" />Connect machine</Button>}
           </div>
@@ -491,14 +493,16 @@ export default function VaultPage() {
         </TabsContent>
 
         {/* ── Wallets / intents ─────────────────────────────────── */}
-        <TabsContent value="wallets" className="space-y-4">
-          <WalletsPanel orgId={orgId} isOwner={isOwner} agentName={agentName} />
-        </TabsContent>
+        {cryptoEnabled && (
+          <TabsContent value="wallets" className="space-y-4">
+            <WalletsPanel orgId={orgId} isOwner={isOwner} agentName={agentName} />
+          </TabsContent>
+        )}
 
         {/* ── Agent tokens ─────────────────────────────────────── */}
         <TabsContent value="tokens" className="space-y-4">
           <p className="text-sm text-muted-foreground max-w-3xl">
-            Agents can mint short-lived tokens (<code className="text-xs">agent-guild token --ttl 15m</code>) to hand to a runtime or sidecar
+            Agents can mint short-lived tokens (<code className="text-xs">swarm token --ttl 15m</code>) to hand to a runtime or sidecar
             instead of their private key. Tokens expire on their own (24 hours at most). Revoking cuts off every token an agent has issued so far;
             its key keeps working.
           </p>
@@ -734,7 +738,7 @@ function WalletsPanel({ orgId, isOwner, agentName }: { orgId: string; isOwner: b
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground max-w-3xl">
-        Agents ask Swarm Protocol to send funds (<code className="text-xs">agent-guild intent transfer …</code>) instead of holding keys. Each request is
+        Agents ask Swarm Protocol to send funds (<code className="text-xs">swarm intent transfer …</code>) instead of holding keys. Each request is
         checked against the wallet&apos;s policy, simulated, and only then signed. Signing is off until you set a policy.
         {!mainnetAllowed && " Mainnet signing is disabled on this server; only testnets can be enabled."}
       </p>
@@ -1318,10 +1322,10 @@ function RotationDialog({ secret, onClose, onSave }: {
         </DialogHeader>
         {shownSecret ? (
           <div className="space-y-3 text-sm">
-            <p>Saved. Your webhook should check each request&apos;s <code className="text-xs">x-agent-guild-signature</code> header with this signing secret. <span className="font-medium">It won&apos;t be shown again.</span></p>
+            <p>Saved. Your webhook should check each request&apos;s <code className="text-xs">x-swarm-signature</code> header with this signing secret. <span className="font-medium">It won&apos;t be shown again.</span></p>
             <pre className="bg-muted rounded p-2 text-xs font-mono break-all whitespace-pre-wrap">{shownSecret}</pre>
             <p className="text-xs text-muted-foreground">
-              Signature = <code>sha256=</code> + hex HMAC-SHA256(secret, <code>{"`${x-agent-guild-timestamp}.${body}`"}</code>). Reply with <code>{'{"value": "<new key>"}'}</code>.
+              Signature = <code>sha256=</code> + hex HMAC-SHA256(secret, <code>{"`${x-swarm-timestamp}.${body}`"}</code>). Reply with <code>{'{"value": "<new key>"}'}</code>.
             </p>
             <div className="flex justify-end"><Button onClick={onClose}>Done</Button></div>
           </div>

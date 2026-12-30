@@ -831,7 +831,7 @@ export const SKILL_REGISTRY: Skill[] = [
  * them with the static SKILL_REGISTRY. Returns Skill entries
  * for remote mods that aren't already in the static registry.
  */
-// [agent-guild-core] mod-gateway extracted — remote mod registry disabled
+// [swarm-core] mod-gateway extracted — remote mod registry disabled
 export async function loadRemoteModRegistry(): Promise<Skill[]> {
     return [];
 }

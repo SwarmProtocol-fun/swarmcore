@@ -23,8 +23,11 @@ export const TOKEN_PREFIX = "agt_";
 export const TOKEN_SCOPES = ["bindings:list", "bindings:execute", "llm:proxy", "intents:submit", "identity:assert", "mods:call", "mcp:read", "mcp:write"] as const;
 export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
-const ISSUER = "agent-guild";
-const AUDIENCE = "agent-guild:agent";
+const ISSUER = "swarm";
+const AUDIENCE = "swarm:agent";
+/** Tokens issued before the rename back to Swarm stay valid until they expire (24h at most). */
+const ACCEPTED_ISSUERS = [ISSUER, "agent-guild"];
+const ACCEPTED_AUDIENCES = [AUDIENCE, "agent-guild:agent"];
 const TOKEN_TYPE = "agent+jwt";
 export const MAX_TTL_SECONDS = 24 * 3600;
 export const DEFAULT_TTL_SECONDS = 15 * 60;
@@ -44,6 +47,7 @@ export interface AgentTokenClaims {
 function signingKey(): Uint8Array {
   const raw = process.env.SESSION_SECRET;
   if (!raw || raw.length < 32) throw new Error("SESSION_SECRET must be set (min 32 chars) to issue agent tokens");
+  // Key-derivation label: changing it would invalidate every live token.
   return new Uint8Array(crypto.createHmac("sha256", raw).update("agent-guild:agent-token:v1").digest());
 }
 
@@ -96,8 +100,8 @@ export async function decodeAgentToken(token: string): Promise<AgentTokenClaims 
   if (!token.startsWith(TOKEN_PREFIX)) return null;
   try {
     const { payload, protectedHeader } = await jwtVerify(token.slice(TOKEN_PREFIX.length), signingKey(), {
-      issuer: ISSUER,
-      audience: AUDIENCE,
+      issuer: ACCEPTED_ISSUERS,
+      audience: ACCEPTED_AUDIENCES,
       algorithms: ["HS256"],
     });
     if (protectedHeader.typ !== TOKEN_TYPE || !payload.sub || typeof payload.org !== "string") return null;

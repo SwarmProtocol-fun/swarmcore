@@ -3,7 +3,7 @@
  * board, treasury PDAs) every 30 seconds.
  *
  * Usage:
- *   const { tasks, agents, isLoading, error } = useAgentGuildData();
+ *   const { tasks, agents, isLoading, error } = useSwarmProtocolData();
  */
 
 "use client";
@@ -21,7 +21,7 @@ import {
 
 const POLL_INTERVAL = 30_000;
 
-interface AgentGuildData {
+interface SwarmProtocolData {
   tasks: TaskListing[];
   agents: AgentProfile[];
   totalTasks: number;
@@ -47,7 +47,7 @@ function parseTaskStatus(status: object): TaskStatus {
   return STATUS_KEY_TO_ENUM[key] ?? TaskStatus.Open;
 }
 
-export function useAgentGuildData(): AgentGuildData {
+export function useSwarmProtocolData(): SwarmProtocolData {
   const [tasks, setTasks] = useState<TaskListing[]>([]);
   const [agents, setAgents] = useState<AgentProfile[]>([]);
   const [totalTasks, setTotalTasks] = useState(0);

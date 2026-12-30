@@ -52,10 +52,10 @@ async function sendToken() {
   const res = await fetch("/api/mods/panel-token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ modId: c.modId, panelId: c.panelId, orgId: c.orgId }) });
   if (!res.ok) return;
   const { token } = await res.json();
-  frame.contentWindow.postMessage({ type: "agent-guild:token", token, theme: c.theme }, c.origin);
+  frame.contentWindow.postMessage({ type: "swarm:token", token, theme: c.theme }, c.origin);
 }
 addEventListener("message", (e) => {
-  if (e.source === frame.contentWindow && e.origin === c.origin && e.data && e.data.type === "agent-guild:ready") sendToken();
+  if (e.source === frame.contentWindow && e.origin === c.origin && e.data && e.data.type === "swarm:ready") sendToken();
 });
 </script>`);
 }

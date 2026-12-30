@@ -6,11 +6,11 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
- * @title AgentGuildTreasuryLink
+ * @title SwarmProtocolTreasuryLink
  * @notice Treasury contract tracking LINK token balances.
  *         Revenue is split into compute, growth, and reserve buckets.
  */
-contract AgentGuildTreasuryLink is Ownable {
+contract SwarmProtocolTreasuryLink is Ownable {
     using SafeERC20 for IERC20;
 
     IERC20 public immutable linkToken;

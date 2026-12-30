@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::errors::AgentGuildError;
+use crate::errors::SwarmProtocolError;
 use crate::state::{AgentAccount, GuildConfig, PenaltyProposal, ProposalStatus, MAX_ASN_LEN, MAX_REASON_LEN};
 
 // ── Create penalty proposal (anyone can propose) ─────────────────────
@@ -30,11 +30,11 @@ pub fn create_penalty_proposal(
     amount: u16,
     reason: String,
 ) -> Result<()> {
-    require!(asn.len() <= MAX_ASN_LEN, AgentGuildError::AsnTooLong);
-    require!(reason.len() <= MAX_REASON_LEN, AgentGuildError::ReasonTooLong);
+    require!(asn.len() <= MAX_ASN_LEN, SwarmProtocolError::AsnTooLong);
+    require!(reason.len() <= MAX_REASON_LEN, SwarmProtocolError::ReasonTooLong);
 
     let proposal_id = ctx.accounts.config.proposal_counter;
-    ctx.accounts.config.proposal_counter = proposal_id.checked_add(1).ok_or(AgentGuildError::Overflow)?;
+    ctx.accounts.config.proposal_counter = proposal_id.checked_add(1).ok_or(SwarmProtocolError::Overflow)?;
 
     let now = Clock::get()?.unix_timestamp;
     let proposal = &mut ctx.accounts.proposal;
@@ -60,7 +60,7 @@ pub struct ResolvePenaltyProposal<'info> {
     #[account(
         seeds = [b"guild-config"],
         bump = config.bump,
-        constraint = config.authority == authority.key() @ AgentGuildError::Unauthorized
+        constraint = config.authority == authority.key() @ SwarmProtocolError::Unauthorized
     )]
     pub config: Account<'info, GuildConfig>,
     #[account(mut)]
@@ -76,7 +76,7 @@ pub struct ResolvePenaltyProposal<'info> {
 pub fn resolve_penalty_proposal(ctx: Context<ResolvePenaltyProposal>, approve: bool) -> Result<()> {
     {
         let proposal = &ctx.accounts.proposal;
-        require!(proposal.status == ProposalStatus::Pending, AgentGuildError::ProposalNotPending);
+        require!(proposal.status == ProposalStatus::Pending, SwarmProtocolError::ProposalNotPending);
     }
 
     if approve {

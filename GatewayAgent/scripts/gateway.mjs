@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * @agent-guild/gateway-agent — Distributed execution node for Swarm Protocol.
+ * @swarmprotocol/gateway-agent — Distributed execution node for Swarm Protocol.
  *
  * Lightweight service that runs on gateway machines. Registers with the
  * Swarm Protocol hub, pulls jobs from the task queue, executes them locally
@@ -1209,7 +1209,7 @@ switch (command) {
     break;
   default:
     console.log(`
-  @agent-guild/gateway-agent — Distributed execution node for Swarm Protocol
+  @swarmprotocol/gateway-agent — Distributed execution node for Swarm Protocol
 
   Commands:
     register    Register this gateway with the Swarm Protocol hub

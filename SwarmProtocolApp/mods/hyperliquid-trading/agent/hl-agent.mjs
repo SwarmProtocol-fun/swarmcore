@@ -17,9 +17,9 @@
  *        node hl-agent.mjs daemon                # execute DCA/grid/sniper signals as they fire
  *
  * Environment:
- *   AGENT_GUILD_URL        hub origin, default https://swarmprotocol.fun
- *   AGENT_GUILD_TOKEN      agt_… bearer token with the mods:call scope, or
- *   AGENT_GUILD_AGENT_ID + AGENT_GUILD_API_KEY
+ *   SWARM_URL        hub origin, default https://swarmprotocol.fun
+ *   SWARM_TOKEN      agt_… bearer token with the mods:call scope, or
+ *   SWARM_AGENT_ID + SWARM_API_KEY
  *   HL_MASTER_SECRET       the passphrase that decrypts this agent's Hyperliquid
  *                          wallet. Sent only in request bodies, never shown to the model.
  *                          Not needed when instant trading is on for the agent.
@@ -35,12 +35,12 @@ const BASE = "/api/mods/hyperliquid-trading";
 const NEEDS_SECRET = new Set(["hyperliquid_trade", "hyperliquid_close"]);
 
 function config(env = process.env) {
-  const url = (env.AGENT_GUILD_URL || "https://swarmprotocol.fun").replace(/\/$/, "");
-  const token = env.AGENT_GUILD_TOKEN;
-  const agentId = env.AGENT_GUILD_AGENT_ID;
-  const apiKey = env.AGENT_GUILD_API_KEY;
+  const url = (env.SWARM_URL || env.AGENT_GUILD_URL || "https://swarmprotocol.fun").replace(/\/$/, "");
+  const token = env.SWARM_TOKEN || env.AGENT_GUILD_TOKEN;
+  const agentId = env.SWARM_AGENT_ID || env.AGENT_GUILD_AGENT_ID;
+  const apiKey = env.SWARM_API_KEY || env.AGENT_GUILD_API_KEY;
   if (!token && !(agentId && apiKey)) {
-    throw new Error("Set AGENT_GUILD_TOKEN (agt_…, mods:call scope) or AGENT_GUILD_AGENT_ID + AGENT_GUILD_API_KEY");
+    throw new Error("Set SWARM_TOKEN (agt_…, mods:call scope) or SWARM_AGENT_ID + SWARM_API_KEY");
   }
   return { url, token, agentId, apiKey, masterSecret: env.HL_MASTER_SECRET };
 }

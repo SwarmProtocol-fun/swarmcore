@@ -6,7 +6,7 @@
  * the signature to the server to record. Recording it unchecked would let a
  * buyer pass any string as a "release", get the job marked approved, and
  * keep the seller's escrowed funds locked. This confirms the signature is a
- * successful agent_guild instruction of the right kind, on this order's
+ * successful swarm_protocol instruction of the right kind, on this order's
  * Task PDA, signed by the right party, before anything is recorded.
  *
  * Anchor instructions are identified by their 8-byte discriminator (from the
@@ -14,7 +14,7 @@
  */
 import { Connection, type ParsedInstruction, type PartiallyDecodedInstruction } from "@solana/web3.js";
 import bs58 from "bs58";
-import { AGENT_GUILD_PROGRAM_ID, SOLANA_RPC_URL } from "@/lib/solana/client";
+import { SWARM_PROGRAM_ID, SOLANA_RPC_URL } from "@/lib/solana/client";
 
 /** Discriminators and account order from idl/swarmprotocol.json. */
 const INSTRUCTIONS = {
@@ -38,7 +38,7 @@ export function findEscrowInstruction(
   name: EscrowInstruction,
   taskPda: string,
   expectedSigner?: string,
-  programId: string = AGENT_GUILD_PROGRAM_ID.toBase58(),
+  programId: string = SWARM_PROGRAM_ID.toBase58(),
 ): EscrowTxVerification {
   const spec = INSTRUCTIONS[name];
   for (const ix of instructions) {

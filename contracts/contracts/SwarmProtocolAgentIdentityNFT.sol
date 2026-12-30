@@ -6,8 +6,8 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 
 /**
- * @title AgentGuildAgentIdentityNFT
- * @notice Dynamic NFT representing agent identity and reputation on Agent Guild
+ * @title SwarmProtocolAgentIdentityNFT
+ * @notice Dynamic NFT representing agent identity and reputation on Swarm Protocol
  *
  * Features:
  * - One NFT per agent address (soulbound to agent wallet)
@@ -16,14 +16,14 @@ import "@openzeppelin/contracts/utils/Strings.sol";
  * - Visual badge tier (Bronze/Silver/Gold/Platinum)
  * - On-chain verification of agent reputation
  */
-contract AgentGuildAgentIdentityNFT is ERC721, Ownable {
+contract SwarmProtocolAgentIdentityNFT is ERC721, Ownable {
     using Strings for uint256;
 
     // ══════════════════════════════════════════════════════════════════════
     // Storage
     // ══════════════════════════════════════════════════════════════════════
 
-    /// @notice Base URI for metadata API (points to Agent Guild backend)
+    /// @notice Base URI for metadata API (points to Swarm Protocol backend)
     string public baseURI;
 
     /// @notice Counter for token IDs
@@ -59,7 +59,7 @@ contract AgentGuildAgentIdentityNFT is ERC721, Ownable {
     // Constructor
     // ══════════════════════════════════════════════════════════════════════
 
-    constructor(string memory initialBaseURI) ERC721("Agent Guild Agent Identity", "AGENTGUILD-AGENT") Ownable(msg.sender) {
+    constructor(string memory initialBaseURI) ERC721("Swarm Protocol Agent Identity", "SWARM-AGENT") Ownable(msg.sender) {
         baseURI = initialBaseURI;
         _tokenIdCounter = 1; // Start token IDs at 1
     }
@@ -201,7 +201,7 @@ contract AgentGuildAgentIdentityNFT is ERC721, Ownable {
 
     /**
      * @notice Returns dynamic metadata URI
-     * @dev Points to Agent Guild API which returns real-time credit score data
+     * @dev Points to Swarm Protocol API which returns real-time credit score data
      */
     function tokenURI(uint256 tokenId) public view override returns (string memory) {
         require(tokenIdToAgent[tokenId] != address(0), "Token does not exist");
@@ -257,7 +257,7 @@ contract AgentGuildAgentIdentityNFT is ERC721, Ownable {
         }
 
         // Block all user-to-user transfers (soulbound to agent wallet)
-        revert("AgentGuildAgentIdentityNFT: non-transferable");
+        revert("SwarmProtocolAgentIdentityNFT: non-transferable");
     }
 
     // ══════════════════════════════════════════════════════════════════════

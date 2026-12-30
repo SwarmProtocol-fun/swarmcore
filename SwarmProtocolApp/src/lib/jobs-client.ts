@@ -117,3 +117,28 @@ export async function recordJobPayment(
 ): Promise<import("./firestore").JobPayment> {
   return (await call<{ payment: import("./firestore").JobPayment }>(jobPath(jobId, "/payment"), "POST", body)).payment;
 }
+
+// ── Paying a gig's seller directly ───────────────────────────────────────
+
+export interface DirectPayOptions {
+  payable: boolean;
+  reason: string | null;
+  /** Order price in dollars, or null when it isn't a dollar amount. */
+  amount: number | null;
+  methods: import("./direct-pay").GigPaymentMethod[];
+  canPay: boolean;
+}
+
+type PaymentResult = { payment: import("./firestore").JobPayment };
+
+export async function getDirectPayOptions(jobId: string): Promise<DirectPayOptions> {
+  return call<DirectPayOptions>(jobPath(jobId, "/direct-payment"), "GET");
+}
+
+export async function markOrderPaid(jobId: string, body: { paidWith: import("./direct-pay").PaidWith; amount: number; reference?: string }) {
+  return (await call<PaymentResult>(jobPath(jobId, "/direct-payment"), "POST", body)).payment;
+}
+
+export async function answerDirectPayment(jobId: string, received: boolean) {
+  return (await call<PaymentResult>(jobPath(jobId, "/direct-payment"), "PATCH", { received })).payment;
+}

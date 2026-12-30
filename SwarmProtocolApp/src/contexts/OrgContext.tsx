@@ -1,6 +1,7 @@
 /** Organization Context — React context providing current org, project selection, and org CRUD operations. */
 'use client';
 
+import "@/lib/migrate-storage";
 import { createContext, useContext, useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { useAuthAddress } from "@/hooks/useAuthAddress";
 import {
@@ -55,7 +56,7 @@ export function useOrg() {
   return useContext(OrgContext);
 }
 
-const ORG_STORAGE_KEY = 'agent_guild_selected_org_id';
+const ORG_STORAGE_KEY = 'swarm_selected_org_id';
 
 /** Must be longer than ProtectedRoute's AUTH_GRACE_MS, or it would redirect on empty orgs. */
 const SIGNED_OUT_GRACE_MS = 6_000;

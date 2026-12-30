@@ -204,12 +204,12 @@ for (const copy of Object.keys(COPIES)) {
     const r = await agent.mcp([
       { method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } },
       { method: "tools/list" },
-      call("guild_capabilities", {}),
-      call("guild_mod_status", { mod: "hyperliquid-trading" }),
-      call("guild_mod_call", { mod: "hyperliquid-trading", tool: "hyperliquid_paper_trade", input: { coin: "ETH", isBuy: true, sizeUsd: 20 } }),
+      call("swarm_capabilities", {}),
+      call("swarm_mod_status", { mod: "hyperliquid-trading" }),
+      call("swarm_mod_call", { mod: "hyperliquid-trading", tool: "hyperliquid_paper_trade", input: { coin: "ETH", isBuy: true, sizeUsd: 20 } }),
     ]);
     const names = r[2].result.tools.map((x) => x.name);
-    for (const n of ["guild_capabilities", "guild_mod_tools", "guild_mod_call", "guild_mod_status", "guild_inbox"]) assert.ok(names.includes(n), n);
+    for (const n of ["swarm_capabilities", "swarm_mod_tools", "swarm_mod_call", "swarm_mod_status", "swarm_inbox"]) assert.ok(names.includes(n), n);
     const text = (id) => r[id].result.content.map((c) => c.text).join("");
     assert.match(text(3), /hyperliquid-trade/);
     assert.match(text(4), /^MODE: PAPER\n[\s\S]*Paper balance: \$9,999\.99/);
@@ -312,14 +312,14 @@ for (const copy of Object.keys(COPIES)) {
     assert.ok(hub.calls.every((c) => c.signed));
   });
 
-  test(`${copy}: MCP: guild_mod_call with testnet: true trades the testnet wallet`, async (t) => {
+  test(`${copy}: MCP: swarm_mod_call with testnet: true trades the testnet wallet`, async (t) => {
     const hub = await fakeHub({ tools: TESTNET_TOOLS, network: "testnet" });
     const agent = freshAgent(hub.url, copy);
     t.after(() => { hub.server.close(); agent.cleanup(); });
     await agent.run("capabilities");
     const r = await agent.mcp([
       { method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } },
-      { method: "tools/call", params: { name: "guild_mod_call", arguments: { mod: "hyperliquid-trading", tool: "hyperliquid_trade", input: { coin: "ETH", isBuy: true, sizeUsd: 20 }, testnet: true } } },
+      { method: "tools/call", params: { name: "swarm_mod_call", arguments: { mod: "hyperliquid-trading", tool: "hyperliquid_trade", input: { coin: "ETH", isBuy: true, sizeUsd: 20 }, testnet: true } } },
     ]);
     const text = r[2].result.content.map((c) => c.text).join("");
     assert.match(text, /^MODE: TESTNET\nFill \(TESTNET\): BUY 0\.0052 ETH[\s\S]*Testnet tx: 0xfeed01/);
@@ -331,7 +331,7 @@ test("unknown command names the closest match instead of printing help", async (
   t.after(() => agent.cleanup());
   const r = await agent.run("capabilites");
   assert.equal(r.code, 1);
-  assert.match(r.stderr, /^Unknown command: capabilites\nDid you mean: agent-guild capabilities/);
+  assert.match(r.stderr, /^Unknown command: capabilites\nDid you mean: swarm capabilities/);
   assert.doesNotMatch(r.stdout, /Commands:/);
 });
 

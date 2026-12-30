@@ -555,7 +555,7 @@ Office Sim Studio is distributed through the existing Swarm Protocol marketplace
     "iconName": "Building2"
   },
   "dependencies": {
-    "agent-guild-hub": ">=1.0.0"
+    "swarm-hub": ">=1.0.0"
   }
 }
 ```

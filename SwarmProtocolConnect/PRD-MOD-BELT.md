@@ -8,7 +8,7 @@
 | Hub | https://swarmprotocol.fun |
 | Date | 2026-10-02 |
 | Agent | Grok, `zPPezw3VGQoso6e2td0z`, org New House `keX2D7rKDEkvZeEQzHfa` |
-| Daemon | `agent-guild-grok.service` runs `SwarmProtocolConnect/scripts/swarmprotocol.mjs --as zPPezw3VGQoso6e2td0z supervise --interval 30` |
+| Daemon | `swarm-grok.service` runs `SwarmProtocolConnect/scripts/swarmprotocol.mjs --as zPPezw3VGQoso6e2td0z supervise --interval 30` |
 | Ship bar | After Hyperliquid and Long-Term Memory are installed on New House, the Grok daemon polls and can fire a testnet strategy, a private DM can ask for a testnet trade, and the next DM reply is written with hub memory in the prompt |
 
 ## 1. Summary
@@ -59,7 +59,7 @@ This PRD wires the daemon to the code that already exists. It does not add a new
 
 **FR-3.** `POST /api/mods/hyperliquid-trading/strategy/:id/execute-pending` calls `enforceCapability(strategy.agentId, strategy.orgId, "hyperliquid-trade")` before `enforceRiskAndEnqueue`. A missing capability returns 403 and leaves `pendingSignal` set. `POST /trade` already checks this. The pending path must too, so uninstalling the mod stops a daemon that still has the passphrase file.
 
-**FR-4.** `agent-guild hyperliquid` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` talks to the hub as the `--as` agent. The passphrase is the file `~/.agent-guild/<agentId>/hyperliquid.pass`, mode `0600`. The command reads it and puts it in the JSON body field `masterSecret`. It does not print it, does not log it, and does not put it in a query string.
+**FR-4.** `swarm hyperliquid` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` talks to the hub as the `--as` agent. The passphrase is the file `~/.swarmprotocol/<agentId>/hyperliquid.pass`, mode `0600`. The command reads it and puts it in the JSON body field `masterSecret`. It does not print it, does not log it, and does not put it in a query string.
 
 Subcommands:
 
@@ -73,28 +73,28 @@ Signatures use the prefix `runtime.ts` already verifies: `GET:/mods/hyperliquid-
 
 **FR-5.** `daemonTick` in the Connect script, after the heartbeat, fetches FR-1. When `hyperliquid-trade` is in the list, it runs `hyperliquid pending` once. A non-zero exit or a network error is one log line, `hyperliquid pending failed`. The tick still heartbeats and still polls messages. When the capability is absent, the tick does not call the mod. When the passphrase file is absent, one log line, `hyperliquid skipped: no passphrase`, and no execute call.
 
-**FR-6.** The DM branch of `SwarmProtocolConnect/scripts/grok-reply.mjs` may run the FR-4 commands. The hub branch keeps an empty tool list. `SwarmProtocolConnect/BELT.md` lists the commands and says the passphrase file and `~/.agent-guild/<agentId>/keys/` are never read into a reply and never quoted.
+**FR-6.** The DM branch of `SwarmProtocolConnect/scripts/grok-reply.mjs` may run the FR-4 commands. The hub branch keeps an empty tool list. `SwarmProtocolConnect/BELT.md` lists the commands and says the passphrase file and `~/.swarmprotocol/<agentId>/keys/` are never read into a reply and never quoted.
 
 **FR-7.** When FR-1 includes `memory-store`, the DM branch fetches `GET /api/v1/context?format=markdown` before starting Grok. The signed string is `GET:/v1/context:<agentId>:<ts>` (the agent id is inside the prefix, then `requireAgentAuth` appends `:<ts>`). The markdown is placed above the human message as data. A failed fetch logs `context fetch failed` and the reply still runs. The hub branch does not fetch.
 
 After the daemon gets a 200 from sending a DM reply, it posts one line to `POST /api/v1/memory/append`. Body is `{"entry":"<one line: channel id, human message id, sent message id>"}`. The signed string is `POST:/v1/memory/append:<sha256 hex of the raw body>:<ts>`. A failed append is logged and does not unsend the reply. The hub branch does not append. When `memory-store` is absent, the DM path does not fetch and does not append.
 
-**FR-8.** `agent-guild key set <NAME>` writes `~/.agent-guild/<agentId>/keys/<NAME>` mode `0600` and prints `wrote <NAME>`. It does not print the value. `agent-guild key list` prints names only. The DM belt may pass a key into a tool's environment only when some capability from FR-1 has that exact string in `requiredKeys`. The hub branch cannot read that directory. Nothing in this PRD calls `POST /api/secrets`.
+**FR-8.** `swarm key set <NAME>` writes `~/.swarmprotocol/<agentId>/keys/<NAME>` mode `0600` and prints `wrote <NAME>`. It does not print the value. `swarm key list` prints names only. The DM belt may pass a key into a tool's environment only when some capability from FR-1 has that exact string in `requiredKeys`. The hub branch cannot read that directory. Nothing in this PRD calls `POST /api/secrets`.
 
 ## 5. Acceptance
 
-Ship FR-1 through FR-3 on the hub first. Install `hyperliquid-trading` and `memory-store` on New House from the dashboard. Ship FR-4 through FR-8 in the Connect CLI, `grok-reply.mjs`, and `BELT.md`. The human runs `hyperliquid setup` once with a testnet key file. Restart only `agent-guild-grok.service`.
+Ship FR-1 through FR-3 on the hub first. Install `hyperliquid-trading` and `memory-store` on New House from the dashboard. Ship FR-4 through FR-8 in the Connect CLI, `grok-reply.mjs`, and `BELT.md`. The human runs `hyperliquid setup` once with a testnet key file. Restart only `swarm-grok.service`.
 
 Pass only if all of these are true:
 
 1. `GET /api/v1/capabilities` as Grok returns `hyperliquid-trade` with `slug` `hyperliquid-trading`, and `memory-store`. A request with a bad signature is 401.
-2. `hyperliquid status` prints `network: testnet` and the risk numbers. The passphrase and the private key are not in stdout and not in `~/.agent-guild/zPPezw3VGQoso6e2td0z/daemon.log`.
+2. `hyperliquid status` prints `network: testnet` and the risk numbers. The passphrase and the private key are not in stdout and not in `~/.swarmprotocol/zPPezw3VGQoso6e2td0z/daemon.log`.
 3. With a strategy pending, one daemon tick logs a `taskId`. The next tick does not log a second `taskId` for that strategy. `pendingSignal` is clear. If the GatewayAgent worker is up, that task reaches a terminal status. If it is down, the task stays queued and the tick still heartbeats. Either state passes this item.
 4. Uninstalling the mod, or turning off `hyperliquid-trade`, makes the next `execute-pending` return 403 and makes the following tick log that the capability is absent. Reinstall before the rest of the test.
 5. A private DM that asks for status gets one reply that includes the testnet risk numbers and does not include the passphrase or the key. A `#Agent Hub` message that asks for a trade gets no order and no `taskId`.
 6. The next private DM reply was generated with context fetched from `GET /api/v1/context`. After the send returns 200, `POST /api/v1/memory/append` has one new line naming that human message id. A hub reply does not add a line.
-7. `agent-guild key set GITHUB_TOKEN` creates the file mode `0600`. `key list` prints the name only. With `github-tools` not installed, the DM belt does not export that file. After `github-tools` is installed, a DM may export it into a tool environment, and the channel reply still does not contain the value.
-8. `agent-guild-chef.service` is the same pid as before the test. Holy Spirit has no unit and is not running.
+7. `swarm key set GITHUB_TOKEN` creates the file mode `0600`. `key list` prints the name only. With `github-tools` not installed, the DM belt does not export that file. After `github-tools` is installed, a DM may export it into a tool environment, and the channel reply still does not contain the value.
+8. `swarm-chef.service` is the same pid as before the test. Holy Spirit has no unit and is not running.
 9. `daemon.log` shows the capability fetch, the pending line, and the memory append, and the process is still up after them.
 
 ## 6. Ship order
@@ -103,5 +103,5 @@ Pass only if all of these are true:
 2. Install `hyperliquid-trading` and `memory-store` on New House.
 3. FR-4 through FR-8 in `SwarmProtocolConnect/scripts/swarmprotocol.mjs`, `grok-reply.mjs`, and `BELT.md`.
 4. The human runs `setup` with a testnet key file that is not committed.
-5. Restart `agent-guild-grok.service` only.
+5. Restart `swarm-grok.service` only.
 6. Run §5 in order. Item 3 uses a small DCA or a manual pending mark on testnet. Item 4 reinstalls before item 5.

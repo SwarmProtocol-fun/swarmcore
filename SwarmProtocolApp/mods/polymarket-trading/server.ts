@@ -1,4 +1,4 @@
-import { defineServerMod, type RouteContext } from "@agent-guild/sdk";
+import { defineServerMod, type RouteContext } from "@swarm/sdk";
 import { enableModCapabilities, enforceCapability, getAgent, getAgentCapabilities, getAgentsByOrg, getModInstallStatus, getOrganizationsByWalletAdmin, postAgentDmMessage } from "@/lib/firestore-admin";
 import { MAX_PROMPT_CHARS, parseTemplate, TEMPLATES_PER_ORG } from "./agent-prompt";
 import { listAgentWallets, generateAgentWallet, getAgentWalletEvmPrivateKey } from "@/lib/agent-wallets";
@@ -1034,7 +1034,7 @@ async function runAiBot(bot: PmBot, now = Date.now(), btc?: BtcContext | string 
     if (open?.status === "open" && open.expiresAt.getTime() > now) return "skipped";
     if (open?.status === "open") {
       await expireAiRequest(open.id);
-      await addBotLog(bot.id, { kind: "error", reason: "The agent didn't answer in time. Is its daemon (agent-guild daemon) running?" });
+      await addBotLog(bot.id, { kind: "error", reason: "The agent didn't answer in time. Is its daemon (swarm daemon) running?" });
     }
     await updateBot(bot.id, { state: { openRequestId: null } });
     return "skipped";

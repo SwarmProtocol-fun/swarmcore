@@ -9,7 +9,7 @@
  */
 import { trace, SpanStatusCode, type Span, type Attributes } from "@opentelemetry/api";
 
-export const tracer = trace.getTracer("agent-guild");
+export const tracer = trace.getTracer("swarm");
 
 /** Run `fn` inside an active span; records the error and ends the span either way. */
 export async function withSpan<T>(name: string, attributes: Attributes, fn: (span: Span) => Promise<T>): Promise<T> {

@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useSolanaProgramWallet } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
-import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
+import { useSwarmProtocolWrite } from "@/hooks/useSwarmProtocolWrite";
 import type { GigEscrow } from "@/lib/firestore";
 
 interface GigEscrowDisputeSignButtonProps {
@@ -22,7 +22,7 @@ interface GigEscrowDisputeSignButtonProps {
 
 export function GigEscrowDisputeSignButton({ escrow, onSigned, onError }: GigEscrowDisputeSignButtonProps) {
   const { signer, connect } = useSolanaProgramWallet();
-  const { disputeDelivery, state } = useAgentGuildWrite();
+  const { disputeDelivery, state } = useSwarmProtocolWrite();
   const [signing, setSigning] = useState(false);
   const [signed, setSigned] = useState(false);
 

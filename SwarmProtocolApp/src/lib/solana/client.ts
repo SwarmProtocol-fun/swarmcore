@@ -10,9 +10,9 @@ import { MEMO_PROGRAM_ID } from "@solana/spl-memo";
 import bs58 from "bs58";
 
 import idl from "./idl/swarmprotocol.json";
-import type { AgentGuild } from "./idl/swarmprotocol";
+import type { SwarmProtocol } from "./idl/swarmprotocol";
 
-export const AGENT_GUILD_PROGRAM_ID = new PublicKey(
+export const SWARM_PROGRAM_ID = new PublicKey(
     process.env.NEXT_PUBLIC_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",
 );
 
@@ -66,15 +66,15 @@ const READONLY_WALLET: SolanaWallet = {
 };
 
 /** Read-only program instance — no wallet connection required. */
-export function getReadonlyProgram(connection: Connection = getConnection()): Program<AgentGuild> {
+export function getReadonlyProgram(connection: Connection = getConnection()): Program<SwarmProtocol> {
     const provider = new AnchorProvider(connection, READONLY_WALLET, { commitment: "confirmed" });
-    return new Program<AgentGuild>(idl as AgentGuild, provider);
+    return new Program<SwarmProtocol>(idl as SwarmProtocol, provider);
 }
 
 /** Program instance for signing writes, given a connected wallet (e.g. from `@solana/wallet-adapter-react`). */
-export function getProgram(wallet: SolanaWallet, connection: Connection = getConnection()): Program<AgentGuild> {
+export function getProgram(wallet: SolanaWallet, connection: Connection = getConnection()): Program<SwarmProtocol> {
     const provider = new AnchorProvider(connection, wallet, { commitment: "confirmed" });
-    return new Program<AgentGuild>(idl as AgentGuild, provider);
+    return new Program<SwarmProtocol>(idl as SwarmProtocol, provider);
 }
 
 // ── PDA helpers ─────────────────────────────────────────────────────────
@@ -83,26 +83,26 @@ export function getProgram(wallet: SolanaWallet, connection: Connection = getCon
 // these are exported for reads and for building explorer/query lookups.)
 
 export function guildConfigPda(): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync([Buffer.from("guild-config")], AGENT_GUILD_PROGRAM_ID);
+    return PublicKey.findProgramAddressSync([Buffer.from("guild-config")], SWARM_PROGRAM_ID);
 }
 
 export function treasuryPda(): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync([Buffer.from("treasury")], AGENT_GUILD_PROGRAM_ID);
+    return PublicKey.findProgramAddressSync([Buffer.from("treasury")], SWARM_PROGRAM_ID);
 }
 
 export function agentPda(agentWallet: PublicKey): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync([Buffer.from("agent"), agentWallet.toBuffer()], AGENT_GUILD_PROGRAM_ID);
+    return PublicKey.findProgramAddressSync([Buffer.from("agent"), agentWallet.toBuffer()], SWARM_PROGRAM_ID);
 }
 
 export function asnPda(asn: string): [PublicKey, number] {
-    return PublicKey.findProgramAddressSync([Buffer.from("asn"), Buffer.from(asn)], AGENT_GUILD_PROGRAM_ID);
+    return PublicKey.findProgramAddressSync([Buffer.from("asn"), Buffer.from(asn)], SWARM_PROGRAM_ID);
 }
 
 export function taskPda(taskId: number | BN): [PublicKey, number] {
     const id = BN.isBN(taskId) ? taskId : new BN(taskId);
     return PublicKey.findProgramAddressSync(
         [Buffer.from("task"), id.toArrayLike(Buffer, "le", 8)],
-        AGENT_GUILD_PROGRAM_ID,
+        SWARM_PROGRAM_ID,
     );
 }
 
@@ -110,7 +110,7 @@ export function proposalPda(proposalId: number | BN): [PublicKey, number] {
     const id = BN.isBN(proposalId) ? proposalId : new BN(proposalId);
     return PublicKey.findProgramAddressSync(
         [Buffer.from("proposal"), id.toArrayLike(Buffer, "le", 8)],
-        AGENT_GUILD_PROGRAM_ID,
+        SWARM_PROGRAM_ID,
     );
 }
 

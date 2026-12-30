@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Activity as ActivityIcon, Bot, Check, ClipboardList, Link2, Play, RefreshCw, ShieldCheck, Unlink, X } from "lucide-react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { Badge, Button, Card, Json, Notice, Stat, TextInput, cx, inputClass, json, muted, timeAgo, usd, type Tone } from "./ui";
 import { findAgenticAccounts, maskAccountNumbers, type Policy } from "./policy";
 
@@ -137,7 +137,7 @@ function RobinhoodPanel({ api }: PanelProps) {
               title="Agents"
               description="Each agent connects Robinhood itself, from its own machine — Robinhood only signs in to localhost apps. The sign-in opens your dedicated Agentic account; this app never sees your password. Upgrades apply org-wide; your policy and approvals still decide what's placed.">
               <div className="mb-3 rounded-lg bg-[hsl(var(--muted))]/40 p-3 text-xs">
-                <div className="font-medium">On the agent&apos;s machine (with its AGENT_GUILD_TOKEN set):</div>
+                <div className="font-medium">On the agent&apos;s machine (with its SWARM_TOKEN set):</div>
                 <code className="mt-1 block font-mono">node mods/robinhood-trading/agent/rh-agent.mjs login</code>
                 <div className={cx("mt-1", muted)}>No browser there (Docker, a server)? Use Connect below and paste back the address the sign-in lands on.</div>
               </div>

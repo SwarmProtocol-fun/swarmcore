@@ -74,7 +74,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
   if (!claims) return providerError(provider, 401, "Invalid, expired or revoked Swarm Protocol token", "authentication_error");
   if (!claims.scopes.includes("llm:proxy")) return providerError(provider, 403, "This token lacks the llm:proxy scope", "permission_error");
 
-  span.setAttributes({ "agent_guild.org_id": claims.orgId, "agent_guild.agent_id": claims.agentId });
+  span.setAttributes({ "swarm.org_id": claims.orgId, "swarm.agent_id": claims.agentId });
 
   const config = await getShroudConfig(claims.orgId);
   if (!config.enabled) return providerError(provider, 403, "The LLM proxy is turned off for this organization", "permission_error");
@@ -109,7 +109,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
     capped ? spendToday(claims.orgId, claims.agentId) : Promise.resolve({ agentMicroUsd: 0, orgMicroUsd: 0 }),
   ]);
   const refuse = (status: number, killSwitch: string, message: string, type: string) => {
-    span.setAttribute("agent_guild.shroud.kill_switch", killSwitch);
+    span.setAttribute("swarm.shroud.kill_switch", killSwitch);
     recordShroudEvent({
       orgId: claims.orgId, agentId: claims.agentId, provider, model, stream: body.stream === true, score: 0, signals: [], redactions: [],
       responseSignals: [], blocked: true, status, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - started, killSwitch,
@@ -164,14 +164,14 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
   };
 
   span.setAttributes({
-    "agent_guild.shroud.score": inspection.score,
-    "agent_guild.shroud.redactions": inspection.redactions.length,
-    "agent_guild.shroud.pii_masked": pii.size,
+    "swarm.shroud.score": inspection.score,
+    "swarm.shroud.redactions": inspection.redactions.length,
+    "swarm.shroud.pii_masked": pii.size,
     "gen_ai.request.stream": stream,
   });
 
   if (inspection.score >= config.injectionThreshold && config.injectionAction === "block") {
-    span.setAttribute("agent_guild.shroud.blocked", true);
+    span.setAttribute("swarm.shroud.blocked", true);
     recordShroudEvent({ ...event, blocked: true, status: 400, latencyMs: Date.now() - started });
     auditQuietly({
       orgId: claims.orgId, action: "shroud.blocked", actorType: "agent", actorId: claims.agentId, target: provider,
@@ -200,14 +200,14 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
   }
 
   const flagHeader = {
-    "x-agent-guild-shroud": `score=${inspection.score}; redactions=${inspection.redactions.length}${pii.size ? `; pii=${pii.size}` : ""}${inspection.score >= config.injectionThreshold ? "; flagged" : ""}`,
+    "x-swarm-shroud": `score=${inspection.score}; redactions=${inspection.redactions.length}${pii.size ? `; pii=${pii.size}` : ""}${inspection.score >= config.injectionThreshold ? "; flagged" : ""}`,
   };
   // Cache writes bill at 1.25x input, cache reads at 0.1x — fold them into input for the estimate.
   const settle = (inputTokens: number, outputTokens: number, ok: boolean, cache = { read: 0, write: 0 }) => {
     const billedInput = inputTokens + Math.ceil(cache.write * 1.25 + cache.read * 0.1);
     const microUsd = ok ? costMicroUsd(model, billedInput, outputTokens, config.modelPrices) : 0;
     if (ok) addTokensUsed(claims.orgId, claims.agentId, inputTokens + outputTokens, microUsd).catch(() => {});
-    span.setAttributes({ "gen_ai.usage.input_tokens": inputTokens, "gen_ai.usage.output_tokens": outputTokens, "agent_guild.cost_usd": microUsd / 1_000_000 });
+    span.setAttributes({ "gen_ai.usage.input_tokens": inputTokens, "gen_ai.usage.output_tokens": outputTokens, "swarm.cost_usd": microUsd / 1_000_000 });
     return microUsd;
   };
 
@@ -237,7 +237,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
         "cache-control": "no-cache",
         ...flagHeader,
         // Placeholders can split across SSE chunks, so streamed text keeps them.
-        ...(pii.size ? { "x-agent-guild-shroud-pii": "masked; placeholders not restored in streaming responses" } : {}),
+        ...(pii.size ? { "x-swarm-shroud-pii": "masked; placeholders not restored in streaming responses" } : {}),
       },
     });
   }
@@ -280,7 +280,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
   });
   return Response.json(json, {
     status: upstream.status,
-    headers: { ...flagHeader, ...(responseSignals.length ? { "x-agent-guild-shroud-response": headerSafe(signalNames(responseSignals).join(" | ")) } : {}) },
+    headers: { ...flagHeader, ...(responseSignals.length ? { "x-swarm-shroud-response": headerSafe(signalNames(responseSignals).join(" | ")) } : {}) },
   });
 }
 

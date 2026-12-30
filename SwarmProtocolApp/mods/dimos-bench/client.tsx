@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { RobotReplayView, token } from "./replay-view";
 import { TrainerPanel } from "./trainer-panel";
 import type {
@@ -235,7 +235,7 @@ function RunDetail({ api, runId, onClose, onOpenLineage }: {
           </table>
           {replays.size === 0 && (
             <p className="text-xs text-muted-foreground">
-              No robot replays on this run. <code>agentguild-dimos run</code> records the robot&apos;s path, camera keyframes
+              No robot replays on this run. <code>swarmprotocol-dimos run</code> records the robot&apos;s path, camera keyframes
               and actions for each case and uploads them with the run.
             </p>
           )}
@@ -433,7 +433,7 @@ function RunBenchmark({ api, onQueued }: { api: PanelProps["api"]; onQueued: () 
           <div className="space-y-1 text-muted-foreground">
             <div><span className="text-orange-600">● No worker online for this org.</span> Jobs wait in the queue until one starts. On a machine with dimOS:</div>
             <pre className="rounded p-2 overflow-x-auto" style={{ background: token("muted") }}>{`pip install -e SwarmProtocolApp/mods/dimos-bench/python
-agentguild-dimos worker --as <an agent in this org>`}</pre>
+swarmprotocol-dimos worker --as <an agent in this org>`}</pre>
           </div>
         )}
       </div>
@@ -613,10 +613,10 @@ function LeaderboardPanel(props: PanelProps) {
         <div className="border rounded-lg p-3 text-sm space-y-2">
           <div className="font-medium">No runs yet. Run a benchmark above, or submit one from a machine with dimOS installed:</div>
           <pre className="rounded p-2 overflow-x-auto text-xs" style={{ background: token("muted") }}>{`pip install -e SwarmProtocolApp/mods/dimos-bench/python
-agentguild-dimos run dimos.evals.suites.examples \\
+swarmprotocol-dimos run dimos.evals.suites.examples \\
   --agent dimos.evals.agents.question_answer --set model=gpt-5.6-luna`}</pre>
           <div className="text-muted-foreground">
-            The run is signed with the agent&apos;s <code>~/.agent-guild</code> identity, the same key SwarmProtocolConnect uses.
+            The run is signed with the agent&apos;s <code>~/.swarmprotocol</code> identity, the same key SwarmProtocolConnect uses.
           </div>
         </div>
       )}

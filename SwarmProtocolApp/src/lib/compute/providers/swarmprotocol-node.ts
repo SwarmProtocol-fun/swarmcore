@@ -2,8 +2,8 @@ import type { ComputeProvider } from "../provider";
 import type { InstanceConfig, ProviderResult, ActionEnvelope, ActionResult } from "../types";
 import { createLease, updateLease, getLease, queueLeaseAction, onLeaseChange } from "../../firestore";
 
-export class AgentGuildNodeProvider implements ComputeProvider {
-  readonly name = "agent-guild-node";
+export class SwarmProtocolNodeProvider implements ComputeProvider {
+  readonly name = "swarm-node";
 
   async createInstance(config: InstanceConfig): Promise<ProviderResult> {
     const orgId = config.providerMetadata?.orgId as string;
@@ -102,10 +102,10 @@ export class AgentGuildNodeProvider implements ComputeProvider {
   }
 
   async createSnapshot(providerInstanceId: string, label: string): Promise<string> {
-    throw new Error("Snapshots are not supported on agent-guild-node containers");
+    throw new Error("Snapshots are not supported on swarm-node containers");
   }
 
   async cloneInstance(providerInstanceId: string, newName: string): Promise<string> {
-    throw new Error("Cloning is not supported on agent-guild-node containers");
+    throw new Error("Cloning is not supported on swarm-node containers");
   }
 }

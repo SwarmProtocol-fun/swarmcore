@@ -1,6 +1,7 @@
 /** Sidebar — Draggable navigation with collapsible sections (Navigate/Operate/Observe/Platform/Modifications). */
 "use client";
 
+import "@/lib/migrate-storage";
 import { useState, useEffect, useCallback, useRef, type DragEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ import { MaturityBadge } from "@/components/ui/maturity-badge";
 import { MOD_MANIFESTS } from "@/lib/mods/generated/manifests";
 import { HIDDEN_MOD_IDS, HIDDEN_NAV_IDS } from "@/lib/hidden-features";
 import { isPlatformAdmin } from "@/lib/platform-admins";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import { isRemoteModId } from "@/lib/mods/remote/manifest";
 
 /** Map iconName strings from sidebarConfig to lucide components */
@@ -250,10 +252,10 @@ function applyAdminSection(sections: NavSection[], isAdmin: boolean): NavSection
   return sections;
 }
 
-const SECTION_ORDER_KEY = "agent-guild-sidebar-order-v2";
-const ITEM_ORDER_KEY = "agent-guild-sidebar-items-v2";
-const COLLAPSED_KEY = "agent-guild-sidebar-collapsed";
-const SECTION_COLLAPSED_KEY = "agent-guild-sidebar-sections-collapsed";
+const SECTION_ORDER_KEY = "swarm-sidebar-order-v2";
+const ITEM_ORDER_KEY = "swarm-sidebar-items-v2";
+const COLLAPSED_KEY = "swarm-sidebar-collapsed";
+const SECTION_COLLAPSED_KEY = "swarm-sidebar-sections-collapsed";
 
 // ═══════════════════════════════════════════════════════════════
 // Persistence Helpers
@@ -377,6 +379,7 @@ export function Sidebar() {
   const { skin } = useSkin();
   const [collapsed, setCollapsed] = useState(() => loadCollapsed());
   const [sections, setSections] = useState<NavSection[]>(() => applySavedState());
+  const cryptoEnabled = useCryptoEnabled();
   const [dragging, setDragging] = useState<DragState | null>(null);
   const [dropTarget, setDropTarget] = useState<{ sectionId: string; itemId?: string } | null>(null);
   const orgIdRef = useRef<string | null>(null);
@@ -384,7 +387,7 @@ export function Sidebar() {
 
   // Favorites
   const [favorites, setFavorites] = useState<Set<string>>(() => {
-    const saved = loadJSON<string[]>("agent-guild-sidebar-favorites");
+    const saved = loadJSON<string[]>("swarm-sidebar-favorites");
     return saved ? new Set(saved) : new Set();
   });
   const toggleFavorite = useCallback((itemId: string) => {
@@ -392,7 +395,7 @@ export function Sidebar() {
       const next = new Set(prev);
       if (next.has(itemId)) next.delete(itemId);
       else next.add(itemId);
-      saveJSON("agent-guild-sidebar-favorites", [...next]);
+      saveJSON("swarm-sidebar-favorites", [...next]);
       return next;
     });
   }, []);
@@ -408,7 +411,7 @@ export function Sidebar() {
   // DnD onboarding hint
   const [dndHintSeen, setDndHintSeen] = useState(() => {
     if (typeof window === "undefined") return true;
-    return localStorage.getItem("agent-guild-sidebar-dnd-hint-seen") === "true";
+    return localStorage.getItem("swarm-sidebar-dnd-hint-seen") === "true";
   });
 
   // Section collapse state
@@ -579,8 +582,8 @@ export function Sidebar() {
     const handler = () => {
       if (orgIdRef.current) refreshModSidebar(orgIdRef.current);
     };
-    window.addEventListener("agent-guild-inventory-changed", handler);
-    return () => window.removeEventListener("agent-guild-inventory-changed", handler);
+    window.addEventListener("swarm-inventory-changed", handler);
+    return () => window.removeEventListener("swarm-inventory-changed", handler);
   }, [refreshModSidebar]);
 
   const toggleCollapsed = useCallback(() => {
@@ -705,21 +708,27 @@ export function Sidebar() {
     setDropTarget(null);
   };
 
+  // Lending is crypto; without a crypto mod /lending is only the credit scores.
+  const visibleSections = cryptoEnabled ? sections : sections.map(s => ({
+    ...s,
+    items: s.items.map(i => (i.id === "lending" ? { ...i, label: "Credit" } : i)),
+  }));
+
   // ── Search filter ──
   const normalizedQuery = searchQuery.toLowerCase().trim();
   const filteredSections = normalizedQuery
-    ? sections.map(s => ({
+    ? visibleSections.map(s => ({
         ...s,
         items: s.items.filter(item =>
           item.label.toLowerCase().includes(normalizedQuery) ||
           item.children?.some(c => c.label.toLowerCase().includes(normalizedQuery))
         ),
       })).filter(s => s.items.length > 0)
-    : sections;
+    : visibleSections;
 
   // ── Favorites ──
   const allItems: NavItem[] = [
-    ...sections.flatMap(s => s.items.flatMap(i => [i, ...(i.children || [])])),
+    ...visibleSections.flatMap(s => s.items.flatMap(i => [i, ...(i.children || [])])),
     ...PINNED_ITEMS,
   ];
   const favoritedItems = allItems.filter(item =>
@@ -832,7 +841,7 @@ export function Sidebar() {
             <button
               onClick={() => {
                 setDndHintSeen(true);
-                try { localStorage.setItem("agent-guild-sidebar-dnd-hint-seen", "true"); } catch {}
+                try { localStorage.setItem("swarm-sidebar-dnd-hint-seen", "true"); } catch {}
               }}
               className="ml-auto text-muted-foreground/60 hover:text-foreground"
             >

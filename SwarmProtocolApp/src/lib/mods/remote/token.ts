@@ -10,8 +10,8 @@ import crypto from "node:crypto";
 import { SignJWT } from "jose";
 import type { RemotePermission } from "./manifest";
 
-export const REMOTE_TOKEN_ISSUER = "agent-guild";
-export const REMOTE_TOKEN_TYPE = "agent-guild-mod+jwt";
+export const REMOTE_TOKEN_ISSUER = "swarm";
+export const REMOTE_TOKEN_TYPE = "swarm-mod+jwt";
 const CALL_TTL_SECONDS = 60;
 const PANEL_TTL_SECONDS = 300;
 
@@ -30,7 +30,7 @@ function derive(label: string): Buffer {
 
 function signingKey(): crypto.KeyObject {
   // Fixed PKCS#8 header for an Ed25519 private key, followed by the 32-byte seed.
-  const der = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), derive("agent-guild:remote-mod-signing:v1")]);
+  const der = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), derive("swarm:remote-mod-signing:v1")]);
   return crypto.createPrivateKey({ key: der, format: "der", type: "pkcs8" });
 }
 
@@ -46,7 +46,7 @@ export function remoteModJwks() {
 
 /** Stable id for this subject at this mod; two mods can't match theirs up. */
 export function pseudonym(modId: string, kind: "org" | "agent" | "user", id: string): string {
-  const mac = crypto.createHmac("sha256", derive("agent-guild:remote-mod-pseudonym:v1")).update(JSON.stringify([modId, kind, id])).digest("base64url");
+  const mac = crypto.createHmac("sha256", derive("swarm:remote-mod-pseudonym:v1")).update(JSON.stringify([modId, kind, id])).digest("base64url");
   return `${kind}_${mac.slice(0, 24)}`;
 }
 

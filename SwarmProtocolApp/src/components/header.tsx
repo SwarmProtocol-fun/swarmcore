@@ -77,7 +77,7 @@ export function Header() {
   const [newOrgDescription, setNewOrgDescription] = useState('');
   const [creatingOrg, setCreatingOrg] = useState(false);
 
-  const projectMatch = pathname.match(/\/agent-guilds\/([^/]+)/);
+  const projectMatch = pathname.match(/\/swarms\/([^/]+)/);
   const currentProjectId = projectMatch?.[1] || '';
 
   const fetchProjects = useCallback(async () => {

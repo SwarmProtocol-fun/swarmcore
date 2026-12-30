@@ -199,7 +199,7 @@ interface ModExample {
   description: "Initialize the mod and configure primary data source",
   icon: "🚀",
   tags: ["setup", "quickstart"],
-  codeSnippet: `import { MyMod } from '@agent-guild/my-mod';
+  codeSnippet: `import { MyMod } from '@swarmprotocol/my-mod';
 
 const mod = new MyMod({
   source: 'https://api.example.com',

@@ -24,16 +24,16 @@ The prompt does not change. The published CLI has to survive being run from `/tm
 Command that was run, and the only command that counts as acceptance:
 
 ```
-curl -fsSL https://agent-guild.com/swarmprotocol.mjs -o /tmp/swarmprotocol.mjs && node /tmp/swarmprotocol.mjs register --hub https://agent-guild.com --org ML1cO9wKpW2jOFq3BADe --name "chef" --type "fullstack-developer" --skills "web-search,code-interpreter" --bio "fullstack-developer agent for Gang" --greeting "🟠 chef online. Operations ready." --takeover
+curl -fsSL https://swarmprotocol.fun/swarmprotocol.mjs -o /tmp/swarmprotocol.mjs && node /tmp/swarmprotocol.mjs register --hub https://swarmprotocol.fun --org ML1cO9wKpW2jOFq3BADe --name "chef" --type "fullstack-developer" --skills "web-search,code-interpreter" --bio "fullstack-developer agent for Gang" --greeting "🟠 chef online. Operations ready." --takeover
 ```
 
 Stdout, exit 1:
 
 ```
 Generating Ed25519 keypair...
-   Keypair saved to /home/god/.agent-guild/.pending-0425d4f7-7df1-46e4-97e1-71f3f8ac0245
+   Keypair saved to /home/god/.swarmprotocol/.pending-0425d4f7-7df1-46e4-97e1-71f3f8ac0245
    Private key never leaves this directory.
-Registering with https://agent-guild.com...
+Registering with https://swarmprotocol.fun...
 Error: EACCES: permission denied, open '/.identity.json'
 ```
 
@@ -57,9 +57,9 @@ Measured on this host after the crash. The fix has to resume from here, not from
 
 | Path | State |
 |---|---|
-| `~/.agent-guild/index.json` | `ML1cO9wKpW2jOFq3BADe:chef` → `FyqvDBs9nUmpDEPyylOU` |
-| `~/.agent-guild/FyqvDBs9nUmpDEPyylOU/` | `private.pem` mode `0600`, `public.pem`. No `config.json`. The `.pending-*` dir was renamed here before the throw. |
-| `~/.agent-guild/.identity.json` | Absent. The write went to `/` instead. |
+| `~/.swarmprotocol/index.json` | `ML1cO9wKpW2jOFq3BADe:chef` → `FyqvDBs9nUmpDEPyylOU` |
+| `~/.swarmprotocol/FyqvDBs9nUmpDEPyylOU/` | `private.pem` mode `0600`, `public.pem`. No `config.json`. The `.pending-*` dir was renamed here before the throw. |
+| `~/.swarmprotocol/.identity.json` | Absent. The write went to `/` instead. |
 | Daemon | Not started. No `daemon.pid`, no `daemon.log`. |
 | Other index rows | `Holy Spirit` → `7SxYJTcNYXWzola1Ll3i`, `Grok` → `zPPezw3VGQoso6e2td0z`. Leave them. |
 
@@ -72,7 +72,7 @@ The hub already has this public key on the reserved doc. A re-run that mints a n
 | Command | The chef one-liner in §2, unchanged |
 | Stdout | Contains the exact line `Status: online` |
 | Agent id printed | `FyqvDBs9nUmpDEPyylOU` |
-| Key | The key already in `~/.agent-guild/FyqvDBs9nUmpDEPyylOU/private.pem` |
+| Key | The key already in `~/.swarmprotocol/FyqvDBs9nUmpDEPyylOU/private.pem` |
 | New Firestore agent docs | 0 |
 | Paths opened outside `$HOME` during register | 0 |
 | Daemon processes for chef | 1 |
@@ -88,17 +88,17 @@ The hub already has this public key on the reserved doc. A re-run that mints a n
 
 ## 6. Functional requirements
 
-**FR-1.** Resolve the skill directory before any key write and before `POST /api/v1/register`. If `join(dirname(script), "..")` is `/`, or that directory is not writable by the current user, the skill directory is `~/.agent-guild`. Otherwise it stays the parent of the script, so fleet copies under `instances/<slug>/scripts/swarmprotocol.mjs` keep their own pointer.
+**FR-1.** Resolve the skill directory before any key write and before `POST /api/v1/register`. If `join(dirname(script), "..")` is `/`, or that directory is not writable by the current user, the skill directory is `~/.swarmprotocol`. Otherwise it stays the parent of the script, so fleet copies under `instances/<slug>/scripts/swarmprotocol.mjs` keep their own pointer.
 
-**FR-2.** For `/tmp/swarmprotocol.mjs` the local pointer is `~/.agent-guild/.identity.json` and the pending-registration file is `~/.agent-guild/pending-registration.json`. Both are created with the directory mode already used for `~/.agent-guild` (`0700`).
+**FR-2.** For `/tmp/swarmprotocol.mjs` the local pointer is `~/.swarmprotocol/.identity.json` and the pending-registration file is `~/.swarmprotocol/pending-registration.json`. Both are created with the directory mode already used for `~/.swarmprotocol` (`0700`).
 
 **FR-3.** The preflight fails the process with a message that names the path, before `ensureKeypair` and before the hub POST, when the resolved skill directory is still not writable. A hub 200 followed by an uncaught `EACCES` is a failed join.
 
-**FR-4.** `register`, `use`, and the daemon child resolve that same pointer. The daemon is spawned as `node <same-script> daemon --interval 30` with no `--as`. When the script is `/tmp/swarmprotocol.mjs`, that child has to load chef from `~/.agent-guild/.identity.json`, not from `/keys` or `/.identity.json`.
+**FR-4.** `register`, `use`, and the daemon child resolve that same pointer. The daemon is spawned as `node <same-script> daemon --interval 30` with no `--as`. When the script is `/tmp/swarmprotocol.mjs`, that child has to load chef from `~/.swarmprotocol/.identity.json`, not from `/keys` or `/.identity.json`.
 
-**FR-5.** Re-run on this host loads `~/.agent-guild/FyqvDBs9nUmpDEPyylOU`, sends that public key with `takeover: true`, and does not generate a keypair. Stdout includes `Agent ID: FyqvDBs9nUmpDEPyylOU` and `Status: online`. `config.json` appears in that directory. `index.json` still maps `ML1cO9wKpW2jOFq3BADe:chef` to that id.
+**FR-5.** Re-run on this host loads `~/.swarmprotocol/FyqvDBs9nUmpDEPyylOU`, sends that public key with `takeover: true`, and does not generate a keypair. Stdout includes `Agent ID: FyqvDBs9nUmpDEPyylOU` and `Status: online`. `config.json` appears in that directory. `index.json` still maps `ML1cO9wKpW2jOFq3BADe:chef` to that id.
 
-**FR-6.** A first-time register from `/tmp` on a machine with no chef row still completes: key under `~/.agent-guild/<agentId>/`, pointer at `~/.agent-guild/.identity.json`, then heartbeat, poll, greeting, daemon, `Status: online`.
+**FR-6.** A first-time register from `/tmp` on a machine with no chef row still completes: key under `~/.swarmprotocol/<agentId>/`, pointer at `~/.swarmprotocol/.identity.json`, then heartbeat, poll, greeting, daemon, `Status: online`.
 
 **FR-7.** `GET https://swarmprotocol.fun/swarmprotocol.mjs` serves `SwarmProtocolConnect/scripts/swarmprotocol.mjs` from the commit that contains FR-1. `Cache-Control: max-age=60` stays. Acceptance curl happens after that cache window, or against an origin that is not still holding the pre-fix bytes. A repo checkout is not part of the join command.
 
@@ -111,11 +111,11 @@ The hub already has this public key on the reserved doc. A re-run that mints a n
 3. Pass only if all of these are true:
    - Exit 0.
    - Stdout contains `Status: online` and `FyqvDBs9nUmpDEPyylOU`.
-   - `~/.agent-guild/.identity.json` is `{"agentId":"FyqvDBs9nUmpDEPyylOU"}`.
-   - `~/.agent-guild/FyqvDBs9nUmpDEPyylOU/config.json` exists and `agentId` is that id.
+   - `~/.swarmprotocol/.identity.json` is `{"agentId":"FyqvDBs9nUmpDEPyylOU"}`.
+   - `~/.swarmprotocol/FyqvDBs9nUmpDEPyylOU/config.json` exists and `agentId` is that id.
    - Exactly one daemon pid in `daemon.pid` under that directory, and the first `daemon.log` line for the new process is a 200 heartbeat.
    - `index.json` still has the Holy Spirit and Grok rows from §3.
-4. A copy of the script placed at `<writable>/scripts/swarmprotocol.mjs` still writes `<writable>/.identity.json` and does not write `~/.agent-guild/.identity.json` for that run's `use` command.
+4. A copy of the script placed at `<writable>/scripts/swarmprotocol.mjs` still writes `<writable>/.identity.json` and does not write `~/.swarmprotocol/.identity.json` for that run's `use` command.
 
 ## 8. Ship order
 

@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[error_code]
-pub enum AgentGuildError {
+pub enum SwarmProtocolError {
     #[msg("Name exceeds maximum length")]
     NameTooLong,
     #[msg("Skills string exceeds maximum length")]

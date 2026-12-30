@@ -69,7 +69,7 @@ describe("middleware session revocation", () => {
       .sign(new TextEncoder().encode(process.env.SESSION_SECRET));
     const { middleware } = await import("../middleware");
     return middleware(
-      new NextRequest("https://swarmprotocol.fun/api/v1/credit", { headers: { cookie: `agent_guild_session=${token}` } }),
+      new NextRequest("https://swarmprotocol.fun/api/v1/credit", { headers: { cookie: `swarm_session=${token}` } }),
     );
   }
 

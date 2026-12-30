@@ -1,8 +1,8 @@
 /**
  * Swarm Protocol Mod SDK — the public contract between core and mods.
  *
- * Mods import from "@agent-guild/sdk". Core owns this file; changing it is an
- * API change (bump AGENT_GUILD_API_VERSION). A mod is a folder in `mods/<id>/`:
+ * Mods import from "@swarm/sdk". Core owns this file; changing it is an
+ * API change (bump SWARM_API_VERSION). A mod is a folder in `mods/<id>/`:
  *
  *   swarmprotocol.mod.json   manifest (id, permissions, panels, entry files)
  *   server.ts        default export: defineServerMod({ routes, events, setup })
@@ -17,7 +17,7 @@ import type { ComponentType } from "react";
 import type { WalletRuntimeProps } from "@/lib/wallet/types";
 import permissions from "./permissions.json";
 
-export const AGENT_GUILD_API_VERSION = 1;
+export const SWARM_API_VERSION = 1;
 
 export type Permission = keyof typeof permissions;
 export const PERMISSIONS = Object.keys(permissions) as Permission[];
@@ -39,8 +39,8 @@ export interface ModManifest {
   version: string;
   description?: string;
   author?: string;
-  /** AGENT_GUILD_API_VERSION this mod was written against. */
-  agentGuildApi: number;
+  /** SWARM_API_VERSION this mod was written against. */
+  swarmApi: number;
   permissions: Permission[];
   /** Paths relative to the mod folder, extension optional. */
   entry: { client?: string; server?: string };
@@ -52,15 +52,15 @@ export interface ModManifest {
 /**
  * Core events. Mods can add their own for other mods:
  *
- *   declare module "@agent-guild/sdk" {
- *     interface AgentGuildEventMap { "my-mod.thing": { id: string } }
+ *   declare module "@swarm/sdk" {
+ *     interface SwarmProtocolEventMap { "my-mod.thing": { id: string } }
  *   }
  */
-export interface AgentGuildEventMap {
+export interface SwarmProtocolEventMap {
   "auth.login": { address: string; role: string };
 }
 
-export type EventName = keyof AgentGuildEventMap & string;
+export type EventName = keyof SwarmProtocolEventMap & string;
 
 // ── Server side ──────────────────────────────────────────────────────────
 
@@ -74,7 +74,7 @@ export interface ModContext {
   modId: string;
   log: ModLogger;
   /** Requires "events:emit". */
-  emit<E extends EventName>(event: E, payload: AgentGuildEventMap[E]): Promise<void>;
+  emit<E extends EventName>(event: E, payload: SwarmProtocolEventMap[E]): Promise<void>;
 }
 
 export interface ModSession {
@@ -106,7 +106,7 @@ export interface ServerMod {
   /** "METHOD /path/:param" → handler, mounted at /api/mods/<modId>/… (signed-in users only unless `public`). */
   routes?: Record<string, RouteDef>;
   /** Event subscriptions. Requires "events:subscribe". */
-  events?: { [E in EventName]?: (payload: AgentGuildEventMap[E], ctx: ModContext) => void | Promise<void> };
+  events?: { [E in EventName]?: (payload: SwarmProtocolEventMap[E], ctx: ModContext) => void | Promise<void> };
   /** Runs once when the mod loads. */
   setup?(ctx: ModContext): void | Promise<void>;
 }

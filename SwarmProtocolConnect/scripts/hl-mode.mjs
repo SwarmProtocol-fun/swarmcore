@@ -113,7 +113,7 @@ export function liveModeLabel(network, { trades = true, mainnet = false } = {}) 
 export function testnetModeLabel(network, { trades = true } = {}) {
   if (!trades || network === "testnet") return "TESTNET";
   if (network === "mainnet") throw new Error("This agent's trading wallet is on MAINNET, not testnet, so nothing was sent.");
-  throw new Error("No testnet wallet yet. Run: agent-guild mod call hyperliquid-trading hyperliquid_testnet_setup");
+  throw new Error("No testnet wallet yet. Run: swarm mod call hyperliquid-trading hyperliquid_testnet_setup");
 }
 
 const usd = (n) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -195,7 +195,7 @@ export function formatTestnetSetup(data) {
     else lines.push(`Balance: ${usd(f.balance)} testnet USDC. ${f.message}`);
   }
   if (data.risk) lines.push(`Risk: maxPositionUsd ${data.risk.maxPositionUsd} · maxDailyLossUsd ${data.risk.maxDailyLossUsd} · leverage ${data.risk.leverage}`);
-  lines.push(`Trade it: agent-guild mod call hyperliquid-trading hyperliquid_trade '{"coin":"BTC","isBuy":true,"sizeUsd":20}' --testnet`);
+  lines.push(`Trade it: swarm mod call hyperliquid-trading hyperliquid_trade '{"coin":"BTC","isBuy":true,"sizeUsd":20}' --testnet`);
   return lines;
 }
 
@@ -226,7 +226,7 @@ export function closestCommand(input, commands) {
   return bestScore <= Math.max(2, Math.floor(word.length / 3)) ? best : null;
 }
 
-const TRY_TRADE = "agent-guild hyperliquid trade --coin BTC --side buy --size-usd 10";
+const TRY_TRADE = "swarm hyperliquid trade --coin BTC --side buy --size-usd 10";
 
 /**
  * `mod status hyperliquid-trading`: the agent's mode, paper account and the
@@ -277,7 +277,7 @@ export function summarizeHlStatus({ me, paper, strategies, testnet, requests }, 
     }
   }
   const pending = ok(me) ? me.pendingStrategies || 0 : 0;
-  if (pending > 0) reasons.push(`${pending} bot signal(s) waiting on you: agent-guild hyperliquid pending`);
+  if (pending > 0) reasons.push(`${pending} bot signal(s) waiting on you: swarm hyperliquid pending`);
   if (canTrade !== false && !reasons.length && !positions.length && !orders.length && !bots.length) {
     reasons.push(`Idle: no open positions, resting orders or running bots. Nothing trades until you place an order, e.g. ${TRY_TRADE}`);
   }
@@ -387,7 +387,7 @@ export function summarizeTradingInbox({ paper, testnet, requests, strategies }) 
 }
 
 /** Human lines for summarizeTradingInbox(). `cli` is how to invoke this CLI. */
-export function formatTradingInbox(t, cli = "agent-guild") {
+export function formatTradingInbox(t, cli = "swarm") {
   const lines = [];
   if (t.questions.length) {
     lines.push(`${t.questions.length} AI trading question(s) waiting for your decision:`);

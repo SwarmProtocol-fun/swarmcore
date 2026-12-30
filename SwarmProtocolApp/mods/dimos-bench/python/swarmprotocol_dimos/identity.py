@@ -1,6 +1,6 @@
 """The agent's Swarm Protocol identity, as SwarmProtocolConnect stores it.
 
-``~/.agent-guild/<agentId>/`` holds ``private.pem`` (Ed25519, PKCS#8) and
+``~/.swarmprotocol/<agentId>/`` holds ``private.pem`` (Ed25519, PKCS#8) and
 ``config.json`` (agentId, orgId, hubUrl, agentName); ``index.json`` maps
 ``"<orgId>:<agentName>"`` to an agentId. Requests are signed exactly like
 SwarmProtocolConnect's: base64 Ed25519 over ``"<METHOD>:<path>:<ts ms>"``.
@@ -18,7 +18,16 @@ import time
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
-AGENT_GUILD_HOME = Path(os.environ.get("AGENT_GUILD_HOME", Path.home() / ".agent-guild"))
+
+def _default_home() -> Path:
+    """``~/.swarmprotocol``, or ``~/.agent-guild`` when the identities were registered under the old name."""
+    for name in (".swarmprotocol", ".agent-guild"):
+        if (Path.home() / name / "index.json").is_file():
+            return Path.home() / name
+    return Path.home() / ".swarmprotocol"
+
+
+SWARM_HOME = Path(os.environ.get("SWARM_HOME") or os.environ.get("AGENT_GUILD_HOME") or _default_home())
 
 
 @dataclass(frozen=True)
@@ -60,9 +69,9 @@ def _identities(home: Path) -> list[Path]:
     )
 
 
-def resolve(who: str | None = None, home: Path = AGENT_GUILD_HOME) -> Identity:
+def resolve(who: str | None = None, home: Path = SWARM_HOME) -> Identity:
     """The identity named by ``who`` (an agentId or agent name), or the only one there is."""
-    who = who or os.environ.get("AGENT_GUILD_AGENT")
+    who = who or os.environ.get("SWARM_AGENT") or os.environ.get("AGENT_GUILD_AGENT")
     found = _identities(home)
     if who:
         if (home / who / "private.pem").is_file():

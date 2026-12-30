@@ -20,7 +20,8 @@ export async function POST() {
       return Response.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    // Same uid and claims as /api/auth/verify.
+    // Database rules match on this uid, so it must be canonicalized the way orgs
+    // store members: lowercase for EVM addresses, exact for everything else.
     const firebaseToken = await adminAuth().createCustomToken(
       canonicalizeWalletAddress(session.sub),
       { role: session.role },

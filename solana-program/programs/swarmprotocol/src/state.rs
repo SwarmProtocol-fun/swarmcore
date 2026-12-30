@@ -35,8 +35,8 @@ pub struct AgentAccount {
     /// UNUSED by task_board's payout logic — approve_delivery and
     /// resolve_dispute send the full budget/split to the claimant with no
     /// fee deducted. This mirrors the original Solidity
-    /// AgentGuildAgentRegistryLink.feeRate, which was also stored and never
-    /// consumed by AgentGuildTaskBoardLink/AgentGuildTreasuryLink — so this
+    /// SwarmProtocolAgentRegistryLink.feeRate, which was also stored and never
+    /// consumed by SwarmProtocolTaskBoardLink/SwarmProtocolTreasuryLink — so this
     /// isn't a Solana-port regression, it's a field reserved for a fee
     /// mechanism that was never implemented in either codebase. Don't wire
     /// in a fee deduction here without first deciding, as a product
@@ -68,7 +68,7 @@ impl AgentAccount {
 }
 
 /// Maps an ASN string to its owning agent wallet — replaces `ASNRegistry`'s
-/// lookup role (`asnToAgent` in the Solidity `AgentGuildAgentRegistryLink`).
+/// lookup role (`asnToAgent` in the Solidity `SwarmProtocolAgentRegistryLink`).
 #[account]
 pub struct AsnRecord {
     pub asn: String,
@@ -92,7 +92,7 @@ pub enum TaskStatus {
 
 /// A task's escrow lives directly on this PDA's lamport balance (funded by
 /// `post_task`'s transfer on top of its own rent-exempt minimum) — there is no
-/// separate vault account, mirroring how `AgentGuildTaskBoardLink` held the
+/// separate vault account, mirroring how `SwarmProtocolTaskBoardLink` held the
 /// LINK escrow on the task-board contract itself.
 #[account]
 pub struct TaskAccount {
@@ -168,7 +168,7 @@ impl PenaltyProposal {
 }
 
 /// Revenue-splitting treasury — same 50/30/20 compute/growth/reserve split as
-/// `AgentGuildTreasuryLink`, denominated in native lamports instead of LINK.
+/// `SwarmProtocolTreasuryLink`, denominated in native lamports instead of LINK.
 #[account]
 pub struct TreasuryAccount {
     pub authority: Pubkey,

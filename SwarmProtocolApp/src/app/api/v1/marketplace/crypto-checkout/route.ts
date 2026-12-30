@@ -15,7 +15,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import { SKILL_REGISTRY, type MarketPricing, type SubscriptionPlan } from "@/lib/skills";
-// [agent-guild-core] mod-gateway extracted — remote mod lookup disabled
+// [swarm-core] mod-gateway extracted — remote mod lookup disabled
 const getModService = async (_id: string): Promise<{ name?: string; pricing?: MarketPricing } | null> => null;
 import { CHAIN_CONFIGS, PAYMENT_CHAINS, USDC_CONTRACTS, USDC_DECIMALS } from "@/lib/chains";
 

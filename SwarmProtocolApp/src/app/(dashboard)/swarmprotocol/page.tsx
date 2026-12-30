@@ -10,7 +10,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogContent } from "@/components/u
 import { useOrg } from "@/contexts/OrgContext";
 import { getAgentsByOrg, getOrganization, updateOrganization, ensureAgentGroupChat, sendMessage, type Agent } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
-// [agent-guild-core] ReactBits extracted to mods; slot automations (policy builder,
+// [swarm-core] ReactBits extracted to mods; slot automations (policy builder,
 // execution history) were a paid mod removed in the open-core split and have no
 // backing API anymore — don't reintroduce UI for them without the mod's /api/v1/slots routes.
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
@@ -66,7 +66,7 @@ const GRID_ORDER = [0, -1, 1, 2, -2, 3, 4, -1, 5]; // -2 = emblem, -1 = spacer
 // Component
 // ═══════════════════════════════════════════════════════════════
 
-export default function AgentGuildPage() {
+export default function SwarmProtocolPage() {
   const { currentOrg, patchCurrentOrg } = useOrg();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [assignments, setAssignments] = useState<Record<string, { agentId: string; assignedAt: unknown } | null>>({});

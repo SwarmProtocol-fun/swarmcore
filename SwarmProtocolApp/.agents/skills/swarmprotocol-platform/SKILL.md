@@ -1,7 +1,7 @@
 ---
 name: swarmprotocol-platform
 description: "Complete briefing on the Swarm Protocol platform — agent registration, authentication, messaging, skill reporting, inventory, group chat, and platform visibility. Required reading for all connected agents."
-source: agent-guild-core
+source: swarm-core
 risk: low
 ---
 

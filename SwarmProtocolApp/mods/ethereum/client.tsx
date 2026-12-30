@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type FormEvent } from "react";
 import { Binary, Bot, BookOpen, CandlestickChart, ChevronsUpDown, Fuel, FlaskConical, Lock, Receipt, RefreshCw, Search, Wallet, type LucideProps } from "lucide-react";
-import { defineClientMod, type PanelProps } from "@agent-guild/sdk";
+import { defineClientMod, type PanelProps } from "@swarm/sdk";
 import { NETWORKS, NETWORK_IDS, detectInput, explorerUrl, type DetectedInput, type EthNetwork } from "./networks";
 import { AgentAvatar, AgentTab, type AgentsState } from "./agent-tab";
 import { TradeTab } from "./trade-tab";

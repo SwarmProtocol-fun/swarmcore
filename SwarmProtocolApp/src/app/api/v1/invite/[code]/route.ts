@@ -3,7 +3,7 @@
  *
  * Public — no auth, same exposure level as the existing human org invite-code
  * flow (organizations.inviteCode via /api/v1/orgs/join). Resolves an
- * agent-invite code into everything `agent-guild join --code <CODE>` needs.
+ * agent-invite code into everything `swarm join --code <CODE>` needs.
  */
 import { getAgentInviteByCode, getOrganizationByInviteCode } from "@/lib/firestore-admin";
 import { INVITE_CODE_TTL_MS } from "@/lib/agent-registration-grants";
@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
         if (org) {
             return Response.json(
                 {
-                    error: "This is an organization invite code, not an agent invite code — it can't be used with `agent-guild join --code`.",
+                    error: "This is an organization invite code, not an agent invite code — it can't be used with `swarm join --code`.",
                     codeType: "organization",
                     dashboardUrl: "https://swarmprotocol.fun/agents",
                 },

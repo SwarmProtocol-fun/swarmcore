@@ -2,7 +2,7 @@
 
 > This page covers mods bundled into the app. To connect a mod that runs on your own server, see [remote-mods.md](remote-mods.md).
 
-Swarm Protocol is a workspace (the "editor"); mods are packages you add on top — like Unity packages or Unreal plugins. Core owns a small, versioned contract (`@agent-guild/sdk`); everything else is a mod.
+Swarm Protocol is a workspace (the "editor"); mods are packages you add on top — like Unity packages or Unreal plugins. Core owns a small, versioned contract (`@swarm/sdk`); everything else is a mod.
 
 ## Install a mod
 
@@ -24,7 +24,7 @@ mods/my-mod/
   "id": "my-mod",                       // kebab-case, must equal the folder name
   "name": "My Mod",
   "version": "1.0.0",
-  "agentGuildApi": 1,                        // SDK version you built against
+  "swarmApi": 1,                        // SDK version you built against
   "permissions": ["events:subscribe"],
   "entry": { "client": "./client", "server": "./server" },
   "panels": [{ "id": "main", "title": "My Mod", "icon": "Sparkles" }]
@@ -39,7 +39,7 @@ mods/my-mod/
 |-------|-------|--------------|
 | **Panels** | `client.tsx` → `defineClientMod({ panels })` | Page at `/mods/<id>/<panelId>` + sidebar entry under **Mods**. Gets `{ modId, address, api }`; `api("stats")` calls `/api/mods/<id>/stats`. |
 | **Routes** | `server.ts` → `routes` | `"GET /items/:id": (req, ctx) => …` mounted at `/api/mods/<id>/…`. **Signed-in users only** unless `{ public: true, handler }`. Return a `Response` or any JSON value. |
-| **Events** | `server.ts` → `events` | Subscribe to core events. Needs `events:subscribe`. Today: `auth.login`. Mods can add events via `AgentGuildEventMap` declaration merging and emit them with `ctx.emit` (needs `events:emit`). |
+| **Events** | `server.ts` → `events` | Subscribe to core events. Needs `events:subscribe`. Today: `auth.login`. Mods can add events via `SwarmProtocolEventMap` declaration merging and emit them with `ctx.emit` (needs `events:emit`). |
 | **Setup** | `server.ts` → `setup(ctx)` | Runs once on first load. |
 
 See `SwarmProtocolApp/mods/opengym/` for a small working example.
@@ -50,7 +50,7 @@ Mods are **trusted, in-process code** that an operator reviews before installing
 
 ## Validation
 
-`scripts/sync-mods.mjs` checks: id format and folder match, semver, `agentGuildApi` equals the current version, known permissions only, entry files exist, panels have unique ids and require a client entry.
+`scripts/sync-mods.mjs` checks: id format and folder match, semver, `swarmApi` equals the current version, known permissions only, entry files exist, panels have unique ids and require a client entry.
 
 ## Not built yet
 

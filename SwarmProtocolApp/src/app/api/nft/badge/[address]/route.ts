@@ -1,7 +1,7 @@
 /**
  * Dynamic NFT Card Image API — Agent Identity NFT
  *
- * Generates a card-shaped SVG with dynamic agent status for AgentGuildAgentIdentityNFT.
+ * Generates a card-shaped SVG with dynamic agent status for SwarmProtocolAgentIdentityNFT.
  * Card displays credit score, trust score, tier badge, status indicator,
  * skills, and Swarm Protocol branding with animated glow effects.
  *
@@ -163,7 +163,7 @@ export async function GET(
       <!-- Inner circle -->
       <circle cx="0" cy="0" r="40" fill="${t.bg1}" stroke="${t.color}" stroke-width="1.5" opacity="0.8"/>
       <!-- Agent type icon -->
-      <text x="0" y="8" font-size="28" text-anchor="middle" fill="${t.color}" font-weight="bold">${agentType === "agent-guild" ? "S" : agentType === "coordinator" ? "C" : "A"}</text>
+      <text x="0" y="8" font-size="28" text-anchor="middle" fill="${t.color}" font-weight="bold">${agentType === "swarm" ? "S" : agentType === "coordinator" ? "C" : "A"}</text>
       <!-- Status indicator dot -->
       <circle cx="30" cy="30" r="8" fill="${statusColor}" stroke="${t.bg2}" stroke-width="3"/>
     </g>

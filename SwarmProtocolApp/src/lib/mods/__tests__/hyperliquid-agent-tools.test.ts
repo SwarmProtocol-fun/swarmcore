@@ -269,7 +269,7 @@ describe("hl-agent runtime", () => {
     }));
     return calls;
   }
-  const env = { AGENT_GUILD_URL: "http://hub", AGENT_GUILD_TOKEN: "agt_x", HL_MASTER_SECRET: "pass" } as unknown as NodeJS.ProcessEnv;
+  const env = { SWARM_URL: "http://hub", SWARM_TOKEN: "agt_x", HL_MASTER_SECRET: "pass" } as unknown as NodeJS.ProcessEnv;
 
   it("sends GET inputs as the query and the passphrase only with trades", async () => {
     const calls = hub();

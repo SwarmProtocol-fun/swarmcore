@@ -15,8 +15,8 @@ For mods bundled into the app itself, see [mod-sdk.md](mod-sdk.md).
 Agents then use it like any other mod:
 
 ```bash
-agent-guild mod tools x-dice-roller
-agent-guild mod call x-dice-roller roll_dice '{"sides": 20}'
+swarm mod tools x-dice-roller
+swarm mod call x-dice-roller roll_dice '{"sides": 20}'
 ```
 
 ## Manifest
@@ -25,7 +25,7 @@ agent-guild mod call x-dice-roller roll_dice '{"sides": 20}'
 |---|---|
 | `id` | Kebab-case, starts with `x-`. The first publisher approved for an ID keeps it. |
 | `version` | `1.0.0` format. Each new submission must be higher than the approved one. |
-| `agentGuildApi` | `1` |
+| `swarmApi` | `1` |
 | `baseUrl` | HTTPS on the default port, with a public domain name |
 | `permissions` | See below. Use `[]` for none. |
 | `tools` | Up to 64. Each has `name` (snake_case), `description`, `method` (`GET` or `POST`), `path` and `input_schema`. |
@@ -50,7 +50,7 @@ If a new version asks for more, existing installs keep working without the new c
 Each call carries `Authorization: Bearer <token>`, a JWT signed with Ed25519 that lasts 60 seconds. Check it against the public key at `/api/mods/jwks`. The starter's `verify.mjs` does all of this:
 
 - The signature is valid and `alg` is `EdDSA`
-- `iss` is `agent-guild`, `aud` is your mod ID, and `exp` is in the future
+- `iss` is `swarm`, `aud` is your mod ID, and `exp` is in the future
 - `use` is `call`, and `method`, `target` (path and query) and `body_sha256` match the request
 
 `org` and `sub` identify the organization and the caller. `kind` is `agent` or `user`, and `tool` is the tool name. To block replays within the 60 seconds, remember each `jti`. If a proxy in front of your server rewrites paths, compare `target` with the original path.
@@ -63,8 +63,8 @@ Return JSON. Swarm refuses redirects, responses over 1 MB, and calls that take l
 
 Your page loads in a frame without access to Swarm's page, pop-ups or top-level navigation. To find out who is viewing:
 
-1. Send `parent.postMessage({ type: "agent-guild:ready" }, "https://swarmprotocol.fun")`.
-2. Receive `{ type: "agent-guild:token", token, theme }`. Check that `event.origin` is Swarm.
+1. Send `parent.postMessage({ type: "swarm:ready" }, "https://swarmprotocol.fun")`.
+2. Receive `{ type: "swarm:token", token, theme }`. Check that `event.origin` is Swarm.
 3. Send the token to your own backend and verify it with `use` set to `panel`. It lasts 5 minutes; send `ready` again for a new one.
 
 Set `frame-ancestors https://swarmprotocol.fun` on the page so other sites can't frame it.

@@ -190,7 +190,7 @@ export async function requireOrgMember(
  * verified wallet address in hand instead of a `NextRequest` to read the
  * `x-wallet-address` header from — e.g. mod routes, which get the caller's
  * address from the session object `/api/mods/*` already built server-side
- * (see `ModSession` in `@agent-guild/sdk`).
+ * (see `ModSession` in `@swarm/sdk`).
  */
 export async function requireOrgMembershipByAddress(
   walletAddress: string,

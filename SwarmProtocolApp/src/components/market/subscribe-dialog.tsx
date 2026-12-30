@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Calendar, Crown, Infinity, CreditCard, Zap, Loader2 } from "lucide-react";
 import {
     Dialog,
@@ -7,6 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { useCryptoEnabled } from "@/lib/crypto-enabled";
 import type { Skill, SubscriptionPlan } from "@/lib/market/types";
 
 function formatPrice(price: number, currency: string = "USD"): string {
@@ -23,6 +25,7 @@ interface SubscribeDialogProps {
 }
 
 export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe }: SubscribeDialogProps) {
+    const cryptoEnabled = useCryptoEnabled();
     if (!item) return null;
 
     const subKey = item.id.startsWith("community-") ? item.id.slice(10) : item.id;
@@ -66,7 +69,9 @@ export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe 
                                         </div>
                                     </div>
                                     <div className="flex gap-2">
-                                        {tier.currency === "SOL" ? (
+                                        {tier.currency === "SOL" && !cryptoEnabled ? (
+                                            <p className="text-xs text-muted-foreground">Priced in SOL. To buy it, add the <Link href="/market/crypto-wallet" className="underline">Crypto Wallet mod</Link>.</p>
+                                        ) : tier.currency === "SOL" ? (
                                             <button
                                                 onClick={() => onSubscribe(subKey, tier.plan, "crypto")}
                                                 disabled={!!busyId}
@@ -83,6 +88,7 @@ export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe 
                                                 >
                                                     <CreditCard className="h-3.5 w-3.5" /> Pay with Card
                                                 </button>
+                                                {cryptoEnabled && (
                                                 <button
                                                     onClick={() => onSubscribe(subKey, tier.plan, "crypto")}
                                                     disabled={!!busyId}
@@ -90,6 +96,7 @@ export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe 
                                                 >
                                                     <Zap className="h-3.5 w-3.5" /> Pay with Crypto
                                                 </button>
+                                                )}
                                             </>
                                         )}
                                     </div>

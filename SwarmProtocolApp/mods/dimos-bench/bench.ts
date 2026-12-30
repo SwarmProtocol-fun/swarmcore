@@ -540,7 +540,7 @@ export function replayBrief(r: RobotReplay): ReplayBrief {
   };
 }
 
-// ── Benchmark jobs: queued from the panel, run by an agentguild-dimos worker ──
+// ── Benchmark jobs: queued from the panel, run by an swarmprotocol-dimos worker ──
 
 /** Suites that ship with dimOS, for the panel's picker. `robot`: needs a sim or robot recording. */
 /** The robots the shipped suites benchmark on; a suite outside the catalog is "other". */
